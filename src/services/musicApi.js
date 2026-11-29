@@ -771,11 +771,16 @@ function calculateSearchRelevance(track, rawQuery) {
     score -= 850;
   }
 
+  const isMvTitle = tTitle.includes('music video') || tTitle.includes('official music video') || tTitle.includes('official video') || tTitle.includes('video klip') || tTitle.includes('short film') || /\b(official mv|m\/v)\b/i.test(tTitle);
+  if (!qNorm.includes('video') && !qNorm.includes('mv') && isMvTitle) {
+    score -= 1200; // Avoid Music Videos (often have long intros/skits instead of going straight to the song)
+  }
+
   // STUDIO ORIGINAL BONUS
-  if (!tTitle.includes('remix') && !tTitle.includes('live') && !tTitle.includes('cover') && !tTitle.includes('karaoke')) {
+  if (!tTitle.includes('remix') && !tTitle.includes('live') && !tTitle.includes('cover') && !tTitle.includes('karaoke') && !isMvTitle) {
     score += 250;
   }
-  if (tTitle.includes('official') || tTitle.includes('original')) {
+  if (tTitle.includes('official audio') || (!isMvTitle && (tTitle.includes('official') || tTitle.includes('original')))) {
     score += 200;
   }
 

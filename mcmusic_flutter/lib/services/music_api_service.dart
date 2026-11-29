@@ -1299,11 +1299,21 @@ class MusicApiService {
       score -= 3500; // STRICT ANTI-LIVE FILTER: Original studio track is always prioritized
     }
 
+    final isMvTitle = tTitle.contains('music video') ||
+        tTitle.contains('official music video') ||
+        tTitle.contains('official video') ||
+        tTitle.contains('video klip') ||
+        tTitle.contains('short film') ||
+        RegExp(r'\b(official mv|m\/v)\b', caseSensitive: false).hasMatch(tTitle);
+    if (!qNorm.contains('video') && !qNorm.contains('mv') && isMvTitle) {
+      score -= 1200; // Avoid Music Videos (often have long intros/skits instead of going straight to the song)
+    }
+
     // STUDIO ORIGINAL BONUS (Official Studio Master)
-    if (!tTitle.contains('remix') && !tTitle.contains('live') && !tTitle.contains('cover') && !tTitle.contains('karaoke') && !tTitle.contains('instrumental')) {
+    if (!tTitle.contains('remix') && !tTitle.contains('live') && !tTitle.contains('cover') && !tTitle.contains('karaoke') && !tTitle.contains('instrumental') && !isMvTitle) {
       score += 600;
     }
-    if (tTitle.contains('official') || tTitle.contains('original')) {
+    if (tTitle.contains('official audio') || (!isMvTitle && (tTitle.contains('official') || tTitle.contains('original')))) {
       score += 300;
     }
 

@@ -143,7 +143,7 @@ export default async function handler(req, res) {
       if (!isSlowedReq && /\b(slowed|reverb|slowed \+ reverb|slowed and reverb|sped up|speed up|nightcore|8d audio)\b/i.test(combined)) {
         return false;
       }
-      if (!isVideoReq && (combined.includes('music video') || combined.includes('official music video') || combined.includes('video klip'))) {
+      if (!isVideoReq && (combined.includes('music video') || combined.includes('official music video') || combined.includes('official video') || combined.includes('video klip') || combined.includes('video clip') || combined.includes('short film') || /\b(official mv|m\/v)\b/i.test(combined))) {
         return false;
       }
       if (combined.includes('parodi') || combined.includes('parody')) {
@@ -182,9 +182,11 @@ export default async function handler(req, res) {
     });
 
     // Supplement with clean YouTube video matches for brand-new releases not yet indexed in YTM 'song' shelf
+    // Strictly exclude Official Music Videos (which often have long intros/skits) and prefer Official Audio / Topic tracks
     const seenSongIds = new Set(songs.map((s) => s.videoId).filter(Boolean));
     const qTokens = qLower.split(/\s+/).filter((t) => t.length > 1);
-    for (const v of rawVideos.slice(0, 8)) {
+    const videoCandidates = [];
+    for (const v of rawVideos.slice(0, 12)) {
       const vid = (v.id || v.content_id || '').trim();
       if (!vid || vid.length !== 11 || seenSongIds.has(vid)) continue;
       const vTitle = typeof v.title === 'string' ? v.title : (v.title?.text || '');
@@ -192,19 +194,37 @@ export default async function handler(req, res) {
       const combined = `${vTitle} ${vAuthor}`.toLowerCase();
       if (!vTitle) continue;
       if (/\b(karaoke|instrumental|cover|reaction|slowed|reverb|sped up|nightcore|parody|tutorial|live at|concert)\b/i.test(combined)) continue;
+      if (!isVideoReq && (combined.includes('music video') || combined.includes('official music video') || combined.includes('official video') || combined.includes('video klip') || combined.includes('video clip') || combined.includes('short film') || combined.includes('teaser') || combined.includes('trailer') || combined.includes('behind the scenes') || /\b(official mv|m\/v|mv)\b/i.test(combined))) continue;
       const durSec = v.duration?.seconds || 180;
       if (durSec < 60 || durSec > 900) continue;
       if (qTokens.length > 0 && qTokens.every((tok) => combined.includes(tok))) {
-        seenSongIds.add(vid);
-        songs.push({
-          id: vid,
-          videoId: vid,
-          title: vTitle,
-          artist: vAuthor.replace(/\s*-\s*Topic$/i, '').trim(),
-          album: 'Single',
-          artwork: getBestThumbnail(v) || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
-          duration: durSec,
+        let audioScore = 0;
+        if (combined.includes('official audio') || vAuthor.toLowerCase().includes('- topic') || combined.includes('provided to youtube')) {
+          audioScore += 500;
+        } else if (combined.includes('audio')) {
+          audioScore += 300;
+        } else if (combined.includes('lyric')) {
+          audioScore += 150;
+        }
+        videoCandidates.push({
+          audioScore,
+          track: {
+            id: vid,
+            videoId: vid,
+            title: vTitle,
+            artist: vAuthor.replace(/\s*-\s*Topic$/i, '').trim(),
+            album: 'Single',
+            artwork: getBestThumbnail(v) || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+            duration: durSec,
+          },
         });
+      }
+    }
+    videoCandidates.sort((a, b) => b.audioScore - a.audioScore);
+    for (const item of videoCandidates) {
+      if (!seenSongIds.has(item.track.videoId)) {
+        seenSongIds.add(item.track.videoId);
+        songs.push(item.track);
       }
     }
 
