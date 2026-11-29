@@ -51,6 +51,12 @@ const getBestThumbnail = (item) => {
   return toHighResUrl(rawUrl);
 };
 
+const sendCachedJson = (res, payload) => {
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  res.setHeader('Content-Type', 'application/json');
+  return res.end(JSON.stringify(payload));
+};
+
 export default async function handler(req, res) {
   if (!applyApiSecurity(req, res)) return;
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -316,14 +322,13 @@ export default async function handler(req, res) {
         const artistStr = best.artists?.[0]?.name || best.author?.name || '';
         const thumbUrl = getBestThumbnail(best);
 
-        res.setHeader('Content-Type', 'application/json');
-        return res.end(JSON.stringify({
+        return sendCachedJson(res, {
           videoId: vid,
           title: titleStr,
           artist: artistStr,
           duration: durationSec,
           thumbnail: thumbUrl,
-        }));
+        });
       }
     }
 
@@ -334,14 +339,13 @@ export default async function handler(req, res) {
     if (video) {
       const vid = (video.id || video.content_id || video.videoId || '').trim();
       if (isValidVideoId(vid)) {
-        res.setHeader('Content-Type', 'application/json');
-        return res.end(JSON.stringify({
+        return sendCachedJson(res, {
           videoId: vid,
           title: video.title?.text || (typeof video.title === 'string' ? video.title : ''),
           artist: video.author?.name || '',
           duration: video.duration?.seconds || 180,
           thumbnail: toHighResUrl(video.thumbnails?.[video.thumbnails.length - 1]?.url || video.thumbnails?.[0]?.url || '', vid),
-        }));
+        });
       }
     }
 
@@ -352,14 +356,13 @@ export default async function handler(req, res) {
     if (anyVideo) {
       const vid = (anyVideo.id || anyVideo.content_id || anyVideo.videoId || '').trim();
       if (isValidVideoId(vid)) {
-        res.setHeader('Content-Type', 'application/json');
-        return res.end(JSON.stringify({
+        return sendCachedJson(res, {
           videoId: vid,
           title: anyVideo.title?.text || (typeof anyVideo.title === 'string' ? anyVideo.title : ''),
           artist: anyVideo.author?.name || '',
           duration: anyVideo.duration?.seconds || 180,
           thumbnail: toHighResUrl(anyVideo.thumbnails?.[anyVideo.thumbnails.length - 1]?.url || anyVideo.thumbnails?.[0]?.url || '', vid),
-        }));
+        });
       }
     }
 

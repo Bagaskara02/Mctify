@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       const sugSections = await yt.music.getSearchSuggestions(q).catch(() => []);
       const suggestions = cleanSuggestions(sugSections, q.toLowerCase());
       res.setHeader('Content-Type', 'application/json');
-      res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=7200');
+      res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
       return res.end(JSON.stringify({ suggestions }));
     }
 

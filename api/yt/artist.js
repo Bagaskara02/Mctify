@@ -152,6 +152,7 @@ export default async function handler(req, res) {
       headerBanner = avatar;
     }
 
+    res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({
       artist: {
