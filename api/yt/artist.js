@@ -95,8 +95,13 @@ export default async function handler(req, res) {
       }
     }
 
-    // Fetch additional songs from artist search
-    const searchSongRes = await yt.music.search(artistName || name, { type: 'song' }).catch(() => ({}));
+    // Fetch additional songs from artist search + Deezer live artist catalog (captures brand-new releases!)
+    const [searchSongRes, dzRes] = await Promise.all([
+      yt.music.search(artistName || name, { type: 'song' }).catch(() => ({})),
+      fetch(`https://api.deezer.com/search?q=${encodeURIComponent(artistName || name)}&limit=20`)
+        .then((r) => (r.ok ? r.json() : { data: [] }))
+        .catch(() => ({ data: [] })),
+    ]);
     const searchedSongsRaw = searchSongRes.songs?.contents || [];
     const searchedSongs = searchedSongsRaw.map(s => {
       let durationSec = 180;
@@ -116,11 +121,26 @@ export default async function handler(req, res) {
       };
     });
 
+    const targetArtLower = (artistName || name || '').toLowerCase().trim();
+    const dzSongs = (dzRes?.data || [])
+      .filter((d) => d?.title && d?.artist?.name && d.artist.name.toLowerCase().includes(targetArtLower))
+      .map((d) => ({
+        id: `dz_${d.id}`,
+        videoId: null,
+        title: d.title,
+        artist: d.artist.name,
+        artwork: d.album?.cover_big || d.album?.cover_medium || '',
+        duration: d.duration || 180,
+      }));
+
     const seenIds = new Set();
+    const seenTitles = new Set();
     const finalSongs = [];
-    for (const s of [...topSongs, ...searchedSongs]) {
-      if (!seenIds.has(s.id)) {
+    for (const s of [...topSongs, ...searchedSongs, ...dzSongs]) {
+      const titleKey = (s.title || '').toLowerCase().replace(/\s*[\(\[](feat|ft)[^\)\]]*[\)\]]/gi, '').trim();
+      if (!seenIds.has(s.id) && (!titleKey || !seenTitles.has(titleKey))) {
         seenIds.add(s.id);
+        if (titleKey) seenTitles.add(titleKey);
         finalSongs.push(s);
       }
     }

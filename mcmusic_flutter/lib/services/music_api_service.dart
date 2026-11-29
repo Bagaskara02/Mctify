@@ -1213,6 +1213,11 @@ class MusicApiService {
 
     final matchRatio = matchedTokens / qTokens.length;
     score += (matchRatio * 700).round();
+    if (matchRatio >= 0.99 && qTokens.length >= 2) {
+      score += 1600; // Full-query match bonus (e.g. "Hong Kong The Weeknd" beats older songs matching only "The Weeknd")
+    } else if (qTokens.length >= 2 && matchRatio < 0.6) {
+      score -= 600;
+    }
 
     // 1. Core title & Prefix match bonus (collab songs like "No Promises (feat. Demi Lovato)" match "no promises")
     final coreTitle = track.title
@@ -2332,8 +2337,77 @@ class MusicApiService {
   }
 
 
-  // Fetch Trending / Starter Tracks dynamically from diverse hitmaker charts
+  // Fetch Live Up-to-Date Charts & New Releases (Deezer Global Chart + iTunes ID/US Top Songs)
   Future<List<Track>> getTrendingTracks() async {
+    try {
+      final responses = await Future.wait([
+        http.get(Uri.parse('https://api.deezer.com/chart/0/tracks?limit=25')).timeout(const Duration(seconds: 6)),
+        http.get(Uri.parse('https://itunes.apple.com/id/rss/topsongs/limit=20/json')).timeout(const Duration(seconds: 6)),
+        http.get(Uri.parse('https://itunes.apple.com/us/rss/topsongs/limit=20/json')).timeout(const Duration(seconds: 6)),
+      ]);
+
+      final chartPool = <Track>[];
+      if (responses[0].statusCode == 200) {
+        final dzJson = jsonDecode(utf8.decode(responses[0].bodyBytes));
+        for (final item in (dzJson['data'] as List? ?? [])) {
+          final title = (item['title'] ?? '').toString().trim();
+          final artist = (item['artist']?['name'] ?? '').toString().trim();
+          if (title.isEmpty || artist.isEmpty) continue;
+          final rawArt = (item['album']?['cover_big'] ?? item['album']?['cover_medium'] ?? defaultArtwork).toString();
+          chartPool.add(Track(
+            id: 'dz_${item['id']}',
+            title: title,
+            artist: artist,
+            album: (item['album']?['title'] ?? 'Single').toString(),
+            artwork: Track.toHighResArtwork(rawArt),
+            audioUrl: '',
+            duration: (item['duration'] as num?)?.toInt() ?? 180,
+            popularity: (item['rank'] as num?)?.toInt() ?? 500000,
+          ));
+        }
+      }
+
+      for (final res in [responses[1], responses[2]]) {
+        if (res.statusCode != 200) continue;
+        final itJson = jsonDecode(utf8.decode(res.bodyBytes));
+        final entries = itJson['feed']?['entry'] as List? ?? [];
+        for (final entry in entries) {
+          final title = (entry['im:name']?['label'] ?? '').toString().trim();
+          final artist = (entry['im:artist']?['label'] ?? '').toString().trim();
+          if (title.isEmpty || artist.isEmpty) continue;
+          final imgs = entry['im:image'] as List? ?? [];
+          final rawArt = imgs.isNotEmpty ? (imgs.last['label'] ?? defaultArtwork).toString() : defaultArtwork;
+          final highResArt = rawArt.replaceAll(RegExp(r'/\d+x\d+bb\.'), '/1000x1000bb.');
+          final rawId = (entry['id']?['attributes']?['im:id'] ?? '${title}_$artist').toString();
+          chartPool.add(Track(
+            id: 'it_chart_$rawId',
+            title: title,
+            artist: artist,
+            album: (entry['im:collection']?['im:name']?['label'] ?? 'Single').toString(),
+            artwork: Track.toHighResArtwork(highResArt),
+            audioUrl: '',
+            duration: 200,
+          ));
+        }
+      }
+
+      final cleaned = chartPool.where((t) => isCleanPopularTrack(t)).toList();
+      if (cleaned.length >= 6) {
+        final unique = <Track>[];
+        final seen = <String>{};
+        for (final t in cleaned) {
+          final k = '${_normalizeQuery(t.title)}___${_normalizeQuery(t.artist)}';
+          if (!seen.contains(k)) {
+            seen.add(k);
+            unique.add(t);
+          }
+        }
+        return unique.take(24).toList();
+      }
+    } catch (e) {
+      debugPrint('getTrendingTracks live chart note: $e');
+    }
+
     try {
       final topArtists = [
         'The Weeknd', 'Bruno Mars', 'Coldplay', 'Taylor Swift', 'Billie Eilish',
@@ -2367,10 +2441,10 @@ class MusicApiService {
   }
 
   /// Filter out parodies, karaoke, tutorials, and non-studio junk
-  static bool isCleanPopularTrack(Track t) {
+  static bool isCleanPopularTrack(Track t, {int maxDuration = 900}) {
     if (t.title.isEmpty || t.artist.isEmpty) return false;
     if (isUnwantedJunkTrack(t.title, t.artist, t.album)) return false;
-    if (t.duration < 75 || t.duration > 450) return false;
+    if (t.duration < 75 || t.duration > maxDuration) return false;
     return true;
   }
 

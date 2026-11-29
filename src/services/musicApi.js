@@ -668,6 +668,11 @@ function calculateSearchRelevance(track, rawQuery) {
 
   const matchRatio = matchedTokens / qTokens.length;
   score += Math.round(matchRatio * 700);
+  if (matchRatio >= 0.99 && qTokens.length >= 2) {
+    score += 1600; // Full-query match bonus (e.g. "Hong Kong The Weeknd" beats older songs matching only "The Weeknd")
+  } else if (qTokens.length >= 2 && matchRatio < 0.6) {
+    score -= 600;
+  }
 
   // YouTube Music search engine rank bonus (preserves deep neural / lyrics ranking)
   if (typeof track.ytRank === 'number') {
@@ -1365,6 +1370,70 @@ export const musicApi = {
    * Fetch Live Trending Tracks directly from iTunes API using varied, multi-genre hitmaker artists
    */
   async fetchTrendingTracks() {
+    try {
+      // Fetch live global & Indonesian real-time charts (up-to-date 2026 releases!)
+      const [dzRes, itIdRes, itUsRes] = await Promise.all([
+        fetch('https://api.deezer.com/chart/0/tracks?limit=25').then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
+        fetch('https://itunes.apple.com/id/rss/topsongs/limit=20/json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+        fetch('https://itunes.apple.com/us/rss/topsongs/limit=20/json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      ]);
+
+      const chartPool = [];
+      for (const item of (dzRes?.data || [])) {
+        if (!item?.title || !item?.artist?.name) continue;
+        chartPool.push({
+          id: `dz_${item.id}`,
+          title: item.title,
+          artist: item.artist.name,
+          album: item.album?.title || 'Single',
+          artwork: getHighResArtworkUrl(item.album?.cover_big || item.album?.cover_medium || DEFAULT_ARTWORK),
+          duration: item.duration || 180,
+          genre: 'Pop',
+          audioUrl: '',
+          videoId: null,
+          popularity: item.rank || 500000,
+        });
+      }
+
+      for (const feed of [itIdRes?.feed?.entry, itUsRes?.feed?.entry]) {
+        for (const entry of (Array.isArray(feed) ? feed : [])) {
+          const title = entry?.['im:name']?.label;
+          const artist = entry?.['im:artist']?.label;
+          if (!title || !artist) continue;
+          const images = entry?.['im:image'] || [];
+          const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
+          const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
+          chartPool.push({
+            id: `it_chart_${rawId}`,
+            title,
+            artist,
+            album: entry?.['im:collection']?.['im:name']?.label || 'Single',
+            artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
+            duration: 200,
+            genre: entry?.category?.attributes?.label || 'Pop',
+            audioUrl: '',
+            videoId: null,
+          });
+        }
+      }
+
+      const cleanedCharts = chartPool.filter((t) => isCleanPopularTrack(t, { maxDuration: 900 }));
+      if (cleanedCharts.length >= 6) {
+        const unique = [];
+        const seen = new Set();
+        for (const t of cleanedCharts) {
+          const k = `${normalizeSearchText(t.title)}___${normalizeSearchText(t.artist)}`;
+          if (!seen.has(k)) {
+            seen.add(k);
+            unique.push(t);
+          }
+        }
+        return unique.slice(0, 24);
+      }
+    } catch (e) {
+      console.warn('Live charts fetch note:', e);
+    }
+
     try {
       const topArtists = [
         'The Weeknd', 'Bruno Mars', 'Coldplay', 'Taylor Swift', 'Billie Eilish',

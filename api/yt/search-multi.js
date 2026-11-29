@@ -103,8 +103,9 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ suggestions }));
     }
 
-    const [songResults, artistResults, albumResults, deezerArtistData, sugSections] = await Promise.all([
+    const [songResults, videoResults, artistResults, albumResults, deezerArtistData, sugSections] = await Promise.all([
       yt.music.search(q, { type: 'song' }).catch(() => ({})),
+      yt.search(q, { type: 'video' }).catch(() => ({})),
       yt.music.search(q, { type: 'artist' }).catch(() => ({})),
       yt.music.search(q, { type: 'album' }).catch(() => ({})),
       fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=8`)
@@ -114,6 +115,7 @@ export default async function handler(req, res) {
     ]);
 
     const rawSongs = songResults.songs?.contents || songResults.results || [];
+    const rawVideos = videoResults.videos || [];
     const rawArtists = artistResults.artists?.contents || artistResults.results || [];
     const rawAlbums = albumResults.albums?.contents || albumResults.results || [];
 
@@ -178,6 +180,33 @@ export default async function handler(req, res) {
         duration: durationSec,
       };
     });
+
+    // Supplement with clean YouTube video matches for brand-new releases not yet indexed in YTM 'song' shelf
+    const seenSongIds = new Set(songs.map((s) => s.videoId).filter(Boolean));
+    const qTokens = qLower.split(/\s+/).filter((t) => t.length > 1);
+    for (const v of rawVideos.slice(0, 8)) {
+      const vid = (v.id || v.content_id || '').trim();
+      if (!vid || vid.length !== 11 || seenSongIds.has(vid)) continue;
+      const vTitle = typeof v.title === 'string' ? v.title : (v.title?.text || '');
+      const vAuthor = v.author?.name || '';
+      const combined = `${vTitle} ${vAuthor}`.toLowerCase();
+      if (!vTitle) continue;
+      if (/\b(karaoke|instrumental|cover|reaction|slowed|reverb|sped up|nightcore|parody|tutorial|live at|concert)\b/i.test(combined)) continue;
+      const durSec = v.duration?.seconds || 180;
+      if (durSec < 60 || durSec > 900) continue;
+      if (qTokens.length > 0 && qTokens.every((tok) => combined.includes(tok))) {
+        seenSongIds.add(vid);
+        songs.push({
+          id: vid,
+          videoId: vid,
+          title: vTitle,
+          artist: vAuthor.replace(/\s*-\s*Topic$/i, '').trim(),
+          album: 'Single',
+          artwork: getBestThumbnail(v) || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+          duration: durSec,
+        });
+      }
+    }
 
     // Deduplicate & verify real artists (Deezer fan-ranked + YouTube Music verified)
     const artistMap = new Map();
