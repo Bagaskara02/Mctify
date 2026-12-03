@@ -10,17 +10,17 @@ test('Randomize Region Detection (ID vs INTL) & Popularity Filter Tests', () => 
   // Default to ID when nothing is playing
   assert.equal(detectRandomCategory(null), 'ID');
 
-  // Indonesian songs (classic, modern viral, and title-word detected)
-  assert.equal(detectRandomCategory({ artist: 'Tenxi', title: 'Puting Beliung' }), 'ID');
-  assert.equal(detectRandomCategory({ artist: 'Tulus', title: 'Hati-Hati di Jalan' }), 'ID');
-  assert.equal(detectRandomCategory({ artist: 'Bernadya', title: 'Satu Bulan' }), 'ID');
-  assert.equal(detectRandomCategory({ artist: 'Artis Lokal Baru', title: 'Cinta Untukmu Selalu' }), 'ID');
-  assert.equal(detectRandomCategory({ artist: 'Unknown', title: 'Track', genre: 'Indonesian Pop' }), 'ID');
+  // General Indonesian tracks (pop, band, genre metadata, and general Bahasa Indonesia titles)
+  assert.equal(detectRandomCategory({ artist: 'Sheila On 7', title: 'Dan' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Raisa', title: 'Kali Kedua' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'NOAH', title: 'Separuh Aku' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Penyanyi Lokal', title: 'Menunggu Kamu Pulang' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Unknown Artist', title: 'Song Title', genre: 'Indonesian Pop' }), 'ID');
 
-  // International songs
-  assert.equal(detectRandomCategory({ artist: 'The Weeknd', title: 'Blinding Lights' }), 'INTL');
-  assert.equal(detectRandomCategory({ artist: 'Justin Bieber', title: 'Daisies' }), 'INTL');
-  assert.equal(detectRandomCategory({ artist: 'Cheat Codes', title: 'No Promises (feat. Demi Lovato)' }), 'INTL');
+  // General International tracks
+  assert.equal(detectRandomCategory({ artist: 'Coldplay', title: 'Yellow' }), 'INTL');
+  assert.equal(detectRandomCategory({ artist: 'Adele', title: 'Easy On Me' }), 'INTL');
+  assert.equal(detectRandomCategory({ artist: 'Dua Lipa', title: 'Levitating' }), 'INTL');
 
   // Popularity threshold enforcement (>= 40 for ID, >= 50 for INTL)
   assert.equal(getNormalizedPopularityScore({ title: 'Obscure', artist: 'Random Nobody', popularity: 18 }), 18);

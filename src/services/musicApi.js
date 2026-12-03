@@ -422,15 +422,16 @@ export const INDONESIAN_ARTIST_KEYWORDS = [
 ];
 
 const INDONESIAN_TITLE_WORDS = [
-  'aku', 'kamu', 'kita', 'cinta', 'hati', 'rindu', 'pulang', 'pergi', 'jangan',
-  'selalu', 'untukmu', 'denganmu', 'terlalu', 'bukan', 'takkan', 'sampai', 'kembali',
-  'kenangan', 'mantan', 'sendiri', 'terindah', 'seharusnya', 'menunggu', 'jatuh',
-  'luka', 'bahagia', 'sakit', 'malam', 'senja', 'hujan', 'bintang', 'langit',
-  'dirimu', 'diriku', 'bersama', 'berdua', 'seperti', 'sebuah', 'tentang', 'karena',
-  'tetap', 'masih', 'sudah', 'belum', 'ingin', 'bisa', 'tapi', 'hanya', 'saja',
-  'puting', 'beliung', 'brangkat', 'galau', 'sepi', 'sesal', 'menyesal', 'janji',
-  'setia', 'khianat', 'akhirnya', 'sial', 'komang', 'penjaga', 'bulan', 'takut',
-  'indah', 'sempurna', 'berharap', 'bertahan', 'hilang', 'patah', 'sayang', 'kasih',
+  'yang', 'dari', 'untuk', 'dengan', 'tidak', 'bukan', 'jangan', 'selalu',
+  'karena', 'tentang', 'sampai', 'kembali', 'sendiri', 'bersama', 'seperti',
+  'aku', 'kamu', 'kita', 'cinta', 'hati', 'rindu', 'pulang', 'pergi', 'malam',
+  'hujan', 'bintang', 'langit', 'kenangan', 'bahagia', 'luka', 'janji', 'setia',
+  'hilang', 'indah', 'sempurna', 'berharap', 'bertahan', 'terlalu', 'sebuah',
+  'masih', 'sudah', 'belum', 'ingin', 'hanya', 'saja', 'dirimu', 'diriku',
+  'untukmu', 'denganmu', 'terindah', 'seharusnya', 'menunggu', 'jatuh', 'sakit',
+  'senja', 'mantan', 'galau', 'sepi', 'sesal', 'menyesal', 'akhirnya', 'takut',
+  'patah', 'sayang', 'kasih', 'bisa', 'tapi', 'takkan', 'berdua', 'sial',
+  'komang', 'penjaga', 'bulan', 'takdir', 'doa', 'peluk', 'lepaskan', 'terima',
 ];
 
 /**
@@ -1821,52 +1822,122 @@ export const musicApi = {
         }
       }
 
-      // Curated Regional Expansion with up to 3 automatic retry rounds if pool is still short
+      // Live Regional Charts + Broad Genre/Era Expansion (up to 3 automatic retry rounds, zero wildcard spam)
       if (poolToSpread.length < limit) {
+        const pushExtra = (t) => {
+          if (!t || poolToSpread.length >= limit) return;
+          const cleanT = cleanTrackTitle(t.title || '').toLowerCase().trim();
+          const k = `${cleanT}:::${(t.artist || '').toLowerCase()}`;
+          if (
+            !existingKeys.has(k) &&
+            detectRandomCategory(t) === targetCategory &&
+            passesRandomPopularityFilter(t, targetCategory) &&
+            !isNegativeFeedback(t)
+          ) {
+            existingKeys.add(k);
+            poolToSpread.push(t);
+            combinedCandidates.push(t);
+          }
+        };
+
+        // Attempt 0: Live real-time charts for the active market (ID vs INTL)
+        if (targetCategory === 'ID') {
+          const itIdRes = await fetch('https://itunes.apple.com/id/rss/topsongs/limit=40/json')
+            .then((r) => (r.ok ? r.json() : {}))
+            .catch(() => ({}));
+          const entries = Array.isArray(itIdRes?.feed?.entry) ? itIdRes.feed.entry : [];
+          for (const entry of entries.sort(() => Math.random() - 0.5)) {
+            if (poolToSpread.length >= limit) break;
+            const title = entry?.['im:name']?.label;
+            const artist = entry?.['im:artist']?.label;
+            if (!title || !artist) continue;
+            const images = entry?.['im:image'] || [];
+            const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
+            const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
+            pushExtra({
+              id: `it_id_${rawId}`,
+              title,
+              artist,
+              album: entry?.['im:collection']?.['im:name']?.label || 'Single',
+              artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
+              duration: 200,
+              genre: 'Indonesian Pop',
+              isChartHit: true,
+              popularity: 75,
+            });
+          }
+        } else if (targetRegion !== 'k-ost' && targetRegion !== 'kpop') {
+          const [dzRes, itUsRes] = await Promise.all([
+            fetch('https://api.deezer.com/chart/0/tracks?limit=40').then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] })),
+            fetch('https://itunes.apple.com/us/rss/topsongs/limit=40/json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+          ]);
+          for (const item of (dzRes?.data || []).sort(() => Math.random() - 0.5)) {
+            if (poolToSpread.length >= limit) break;
+            if (!item?.title || !item?.artist?.name) continue;
+            pushExtra({
+              id: `dz_chart_${item.id}`,
+              title: item.title,
+              artist: item.artist.name,
+              album: item.album?.title || 'Single',
+              artwork: getHighResArtworkUrl(item.album?.cover_big || item.album?.cover_medium || DEFAULT_ARTWORK),
+              duration: item.duration || 180,
+              genre: 'Pop',
+              isChartHit: true,
+              popularity: item.rank || 600000,
+            });
+          }
+          const entries = Array.isArray(itUsRes?.feed?.entry) ? itUsRes.feed.entry : [];
+          for (const entry of entries.sort(() => Math.random() - 0.5)) {
+            if (poolToSpread.length >= limit) break;
+            const title = entry?.['im:name']?.label;
+            const artist = entry?.['im:artist']?.label;
+            if (!title || !artist) continue;
+            const images = entry?.['im:image'] || [];
+            const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
+            const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
+            pushExtra({
+              id: `it_us_${rawId}`,
+              title,
+              artist,
+              album: entry?.['im:collection']?.['im:name']?.label || 'Single',
+              artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
+              duration: 200,
+              genre: entry?.category?.attributes?.label || 'Pop',
+              isChartHit: true,
+              popularity: 80,
+            });
+          }
+        }
+
+        // Attempts 1 & 2: Broad genre/era queries (non-personal, popular catalogs)
         const retryBatches = targetCategory === 'ID'
           ? [
-              ['Tulus', 'Bernadya', 'Mahalini', 'Sheila On 7'],
-              ['Hindia', 'Juicy Luicy', 'Nadin Amizah', 'Dewa 19'],
-              ['Tiara Andini', 'NOAH', 'Sal Priadi', 'For Revenge'],
+              ['Pop Indonesia Terpopuler', 'Lagi Viral Indonesia', 'Musik Indonesia 2010an'],
+              ['Indie Indonesia Hits', 'Band Indonesia 2000an', 'Top 50 Indonesia'],
             ]
           : targetRegion === 'k-ost'
           ? [
               ['Korean OST Hits', 'Punch OST', 'Gaho OST'],
               ['Taeyeon OST', 'Crush OST', 'Heize OST'],
-              ['IU', 'Davichi OST', '10CM OST'],
             ]
           : targetRegion === 'kpop'
           ? [
-              ['BLACKPINK', 'BTS', 'NewJeans'],
-              ['aespa', 'IVE', 'SEVENTEEN'],
-              ['TWICE', 'Stray Kids', 'JENNIE'],
+              ['K-Pop Hits', 'BLACKPINK', 'BTS'],
+              ['NewJeans', 'aespa', 'IVE'],
             ]
           : [
-              ['The Weeknd', 'Bruno Mars', 'Taylor Swift', 'Billie Eilish'],
-              ['Sabrina Carpenter', 'SZA', 'Coldplay', 'Dua Lipa'],
-              ['Justin Bieber', 'Ed Sheeran', 'Drake', 'Arctic Monkeys'],
+              ['Today Top Hits Pop', 'All Out 2010s Pop', 'Top 50 Global'],
+              ['Global R&B Hip-Hop Hits', 'All Out 2000s Pop Rock', 'Top Global Hits 2025'],
             ];
 
-        for (let attempt = 0; attempt < 3 && poolToSpread.length < limit; attempt++) {
-          const batchQueries = retryBatches[attempt % retryBatches.length];
+        for (let attempt = 0; attempt < 2 && poolToSpread.length < limit; attempt++) {
+          const batchQueries = retryBatches[attempt];
           const batchResults = await Promise.all(
-            batchQueries.map((bq) => this.searchTracks(bq, 10).catch(() => []))
+            batchQueries.map((bq) => this.searchTracks(bq, 12).catch(() => []))
           );
           for (const extraHits of batchResults) {
             for (const t of extraHits) {
-              if (poolToSpread.length >= limit) break;
-              const cleanT = cleanTrackTitle(t.title || '').toLowerCase().trim();
-              const k = `${cleanT}:::${(t.artist || '').toLowerCase()}`;
-              if (
-                !existingKeys.has(k) &&
-                detectRandomCategory(t) === targetCategory &&
-                passesRandomPopularityFilter(t, targetCategory) &&
-                !isNegativeFeedback(t)
-              ) {
-                existingKeys.add(k);
-                poolToSpread.push(t);
-                combinedCandidates.push(t);
-              }
+              pushExtra(t);
             }
           }
         }
