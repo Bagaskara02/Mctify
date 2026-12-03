@@ -90,10 +90,10 @@ const SLIDE_THEMES = [
   { bg: 'linear-gradient(160deg, #0D2520 0%, #164C3F 55%, #121B19 100%)', accent: '#1ED760', badge: '#C7F2E3' }, // 5: Sound Town
   { bg: 'linear-gradient(160deg, #211042 0%, #3F1E8E 55%, #18142C 100%)', accent: '#A1A2F7', badge: '#F7C873' }, // 6: Listening Clock
   { bg: 'linear-gradient(160deg, #3A0E2D 0%, #7C195C 50%, #1C1326 100%)', accent: '#FF7AD9', badge: '#CDF564' }, // 7: Top Artist #1
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #232338 55%, #14141C 100%)', accent: '#A1A2F7', badge: '#A9CC52' }, // 8: Top 5 Artists
+  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#9B8CF2' }, // 8: Top 5 Artists (Kapwing 2026)
   { bg: 'linear-gradient(160deg, #07291A 0%, #0D5E38 50%, #121B17 100%)', accent: '#1ED760', badge: '#CDF564' }, // 9: Top Song #1
-  { bg: 'linear-gradient(160deg, #141229 0%, #2A1E5C 55%, #12121E 100%)', accent: '#F7C873', badge: '#A1A2F7' }, // 10: Top 5 Songs
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #27224E 50%, #1B281E 100%)', accent: '#C7F2E3', badge: '#A1A2F7' }, // 11: Personality + Final Card
+  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#9B8CF2' }, // 10: Top 5 Songs (Kapwing 2026)
+  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#C7F2E3' }, // 11: Personality + Final Card
 ];
 
 function AnimatedNumber({ value, duration = 900, locale = 'id-ID' }) {
@@ -364,75 +364,105 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
       canvas.height = 1920;
       const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = '#1B1B1B';
+      // Outer moody charcoal-black #121118 + grainy 2026 violet-indigo glow (matching Kapwing 2026 Wrapped)
+      ctx.fillStyle = '#121118';
       ctx.fillRect(0, 0, 1080, 1920);
 
-      const grad = ctx.createRadialGradient(540, 160, 40, 540, 220, 620);
-      grad.addColorStop(0, 'rgba(247, 200, 115, 0.45)');
-      grad.addColorStop(0.35, 'rgba(169, 204, 82, 0.35)');
-      grad.addColorStop(0.7, 'rgba(161, 162, 247, 0.3)');
-      grad.addColorStop(1, 'rgba(27, 27, 27, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 760);
+      const rightGlow = ctx.createRadialGradient(920, 960, 60, 920, 960, 820);
+      rightGlow.addColorStop(0, 'rgba(90, 60, 196, 0.72)');
+      rightGlow.addColorStop(0.5, 'rgba(59, 40, 134, 0.35)');
+      rightGlow.addColorStop(1, 'rgba(18, 17, 24, 0)');
+      ctx.fillStyle = rightGlow;
+      ctx.fillRect(0, 0, 1080, 1920);
 
-      for (let i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.ellipse(540, 190 + i * 28, 420 - i * 65, 95 - i * 14, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(161, 162, 247, 0.45)' : 'rgba(199, 242, 227, 0.4)';
-        ctx.lineWidth = 8 - i;
-        ctx.stroke();
-      }
+      const topLeftGlow = ctx.createRadialGradient(140, 200, 30, 140, 200, 480);
+      topLeftGlow.addColorStop(0, 'rgba(78, 50, 184, 0.45)');
+      topLeftGlow.addColorStop(1, 'rgba(18, 17, 24, 0)');
+      ctx.fillStyle = topLeftGlow;
+      ctx.fillRect(0, 0, 1080, 1920);
 
-      ctx.fillStyle = '#A1A2F7';
+      // Header "Your 2026 Wrapped" (no Spotify logo)
+      ctx.fillStyle = '#9B8CF2';
       ctx.textAlign = 'center';
-      ctx.font = '800 84px "Archivo", "Figtree", sans-serif';
-      ctx.fillText('2026 Wrapped', 540, 410);
-      ctx.font = '600 32px "Figtree", sans-serif';
-      ctx.fillStyle = '#C7F2E3';
-      ctx.fillText(stats.personality.title.toUpperCase(), 540, 470);
+      ctx.font = '800 72px "Archivo", "Figtree", sans-serif';
+      ctx.fillText('Your 2026 Wrapped', 540, 170);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      // Inner rounded rectangle card
+      ctx.fillStyle = 'rgba(24, 24, 34, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(80, 540, 920, 210, 32);
+      ctx.roundRect(76, 230, 928, 1560, 42);
       ctx.fill();
-      ctx.fillStyle = '#A1A2F7';
+      ctx.stroke();
+
+      // Inner card right-side violet sheen
+      const cardSheen = ctx.createRadialGradient(880, 820, 40, 880, 820, 680);
+      cardSheen.addColorStop(0, 'rgba(90, 60, 196, 0.48)');
+      cardSheen.addColorStop(1, 'rgba(24, 24, 34, 0)');
+      ctx.fillStyle = cardSheen;
+      ctx.beginPath();
+      ctx.roundRect(76, 230, 928, 1560, 42);
+      ctx.fill();
+
+      // Asymmetrical 5-circle Top Artists bubble cluster (matching Kapwing 2026 template)
+      const bubbles = [
+        { cx: 345, cy: 525, r: 175 }, // #1 Largest top-left
+        { cx: 745, cy: 575, r: 140 }, // #2 Second largest upper-right
+        { cx: 295, cy: 845, r: 108 }, // #3 Medium lower-left
+        { cx: 545, cy: 835, r: 90 },  // #4 Medium-small center
+        { cx: 765, cy: 880, r: 74 },  // #5 Smallest lower-right
+      ];
+      bubbles.forEach((b, idx) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#08080C';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(215, 215, 232, 0.72)';
+        ctx.stroke();
+        ctx.fillStyle = '#9B8CF2';
+        ctx.font = `800 ${Math.round(b.r * 0.42)}px "Archivo", "Figtree", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const initials = (stats.topArtists[idx]?.name || `#${idx + 1}`).slice(0, 2).toUpperCase();
+        ctx.fillText(initials, b.cx, b.cy);
+        ctx.restore();
+      });
+
+      // Numbered 1-5 Top Artists block centered below cluster
+      ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.font = '700 28px "Figtree", sans-serif';
-      ctx.fillText('MINUTES LISTENED', 130, 610);
-      ctx.font = '800 88px "Archivo", "Figtree", sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(stats.totalMinutes.toLocaleString('en-US'), 130, 705);
-
-      ctx.fillStyle = '#A1A2F7';
-      ctx.font = '700 30px "Figtree", sans-serif';
-      ctx.fillText('TOP ARTISTS', 95, 845);
       stats.topArtists.slice(0, 5).forEach((art, idx) => {
-        const y = 915 + idx * 72;
-        ctx.fillStyle = '#A1A2F7';
-        ctx.font = '800 34px "Figtree", sans-serif';
-        ctx.fillText(`${idx + 1}`, 95, y);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 34px "Figtree", sans-serif';
-        ctx.fillText(art.name.slice(0, 26), 155, y);
+        const y = 1095 + idx * 66;
+        ctx.fillStyle = '#828290';
+        ctx.font = '700 36px "Figtree", sans-serif';
+        ctx.fillText(`${idx + 1}`, 240, y);
+        ctx.fillStyle = '#9B8CF2';
+        ctx.font = '800 38px "Archivo", "Figtree", sans-serif';
+        ctx.fillText(art.name.slice(0, 22), 295, y);
       });
 
-      ctx.fillStyle = '#A1A2F7';
-      ctx.font = '700 30px "Figtree", sans-serif';
-      ctx.fillText('TOP SONGS', 95, 1345);
-      stats.topSongs.slice(0, 5).forEach((song, idx) => {
-        const y = 1415 + idx * 72;
-        ctx.fillStyle = '#A9CC52';
-        ctx.font = '800 34px "Figtree", sans-serif';
-        ctx.fillText(`${idx + 1}`, 95, y);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 32px "Figtree", sans-serif';
-        ctx.fillText(`${song.title}`.slice(0, 30), 155, y);
-      });
+      // Minutes & Top Songs summary footer inside card
+      ctx.fillStyle = '#828290';
+      ctx.font = '700 26px "Figtree", sans-serif';
+      ctx.fillText('MINUTES LISTENED', 160, 1485);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 60px "Archivo", "Figtree", sans-serif';
+      ctx.fillText(stats.totalMinutes.toLocaleString('en-US'), 160, 1555);
+
+      ctx.fillStyle = '#828290';
+      ctx.font = '700 26px "Figtree", sans-serif';
+      ctx.fillText('TOP SONG #1', 560, 1485);
+      ctx.fillStyle = '#9B8CF2';
+      ctx.font = '800 36px "Archivo", "Figtree", sans-serif';
+      ctx.fillText((stats.topSongs[0]?.title || '').slice(0, 18), 560, 1545);
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#A1A2F7';
-      ctx.font = '700 34px "Figtree", sans-serif';
-      ctx.fillText('#McTifyWrapped', 540, 1835);
+      ctx.fillStyle = '#828290';
+      ctx.font = '700 28px "Figtree", sans-serif';
+      ctx.fillText(`${stats.personality.title} • ${stats.soundTown?.city || 'McTify'}`, 540, 1695);
 
       const link = document.createElement('a');
       link.download = `McTify-Wrapped-${stats.year}.png`;
@@ -722,26 +752,62 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
               )}
 
               {slideIdx === 8 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
-                    Top Artists
-                  </p>
-                  <h2 className="wrapped-title-wide text-2xl text-[#A1A2F7] text-center mb-1">5 Artis Teratasmu</h2>
-                  <div className="space-y-2.5">
-                    {stats.topArtists.map((art, i) => (
-                      <div
-                        key={art.name}
-                        className="wrapped-fade-up flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.06] border border-white/10"
-                        style={{ animationDelay: `${i * 90}ms` }}
-                      >
-                        <span className="wrapped-title-wide text-xl text-[#A1A2F7] w-6 text-center">{i + 1}</span>
-                        <img src={art.artwork || DEFAULT_ARTWORK} alt={art.name} className="w-10 h-10 rounded-full object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-white font-bold truncate">{art.name}</div>
-                          <div className="wrapped-mono text-xs text-[#A9CC52]">{art.plays} plays</div>
+                <div className="flex flex-col items-center w-full">
+                  {/* Exact 2026 Kapwing "Your top artists" header (no Spotify logo) */}
+                  <h2 className="wrapped-title-wide text-[24px] sm:text-[28px] text-[#9B8CF2] tracking-tight mb-3">
+                    Your top artists
+                  </h2>
+
+                  {/* Inner rounded dark-violet grainy card matching Kapwing 2026 template */}
+                  <div
+                    className="w-full rounded-[22px] border border-white/10 p-4 sm:p-5 flex flex-col items-center shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 88% 46%, rgba(90, 60, 196, 0.48), rgba(20, 19, 28, 0.94) 68%)',
+                    }}
+                  >
+                    {/* Asymmetrical 5-circle bubble cluster */}
+                    <div className="relative w-[250px] sm:w-[270px] h-[220px] sm:h-[235px] mx-auto">
+                      {[
+                        { idx: 0, cls: 'left-[8px] top-[4px] w-[116px] h-[116px] sm:w-[124px] sm:h-[124px]' },
+                        { idx: 1, cls: 'right-[6px] top-[28px] w-[92px] h-[92px] sm:w-[98px] sm:h-[98px]' },
+                        { idx: 2, cls: 'left-[10px] bottom-[8px] w-[72px] h-[72px] sm:w-[76px] sm:h-[76px]' },
+                        { idx: 3, cls: 'left-[92px] bottom-[16px] w-[60px] h-[60px] sm:w-[64px] sm:h-[64px]' },
+                        { idx: 4, cls: 'right-[14px] bottom-[8px] w-[48px] h-[48px] sm:w-[52px] sm:h-[52px]' },
+                      ].map(({ idx, cls }) => {
+                        const art = stats.topArtists[idx];
+                        if (!art) return null;
+                        return (
+                          <div
+                            key={art.name}
+                            className={`wrapped-fade-up absolute rounded-full overflow-hidden bg-black border-[1.5px] border-[#d7d7e8]/70 shadow-lg ${cls}`}
+                            style={{ animationDelay: `${idx * 90}ms` }}
+                          >
+                            <img
+                              src={art.artwork || DEFAULT_ARTWORK}
+                              alt={art.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Centered 1-5 list matching Kapwing 2026 template */}
+                    <div className="mt-4 mb-1 inline-flex flex-col items-start gap-1.5 text-left">
+                      {stats.topArtists.map((art, i) => (
+                        <div
+                          key={art.name}
+                          className="wrapped-fade-up flex items-baseline gap-2.5"
+                          style={{ animationDelay: `${180 + i * 75}ms` }}
+                        >
+                          <span className="text-[#828290] font-bold text-sm sm:text-base w-4">{i + 1}</span>
+                          <span className="wrapped-title-wide text-[#9B8CF2] text-base sm:text-lg leading-tight truncate max-w-[210px]">
+                            {art.name}
+                          </span>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -778,12 +844,17 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
               )}
 
               {slideIdx === 10 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
-                    Top Songs
-                  </p>
-                  <h2 className="wrapped-title-wide text-2xl text-[#F7C873] text-center mb-1">5 Lagu Teratasmu</h2>
-                  <div className="space-y-2.5">
+                <div className="flex flex-col items-center w-full">
+                  <h2 className="wrapped-title-wide text-[24px] sm:text-[28px] text-[#9B8CF2] tracking-tight mb-3">
+                    Your top songs
+                  </h2>
+                  <div
+                    className="w-full rounded-[22px] border border-white/10 p-4 sm:p-5 space-y-2.5 text-left shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 88% 46%, rgba(90, 60, 196, 0.48), rgba(20, 19, 28, 0.94) 68%)',
+                    }}
+                  >
                     {stats.topSongs.map((song, i) => (
                       <button
                         key={song.id || i}
@@ -795,16 +866,20 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
                             onPlayTrack(song, stats.topSongs, getChorusSeekSeconds(song));
                           }
                         }}
-                        className="wrapped-fade-up relative z-30 w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition-colors"
-                        style={{ animationDelay: `${i * 90}ms` }}
+                        className="wrapped-fade-up relative z-30 w-full text-left flex items-center gap-3 p-2 rounded-xl hover:bg-white/[0.07] transition-colors"
+                        style={{ animationDelay: `${i * 80}ms` }}
                       >
-                        <span className="wrapped-title-wide text-xl text-[#F7C873] w-6 text-center">{i + 1}</span>
-                        <img src={song.artwork || DEFAULT_ARTWORK} alt={song.title} className="w-10 h-10 rounded-lg object-cover" />
+                        <span className="text-[#828290] font-bold text-sm w-4 text-center">{i + 1}</span>
+                        <img
+                          src={song.artwork || DEFAULT_ARTWORK}
+                          alt={song.title}
+                          className="w-11 h-11 rounded-lg object-cover border border-white/15"
+                        />
                         <div className="min-w-0 flex-1">
-                          <div className="text-white font-bold text-sm truncate">{song.title}</div>
-                          <div className="text-xs text-[#A1A2F7]/85 truncate">{song.artist}</div>
+                          <div className="wrapped-title-wide text-[#9B8CF2] text-sm sm:text-base truncate">{song.title}</div>
+                          <div className="text-xs text-[#828290] truncate">{song.artist}</div>
                         </div>
-                        <Play className="w-3.5 h-3.5 text-[#1ED760] flex-shrink-0" />
+                        <Play className="w-3.5 h-3.5 text-[#9B8CF2] flex-shrink-0" />
                       </button>
                     ))}
                   </div>
