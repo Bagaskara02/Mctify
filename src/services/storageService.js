@@ -452,6 +452,35 @@ export const storageService = {
       ? Math.min(99, Math.max(5, Math.round((topArtists[0].plays / totalSongsPlayed) * 100)))
       : 28;
 
+    // Top Albums aggregation
+    const albumMap = new Map();
+    for (const s of allTracksList) {
+      const albName = (s.album && s.album !== 'Single') ? s.album : `${s.title || 'Single'} - Single`;
+      const key = albName.toLowerCase();
+      const prev = albumMap.get(key) || { name: albName, artist: s.artist || 'Unknown', plays: 0, artwork: s.artwork };
+      albumMap.set(key, {
+        name: prev.name,
+        artist: prev.artist,
+        plays: prev.plays + (s.plays || 1),
+        artwork: prev.artwork || s.artwork,
+      });
+    }
+    const topAlbums = Array.from(albumMap.values())
+      .sort((a, b) => b.plays - a.plays)
+      .slice(0, 5);
+
+    // Sound Status & Audio Twin (2026 Kapwing templates)
+    const soundStatus = topArtists[0] && topArtists[0].plays >= 10
+      ? { status: 'In A Committed Replay', detail: `Setia memutar ${topArtists[0].name} (${topArtistSharePercent}% dari total putaranmu).` }
+      : { status: 'Exploring All Vibes', detail: `Menjelajahi ${artistMap.size} artis berbeda sepanjang ${yearKey}.` };
+
+    const audioTwin = {
+      name: topArtists[1]?.name || topArtists[0]?.name || 'The Weeknd',
+      matchPercent: Math.min(98, 76 + (topGenres.length * 4)),
+      sharedGenre: primaryGenre,
+      artwork: topArtists[1]?.artwork || topArtists[0]?.artwork || '',
+    };
+
     let personality = {
       title: 'The Midnight Curator',
       subtitle: 'Kamu paling hidup saat lampu meredup, memutar lagu favorit hingga larut.',
@@ -490,6 +519,9 @@ export const storageService = {
       listeningAge,
       soundTown,
       topArtistSharePercent,
+      topAlbums,
+      soundStatus,
+      audioTwin,
       topSongs,
       topArtists,
       personality,

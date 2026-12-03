@@ -41,6 +41,21 @@ const SAMPLE_WRAPPED = {
     reason: 'Vibe R&B malam dan pop modern kamu sangat cocok dengan kota ini.',
   },
   topArtistSharePercent: 22,
+  topAlbums: [
+    { name: 'After Hours', artist: 'The Weeknd', plays: 42, artwork: DEFAULT_ARTWORK },
+    { name: 'Unorthodox Jukebox', artist: 'Bruno Mars', plays: 29, artwork: DEFAULT_ARTWORK },
+    { name: 'No Promises - Single', artist: 'Cheat Codes', plays: 25, artwork: DEFAULT_ARTWORK },
+  ],
+  soundStatus: {
+    status: 'In A Committed Replay',
+    detail: 'Setia memutar The Weeknd (22% dari total putaranmu).',
+  },
+  audioTwin: {
+    name: 'Bruno Mars',
+    matchPercent: 94,
+    sharedGenre: 'R&B & Soul',
+    artwork: DEFAULT_ARTWORK,
+  },
   topArtists: [
     { name: 'The Weeknd', plays: 68, seconds: 14200, artwork: DEFAULT_ARTWORK, topSong: { id: 'LtdvULNjM5k', videoId: 'LtdvULNjM5k', title: 'Hong Kong', artist: 'The Weeknd', plays: 42, duration: 217, artwork: DEFAULT_ARTWORK } },
     { name: 'Bruno Mars', plays: 52, seconds: 10800, artwork: DEFAULT_ARTWORK, topSong: { id: 'e-fA-gBCkj0', videoId: 'e-fA-gBCkj0', title: 'Locked out of Heaven', artist: 'Bruno Mars', plays: 29, duration: 233, artwork: DEFAULT_ARTWORK } },
@@ -80,21 +95,14 @@ const SHOWCASE_SLIDES = [
   },
 ];
 
-// Per-slide Spotify Wrapped kinetic theme palettes (12 full Spotify Wrapped slides)
-const SLIDE_THEMES = [
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #241E4A 55%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' }, // 0: Intro
-  { bg: 'linear-gradient(160deg, #122214 0%, #1B1B1B 55%, #1E2E14 100%)', accent: '#CDF564', badge: '#1ED760' }, // 1: Minutes Listened
-  { bg: 'linear-gradient(160deg, #1A1230 0%, #311B6B 55%, #161326 100%)', accent: '#F7C873', badge: '#CDF564' }, // 2: Top Genres
-  { bg: 'linear-gradient(160deg, #142228 0%, #1B3B48 55%, #141B20 100%)', accent: '#C7F2E3', badge: '#F7C873' }, // 3: Music Evolution
-  { bg: 'linear-gradient(160deg, #2D180A 0%, #5B2E12 55%, #1B1614 100%)', accent: '#F7C873', badge: '#CDF564' }, // 4: Listening Age
-  { bg: 'linear-gradient(160deg, #0D2520 0%, #164C3F 55%, #121B19 100%)', accent: '#1ED760', badge: '#C7F2E3' }, // 5: Sound Town
-  { bg: 'linear-gradient(160deg, #211042 0%, #3F1E8E 55%, #18142C 100%)', accent: '#A1A2F7', badge: '#F7C873' }, // 6: Listening Clock
-  { bg: 'linear-gradient(160deg, #3A0E2D 0%, #7C195C 50%, #1C1326 100%)', accent: '#FF7AD9', badge: '#CDF564' }, // 7: Top Artist #1
-  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#9B8CF2' }, // 8: Top 5 Artists (Kapwing 2026)
-  { bg: 'linear-gradient(160deg, #07291A 0%, #0D5E38 50%, #121B17 100%)', accent: '#1ED760', badge: '#CDF564' }, // 9: Top Song #1
-  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#9B8CF2' }, // 10: Top 5 Songs (Kapwing 2026)
-  { bg: 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)', accent: '#9B8CF2', badge: '#C7F2E3' }, // 11: Personality + Final Card
-];
+// Unified 2026 Kapwing Wrapped dark grainy violet-indigo palette across ALL 12 slides (zero Spotify logo)
+const KAPWING_2026_BG = 'radial-gradient(circle at 90% 55%, #4B30AD 0%, #241954 42%, #121118 85%)';
+const KAPWING_2026_CARD_BG = 'radial-gradient(circle at 88% 46%, rgba(90, 60, 196, 0.48), rgba(20, 19, 28, 0.94) 68%)';
+const SLIDE_THEMES = Array.from({ length: 12 }, () => ({
+  bg: KAPWING_2026_BG,
+  accent: '#9B8CF2',
+  badge: '#828290',
+}));
 
 function AnimatedNumber({ value, duration = 900, locale = 'id-ID' }) {
   const [display, setDisplay] = useState(0);
@@ -205,6 +213,22 @@ function LiveBeatBars({ active }) {
           }}
         />
       ))}
+    </div>
+  );
+}
+
+function Wrapped2026Card({ title, children }) {
+  return (
+    <div className="flex flex-col items-center w-full">
+      <h2 className="wrapped-title-wide text-[24px] sm:text-[28px] text-[#9B8CF2] tracking-tight mb-3 text-center">
+        {title}
+      </h2>
+      <div
+        className="w-full rounded-[22px] border border-white/10 p-5 sm:p-6 flex flex-col items-center shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+        style={{ background: KAPWING_2026_CARD_BG }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -562,299 +586,264 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
               aria-label="Slide berikutnya"
             />
 
-            {/* Story Slide Content (12 Kinetic Spotify-style Slides) */}
-            <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-7 pb-6 text-center overflow-y-auto">
+            {/* Story Slide Content (12 Unified 2026 Kapwing Wrapped Slides — Zero Spotify Logo) */}
+            <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-6 pb-5 text-center overflow-y-auto">
               {slideIdx === 0 && (
-                <div className="space-y-4">
-                  <IridescentSpiralGraphic compact />
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Your Year In Audio
-                  </p>
-                  <h2 className="wrapped-title-wide text-[42px] sm:text-[50px] leading-[1.03] text-[#A1A2F7]">
-                    2026 Wrapped
-                  </h2>
-                  <p className="text-white/90 text-sm sm:text-base max-w-[300px] mx-auto leading-relaxed">
-                    Siap melihat bagaimana musik mewarnai harimu sepanjang tahun ini?
-                  </p>
-                </div>
+                <Wrapped2026Card title="Your 2026 Wrapped">
+                  <div className="py-4 space-y-5">
+                    <div className="w-28 h-28 mx-auto rounded-full bg-black border-[1.5px] border-[#d7d7e8]/70 flex items-center justify-center wrapped-float-slow">
+                      <span className="wrapped-title-wide text-4xl text-[#9B8CF2]">26</span>
+                    </div>
+                    <p className="wrapped-title-wide text-xl text-white">Your year in audio</p>
+                    <p className="text-sm text-[#828290] max-w-[260px] mx-auto leading-relaxed">
+                      Rangkuman artis, lagu, album, dan momen mendengarkanmu sepanjang {stats.year}.
+                    </p>
+                  </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 1 && (
-                <div className="space-y-4">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Minutes Listened
-                  </p>
-                  <div className="wrapped-title-wide text-[56px] sm:text-[66px] leading-none text-white">
-                    <AnimatedNumber value={stats.totalMinutes} />
-                  </div>
-                  <p className="text-lg font-bold" style={{ color: slideTheme.accent }}>
-                    menit bersama musik favoritmu
-                  </p>
-                  <div className="grid grid-cols-2 gap-3 pt-4">
-                    <div className="p-3.5 rounded-2xl bg-black/35 border border-white/15">
-                      <div className="wrapped-mono text-2xl font-bold text-white">
-                        <AnimatedNumber value={stats.totalSongsPlayed} duration={700} />
-                      </div>
-                      <div className="text-xs text-white/75 mt-1">Total Putaran</div>
+                <Wrapped2026Card title="Minutes listened">
+                  <div className="py-3 space-y-4 w-full">
+                    <div className="wrapped-title-wide text-[54px] sm:text-[64px] leading-none text-white">
+                      <AnimatedNumber value={stats.totalMinutes} />
                     </div>
-                    <div className="p-3.5 rounded-2xl bg-black/35 border border-white/15">
-                      <div className="wrapped-mono text-2xl font-bold text-white">
-                        <AnimatedNumber value={stats.uniqueArtistsCount} duration={700} />
+                    <p className="wrapped-title-wide text-base text-[#9B8CF2]">
+                      minutes streamed in {stats.year}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 pt-3">
+                      <div className="p-3.5 rounded-2xl bg-black/45 border border-white/10">
+                        <div className="wrapped-title-wide text-2xl text-white">
+                          <AnimatedNumber value={stats.totalSongsPlayed} duration={700} />
+                        </div>
+                        <div className="text-xs text-[#828290] mt-1">Total Plays</div>
                       </div>
-                      <div className="text-xs text-white/75 mt-1">Artis Berbeda</div>
+                      <div className="p-3.5 rounded-2xl bg-black/45 border border-white/10">
+                        <div className="wrapped-title-wide text-2xl text-white">
+                          <AnimatedNumber value={stats.uniqueArtistsCount} duration={700} />
+                        </div>
+                        <div className="text-xs text-[#828290] mt-1">Artists</div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 2 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
-                    Your Top Genres
-                  </p>
-                  <h2 className="wrapped-title-wide text-2xl sm:text-3xl text-white text-center">
-                    Genre yang Mendefinisikanmu
-                  </h2>
-                  <div className="space-y-3 pt-2">
+                <Wrapped2026Card title="Your top genres">
+                  <div className="w-full space-y-3 text-left py-1">
                     {(stats.topGenres || []).map((g, i) => {
                       const maxScore = stats.topGenres?.[0]?.score || 1;
                       const pct = Math.max(22, Math.round((g.score / maxScore) * 100));
-                      const barColors = ['#F7C873', '#CDF564', '#A1A2F7', '#FF7AD9', '#C7F2E3'];
                       return (
-                        <div key={g.name} className="wrapped-fade-up space-y-1.5" style={{ animationDelay: `${i * 90}ms` }}>
-                          <div className="flex items-center justify-between text-xs font-bold">
-                            <span className="text-white">{i + 1}. {g.name}</span>
-                            <span className="wrapped-mono text-white/70">{pct}%</span>
+                        <div key={g.name} className="wrapped-fade-up space-y-1.5" style={{ animationDelay: `${i * 80}ms` }}>
+                          <div className="flex items-baseline justify-between">
+                            <span className="wrapped-title-wide text-sm sm:text-base text-[#9B8CF2]">
+                              <span className="text-[#828290] mr-2">{i + 1}</span>
+                              {g.name}
+                            </span>
+                            <span className="wrapped-mono text-xs text-[#828290]">{pct}%</span>
                           </div>
-                          <div className="h-3 rounded-full bg-black/40 overflow-hidden">
+                          <div className="h-2.5 rounded-full bg-black/50 border border-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full transition-all duration-700"
-                              style={{ width: `${pct}%`, backgroundColor: barColors[i % barColors.length] }}
+                              className="h-full rounded-full bg-[#9B8CF2] transition-all duration-700"
+                              style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }}
                             />
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 3 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
-                    Music Evolution
-                  </p>
-                  <h2 className="wrapped-title-wide text-2xl text-white text-center">
-                    Fase Musikmu Tahun Ini
-                  </h2>
-                  <div className="space-y-3 pt-1">
+                <Wrapped2026Card title="Music evolution">
+                  <div className="w-full space-y-3 text-left py-1">
                     {(stats.musicEvolution || []).map((ev, i) => (
                       <div
                         key={ev.season}
-                        className="wrapped-fade-up p-3.5 rounded-2xl bg-black/40 border border-white/15"
-                        style={{ animationDelay: `${i * 110}ms` }}
+                        className="wrapped-fade-up p-3.5 rounded-2xl bg-black/45 border border-white/10"
+                        style={{ animationDelay: `${i * 100}ms` }}
                       >
-                        <div className="wrapped-mono text-[10px] uppercase tracking-wider" style={{ color: ev.color }}>
+                        <div className="wrapped-mono text-[10px] uppercase tracking-wider text-[#828290]">
                           {ev.season}
                         </div>
-                        <div className="wrapped-title text-lg font-bold text-white mt-0.5">{ev.phase}</div>
-                        <div className="text-xs text-white/75 mt-0.5">Dipimpin oleh {ev.artist}</div>
+                        <div className="wrapped-title-wide text-base text-[#9B8CF2] mt-0.5">{ev.phase}</div>
+                        <div className="text-xs text-white/80 mt-0.5">{ev.artist}</div>
                       </div>
                     ))}
                   </div>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 4 && (
-                <div className="space-y-4">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Listening Age
-                  </p>
-                  <h2 className="wrapped-title text-xl font-bold text-white/90">
-                    Usia Musikmu Tahun Ini
-                  </h2>
-                  <div className="wrapped-title-wide text-[76px] leading-none" style={{ color: slideTheme.accent }}>
-                    <AnimatedNumber value={stats.listeningAge || 22} duration={800} />
+                <Wrapped2026Card title="Listening age">
+                  <div className="py-4 space-y-4">
+                    <div className="wrapped-title-wide text-[76px] leading-none text-[#9B8CF2]">
+                      <AnimatedNumber value={stats.listeningAge || 22} duration={800} />
+                    </div>
+                    <div className="wrapped-title-wide text-lg text-white">Your musical age</div>
+                    <p className="text-xs sm:text-sm text-[#828290] max-w-[260px] mx-auto leading-relaxed">
+                      Kombinasi genre <span className="text-[#9B8CF2] font-semibold">{stats.topGenres?.[0]?.name || 'Pop'}</span> dan pilihan lagumu mencerminkan selera musik yang segar.
+                    </p>
                   </div>
-                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
-                    Kombinasi genre <span className="font-bold text-[#CDF564]">{stats.topGenres?.[0]?.name || 'Pop'}</span> dan rotasi artis pilihanmu mencerminkan jiwa musik yang segar dan dinamis.
-                  </p>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 5 && (
-                <div className="space-y-4">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Your Sound Town
-                  </p>
-                  <div className="w-20 h-20 mx-auto rounded-full bg-[#1ED760]/20 border-2 border-[#1ED760] flex items-center justify-center wrapped-float-slow">
-                    <Sparkles className="w-9 h-9 text-[#1ED760]" />
+                <Wrapped2026Card title="Your sound status">
+                  <div className="py-3 space-y-4 w-full">
+                    <div className="p-4 rounded-2xl bg-black/45 border border-white/10 space-y-1.5">
+                      <div className="wrapped-mono text-[10px] uppercase tracking-widest text-[#828290]">SOUND STATUS</div>
+                      <div className="wrapped-title-wide text-xl text-[#9B8CF2]">
+                        {stats.soundStatus?.status || 'In A Committed Replay'}
+                      </div>
+                      <p className="text-xs text-white/75">{stats.soundStatus?.detail}</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-black/45 border border-white/10 flex items-center gap-3 text-left">
+                      <img
+                        src={stats.audioTwin?.artwork || DEFAULT_ARTWORK}
+                        alt={stats.audioTwin?.name || 'Audio Twin'}
+                        className="w-12 h-12 rounded-full object-cover border border-[#d7d7e8]/70"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="wrapped-mono text-[10px] uppercase tracking-widest text-[#828290]">AUDIO TWIN</div>
+                        <div className="wrapped-title-wide text-base text-white truncate">
+                          {stats.audioTwin?.name} ({stats.audioTwin?.matchPercent || 92}%)
+                        </div>
+                        <div className="text-xs text-[#9B8CF2]">{stats.soundTown?.city}, {stats.soundTown?.country}</div>
+                      </div>
+                    </div>
                   </div>
-                  <h2 className="wrapped-title-wide text-3xl sm:text-4xl text-white">
-                    {stats.soundTown?.city || 'Jakarta Selatan'}
-                  </h2>
-                  <p className="wrapped-mono text-xs uppercase tracking-widest text-[#C7F2E3]">
-                    {stats.soundTown?.country || 'Indonesia'}
-                  </p>
-                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
-                    {stats.soundTown?.reason}
-                  </p>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 6 && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Listening Clock
-                  </p>
-                  <h2 className="wrapped-title text-2xl sm:text-3xl font-bold text-white leading-tight">
-                    Jam paling sering kamu memutar musik
-                  </h2>
-                  <div className="wrapped-title-wide text-[60px] leading-none" style={{ color: slideTheme.accent }}>
-                    {peakHourLabel}
+                <Wrapped2026Card title="Your top album">
+                  <div className="w-full space-y-4 py-2">
+                    {stats.topAlbums?.[0] && (
+                      <div className="flex flex-col items-center space-y-2.5">
+                        <img
+                          src={stats.topAlbums[0].artwork || DEFAULT_ARTWORK}
+                          alt={stats.topAlbums[0].name}
+                          className="w-28 h-28 rounded-xl object-cover border border-[#d7d7e8]/70 shadow-lg"
+                        />
+                        <div className="wrapped-title-wide text-lg text-[#9B8CF2] line-clamp-1">
+                          {stats.topAlbums[0].name}
+                        </div>
+                        <div className="text-xs text-[#828290]">{stats.topAlbums[0].artist}</div>
+                      </div>
+                    )}
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                      <span className="text-[#828290]">Peak Listening Hour</span>
+                      <span className="wrapped-title-wide text-[#9B8CF2]">{peakHourLabel}</span>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-4 gap-2 pt-2">
-                    {Object.entries(stats.quadrantTotals || { Pagi: 1, Siang: 2, Sore: 3, Malam: 4 }).map(([label, val]) => {
-                      const vals = Object.values(stats.quadrantTotals || { a: 1 });
-                      const maxV = Math.max(1, ...vals);
-                      const hPct = Math.max(20, Math.round((val / maxV) * 100));
+                </Wrapped2026Card>
+              )}
+
+              {slideIdx === 7 && stats.topArtists[0] && (
+                <Wrapped2026Card title="Your top artist">
+                  <div className="py-3 space-y-4">
+                    <div className="w-40 h-40 mx-auto rounded-full overflow-hidden bg-black border-[1.5px] border-[#d7d7e8]/70 shadow-xl">
+                      <img
+                        src={stats.topArtists[0].artwork || DEFAULT_ARTWORK}
+                        alt={stats.topArtists[0].name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="wrapped-title-wide text-2xl sm:text-3xl text-[#9B8CF2]">
+                      {stats.topArtists[0].name}
+                    </div>
+                    <p className="text-sm text-white/85">
+                      <span className="font-bold text-white">{stats.topArtists[0].plays} plays</span> • {stats.topArtistSharePercent || 25}% of your listening
+                    </p>
+                  </div>
+                </Wrapped2026Card>
+              )}
+
+              {slideIdx === 8 && (
+                <Wrapped2026Card title="Your top artists">
+                  <div className="relative w-[250px] sm:w-[270px] h-[220px] sm:h-[235px] mx-auto">
+                    {[
+                      { idx: 0, cls: 'left-[8px] top-[4px] w-[116px] h-[116px] sm:w-[124px] sm:h-[124px]' },
+                      { idx: 1, cls: 'right-[6px] top-[28px] w-[92px] h-[92px] sm:w-[98px] sm:h-[98px]' },
+                      { idx: 2, cls: 'left-[10px] bottom-[8px] w-[72px] h-[72px] sm:w-[76px] sm:h-[76px]' },
+                      { idx: 3, cls: 'left-[92px] bottom-[16px] w-[60px] h-[60px] sm:w-[64px] sm:h-[64px]' },
+                      { idx: 4, cls: 'right-[14px] bottom-[8px] w-[48px] h-[48px] sm:w-[52px] sm:h-[52px]' },
+                    ].map(({ idx, cls }) => {
+                      const art = stats.topArtists[idx];
+                      if (!art) return null;
                       return (
-                        <div key={label} className="flex flex-col items-center gap-1.5">
-                          <div className="w-full h-16 bg-black/35 rounded-xl flex items-end justify-center p-1.5">
-                            <div className="w-full rounded-md bg-[#A1A2F7]" style={{ height: `${hPct}%` }} />
-                          </div>
-                          <span className="wrapped-mono text-[10px] text-white/80">{label}</span>
+                        <div
+                          key={art.name}
+                          className={`wrapped-fade-up absolute rounded-full overflow-hidden bg-black border-[1.5px] border-[#d7d7e8]/70 shadow-lg ${cls}`}
+                          style={{ animationDelay: `${idx * 90}ms` }}
+                        >
+                          <img
+                            src={art.artwork || DEFAULT_ARTWORK}
+                            alt={art.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                       );
                     })}
                   </div>
-                </div>
-              )}
 
-              {slideIdx === 7 && stats.topArtists[0] && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Your #1 Top Artist
-                  </p>
-                  <div className="relative w-44 h-44 mx-auto">
-                    <div className="absolute inset-0 rounded-full bg-[#FF7AD9]/30 blur-xl animate-pulse" />
-                    <img
-                      src={stats.topArtists[0].artwork || DEFAULT_ARTWORK}
-                      alt={stats.topArtists[0].name}
-                      className="relative w-44 h-44 rounded-full object-cover ring-4 ring-[#FF7AD9] shadow-[0_20px_50px_rgba(255,122,217,0.35)]"
-                    />
+                  <div className="mt-4 mb-1 inline-flex flex-col items-start gap-1.5 text-left">
+                    {stats.topArtists.map((art, i) => (
+                      <div
+                        key={art.name}
+                        className="wrapped-fade-up flex items-baseline gap-2.5"
+                        style={{ animationDelay: `${180 + i * 75}ms` }}
+                      >
+                        <span className="text-[#828290] font-bold text-sm sm:text-base w-4">{i + 1}</span>
+                        <span className="wrapped-title-wide text-[#9B8CF2] text-base sm:text-lg leading-tight truncate max-w-[210px]">
+                          {art.name}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.topArtists[0].name}</h2>
-                  <p className="text-white/90 text-sm sm:text-base">
-                    Diputar <span className="font-bold text-[#CDF564]">{stats.topArtists[0].plays} kali</span> ({stats.topArtistSharePercent || 25}% dari total putaranmu).
-                  </p>
-                </div>
-              )}
-
-              {slideIdx === 8 && (
-                <div className="flex flex-col items-center w-full">
-                  {/* Exact 2026 Kapwing "Your top artists" header (no Spotify logo) */}
-                  <h2 className="wrapped-title-wide text-[24px] sm:text-[28px] text-[#9B8CF2] tracking-tight mb-3">
-                    Your top artists
-                  </h2>
-
-                  {/* Inner rounded dark-violet grainy card matching Kapwing 2026 template */}
-                  <div
-                    className="w-full rounded-[22px] border border-white/10 p-4 sm:p-5 flex flex-col items-center shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 88% 46%, rgba(90, 60, 196, 0.48), rgba(20, 19, 28, 0.94) 68%)',
-                    }}
-                  >
-                    {/* Asymmetrical 5-circle bubble cluster */}
-                    <div className="relative w-[250px] sm:w-[270px] h-[220px] sm:h-[235px] mx-auto">
-                      {[
-                        { idx: 0, cls: 'left-[8px] top-[4px] w-[116px] h-[116px] sm:w-[124px] sm:h-[124px]' },
-                        { idx: 1, cls: 'right-[6px] top-[28px] w-[92px] h-[92px] sm:w-[98px] sm:h-[98px]' },
-                        { idx: 2, cls: 'left-[10px] bottom-[8px] w-[72px] h-[72px] sm:w-[76px] sm:h-[76px]' },
-                        { idx: 3, cls: 'left-[92px] bottom-[16px] w-[60px] h-[60px] sm:w-[64px] sm:h-[64px]' },
-                        { idx: 4, cls: 'right-[14px] bottom-[8px] w-[48px] h-[48px] sm:w-[52px] sm:h-[52px]' },
-                      ].map(({ idx, cls }) => {
-                        const art = stats.topArtists[idx];
-                        if (!art) return null;
-                        return (
-                          <div
-                            key={art.name}
-                            className={`wrapped-fade-up absolute rounded-full overflow-hidden bg-black border-[1.5px] border-[#d7d7e8]/70 shadow-lg ${cls}`}
-                            style={{ animationDelay: `${idx * 90}ms` }}
-                          >
-                            <img
-                              src={art.artwork || DEFAULT_ARTWORK}
-                              alt={art.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Centered 1-5 list matching Kapwing 2026 template */}
-                    <div className="mt-4 mb-1 inline-flex flex-col items-start gap-1.5 text-left">
-                      {stats.topArtists.map((art, i) => (
-                        <div
-                          key={art.name}
-                          className="wrapped-fade-up flex items-baseline gap-2.5"
-                          style={{ animationDelay: `${180 + i * 75}ms` }}
-                        >
-                          <span className="text-[#828290] font-bold text-sm sm:text-base w-4">{i + 1}</span>
-                          <span className="wrapped-title-wide text-[#9B8CF2] text-base sm:text-lg leading-tight truncate max-w-[210px]">
-                            {art.name}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 9 && stats.topSongs[0] && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Your #1 Top Song
-                  </p>
-                  <img
-                    src={stats.topSongs[0].artwork || DEFAULT_ARTWORK}
-                    alt={stats.topSongs[0].title}
-                    className="w-48 h-48 mx-auto rounded-2xl object-cover ring-2 ring-[#1ED760] shadow-[0_20px_50px_rgba(30,215,96,0.3)]"
-                  />
-                  <div>
-                    <h2 className="wrapped-title text-2xl font-bold text-white">{stats.topSongs[0].title}</h2>
-                    <p className="text-[#CDF564] text-base mt-1 font-semibold">{stats.topSongs[0].artist}</p>
+                <Wrapped2026Card title="Your top song">
+                  <div className="py-3 space-y-4">
+                    <img
+                      src={stats.topSongs[0].artwork || DEFAULT_ARTWORK}
+                      alt={stats.topSongs[0].title}
+                      className="w-40 h-40 mx-auto rounded-2xl object-cover border-[1.5px] border-[#d7d7e8]/70 shadow-xl"
+                    />
+                    <div>
+                      <div className="wrapped-title-wide text-xl sm:text-2xl text-[#9B8CF2]">
+                        {stats.topSongs[0].title}
+                      </div>
+                      <p className="text-sm text-[#828290] mt-1 font-semibold">{stats.topSongs[0].artist}</p>
+                    </div>
+                    {onPlayTrack && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsMuted(false);
+                          setActiveSoundTrack(stats.topSongs[0]);
+                          onPlayTrack(stats.topSongs[0], stats.topSongs, getChorusSeekSeconds(stats.topSongs[0]));
+                        }}
+                        className="relative z-30 wrapped-pill-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9B8CF2] text-[#121118] font-bold text-xs sm:text-sm"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        Putar Lagu #1
+                      </button>
+                    )}
                   </div>
-                  {onPlayTrack && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsMuted(false);
-                        setActiveSoundTrack(stats.topSongs[0]);
-                        onPlayTrack(stats.topSongs[0], stats.topSongs, getChorusSeekSeconds(stats.topSongs[0]));
-                      }}
-                      className="relative z-30 wrapped-pill-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1ED760] text-black font-bold text-sm"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                      Putar Lagu #1
-                    </button>
-                  )}
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 10 && (
-                <div className="flex flex-col items-center w-full">
-                  <h2 className="wrapped-title-wide text-[24px] sm:text-[28px] text-[#9B8CF2] tracking-tight mb-3">
-                    Your top songs
-                  </h2>
-                  <div
-                    className="w-full rounded-[22px] border border-white/10 p-4 sm:p-5 space-y-2.5 text-left shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 88% 46%, rgba(90, 60, 196, 0.48), rgba(20, 19, 28, 0.94) 68%)',
-                    }}
-                  >
+                <Wrapped2026Card title="Your top songs">
+                  <div className="w-full space-y-2 text-left">
                     {stats.topSongs.map((song, i) => (
                       <button
                         key={song.id || i}
@@ -873,7 +862,7 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
                         <img
                           src={song.artwork || DEFAULT_ARTWORK}
                           alt={song.title}
-                          className="w-11 h-11 rounded-lg object-cover border border-white/15"
+                          className="w-11 h-11 rounded-lg object-cover border border-[#d7d7e8]/60"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="wrapped-title-wide text-[#9B8CF2] text-sm sm:text-base truncate">{song.title}</div>
@@ -883,64 +872,58 @@ export default function WrappedView({ onPlayTrack, currentTrack = null, isPlayin
                       </button>
                     ))}
                   </div>
-                </div>
+                </Wrapped2026Card>
               )}
 
               {slideIdx === 11 && (
-                <div className="space-y-4 text-left">
-                  <div className="text-center space-y-1 pb-1">
-                    <p className="wrapped-mono text-[10px] uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                      Audio Aura & Ringkasan 2026
-                    </p>
-                    <h2 className="wrapped-title-wide text-xl text-white">{stats.personality.title}</h2>
-                    <div className="text-[11px] text-[#C7F2E3]">{stats.personality.aura} • {stats.soundTown?.city}</div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-black/55 border border-[#A1A2F7]/30 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="wrapped-title-wide text-lg text-[#A1A2F7]">2026 Wrapped</span>
-                      <span className="wrapped-mono text-[11px] text-[#A9CC52]">
+                <Wrapped2026Card title="2026 Wrapped">
+                  <div className="w-full space-y-3 text-left">
+                    <div className="flex items-center justify-between text-xs pb-2 border-b border-white/10">
+                      <span className="text-[#828290] font-semibold">{stats.personality.title}</span>
+                      <span className="wrapped-mono text-[#9B8CF2] font-bold">
                         {stats.totalMinutes.toLocaleString('id-ID')} MIN
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+                    <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
-                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP ARTISTS</div>
+                        <div className="wrapped-mono text-[10px] text-[#828290] mb-1.5">TOP ARTISTS</div>
                         {stats.topArtists.map((a, i) => (
-                          <div key={a.name} className="text-white font-semibold truncate py-0.5">
-                            {i + 1}. {a.name}
+                          <div key={a.name} className="wrapped-title-wide text-[#9B8CF2] truncate py-0.5">
+                            <span className="text-[#828290] mr-1.5 font-sans">{i + 1}</span>
+                            {a.name}
                           </div>
                         ))}
                       </div>
                       <div>
-                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP SONGS</div>
+                        <div className="wrapped-mono text-[10px] text-[#828290] mb-1.5">TOP SONGS</div>
                         {stats.topSongs.map((s, i) => (
-                          <div key={s.id || i} className="text-white font-semibold truncate py-0.5">
-                            {i + 1}. {s.title}
+                          <div key={s.id || i} className="wrapped-title-wide text-white truncate py-0.5">
+                            <span className="text-[#828290] mr-1.5 font-sans">{i + 1}</span>
+                            {s.title}
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A1A2F7]">
-                      <span>Top Genre: {stats.topGenres?.[0]?.name}</span>
-                      <span className="font-bold">#McTifyWrapped</span>
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#828290]">
+                      <span>{stats.soundTown?.city} • Age {stats.listeningAge}</span>
+                      <span className="text-[#9B8CF2] font-bold">{stats.topGenres?.[0]?.name}</span>
                     </div>
-                  </div>
 
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownloadCard();
-                    }}
-                    disabled={isDownloading}
-                    className="relative z-30 w-full wrapped-pill-btn flex items-center justify-center gap-2 py-3 bg-[#A1A2F7] text-[#1B1B1B] font-bold text-sm"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    {isDownloading ? 'Menyimpan PNG...' : 'Unduh Kartu Wrapped (PNG 9:16)'}
-                  </button>
-                </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownloadCard();
+                      }}
+                      disabled={isDownloading}
+                      className="relative z-30 w-full wrapped-pill-btn flex items-center justify-center gap-2 py-3 mt-1 bg-[#9B8CF2] text-[#121118] font-bold text-sm"
+                    >
+                      <Share2 className="w-4 h-4" />
+                      {isDownloading ? 'Menyimpan PNG...' : 'Unduh Kartu Wrapped (PNG 9:16)'}
+                    </button>
+                  </div>
+                </Wrapped2026Card>
               )}
             </div>
 
