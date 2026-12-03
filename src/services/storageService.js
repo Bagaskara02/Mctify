@@ -333,7 +333,7 @@ export const storageService = {
     }
 
     const topSongs = Array.from(songMap.values())
-      .sort((a, b) => (b.plays * 1000 + b.seconds) - (a.plays * 1000 + a.seconds))
+      .sort((a, b) => ((b.plays || 1) - (a.plays || 1)) || ((b.seconds || 0) - (a.seconds || 0)))
       .slice(0, 5);
 
     const artistMap = new Map();
@@ -342,19 +342,18 @@ export const storageService = {
       if (!artistName) continue;
       const key = artistName.toLowerCase();
       const prev = artistMap.get(key) || { name: artistName, plays: 0, seconds: 0, artwork: s.artwork, topSong: s };
-      const sScore = (s.plays || 1) * 1000 + (s.seconds || 0);
-      const prevBestScore = (prev.topSong?.plays || 1) * 1000 + (prev.topSong?.seconds || 0);
+      const isBetterSong = (s.plays || 1) > (prev.topSong?.plays || 1) || ((s.plays || 1) === (prev.topSong?.plays || 1) && (s.seconds || 0) > (prev.topSong?.seconds || 0));
       artistMap.set(key, {
         name: prev.name,
         plays: prev.plays + (s.plays || 1),
         seconds: prev.seconds + (yearData.artistSeconds?.[artistName] || s.seconds || 180),
         artwork: prev.artwork || s.artwork,
-        topSong: sScore >= prevBestScore ? s : prev.topSong,
+        topSong: isBetterSong ? s : prev.topSong,
       });
     }
 
     const topArtists = Array.from(artistMap.values())
-      .sort((a, b) => (b.plays * 1000 + b.seconds) - (a.plays * 1000 + a.seconds))
+      .sort((a, b) => ((b.plays || 1) - (a.plays || 1)) || ((b.seconds || 0) - (a.seconds || 0)))
       .slice(0, 5);
 
     const estimatedFromSongs = Array.from(songMap.values()).reduce((sum, s) => sum + (s.seconds || 0), 0);

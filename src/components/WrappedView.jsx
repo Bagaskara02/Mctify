@@ -209,7 +209,7 @@ function LiveBeatBars({ active }) {
   );
 }
 
-export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePlayPause, onBack }) {
+export default function WrappedView({ onPlayTrack, currentTrack = null, isPlaying = false, onTogglePlayPause, onBack }) {
   const realStats = useMemo(() => storageService.getWrappedStats(2026), []);
   const [useDemoPreview, setUseDemoPreview] = useState(!realStats.hasRealData);
   const stats = useDemoPreview ? SAMPLE_WRAPPED : realStats;
@@ -255,33 +255,37 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
     return () => clearInterval(timerRef.current);
   }, [storyOpen, isPaused, slideIdx, totalSlides]);
 
+  // Jump straight to the chorus / reff (~28% into the track, clamped 30s..65s)
+  const getChorusSeekSeconds = (track) => {
+    const dur = Number(track?.duration) || 180;
+    if (dur < 50) return 0;
+    return Math.min(65, Math.max(30, Math.round(dur * 0.28)));
+  };
+
   // Soundtrack controller: matches the song playing to the exact content of every slide
+  // If the consecutive slide uses the SAME song, keep it playing continuously without restarting!
   const getTrackForSlide = (targetSlide) => {
     const fallback = stats.topSongs?.[0] || null;
     if (!fallback) return null;
     switch (targetSlide) {
       case 0: // Intro
-      case 1: // Minutes Listened
+      case 1: // Minutes Listened (same song -> continues seamlessly)
         return stats.topSongs[0] || fallback;
       case 2: // Top Genres
         return stats.topSongs[1] || fallback;
       case 3: // Music Evolution
         return stats.musicEvolution?.[1]?.song || stats.topSongs[2] || fallback;
       case 4: // Listening Age
+      case 6: // Listening Clock
         return stats.topSongs[2] || fallback;
       case 5: // Sound Town
         return stats.topSongs[3] || stats.topSongs[0] || fallback;
-      case 6: // Listening Clock
-        return stats.topSongs[2] || fallback;
-      case 7: // Your #1 Top Artist -> MUST play Top Artist #1's song!
+      case 7: // Your #1 Top Artist -> Top Artist #1's top song
+      case 8: // Top 5 Artists -> keeps playing Top Artist #1's song continuously!
         return stats.topArtists?.[0]?.topSong || fallback;
-      case 8: // Top 5 Artists
-        return stats.topArtists?.[1]?.topSong || stats.topArtists?.[0]?.topSong || fallback;
-      case 9: // Your #1 Top Song -> MUST play Top Song #1!
-        return stats.topSongs[0] || fallback;
-      case 10: // Top 5 Songs
-        return stats.topSongs[1] || fallback;
-      case 11: // Audio Aura & Final Summary Card
+      case 9: // Your #1 Top Song -> Top Song #1
+      case 10: // Top 5 Songs -> keeps playing Top Song #1 continuously!
+      case 11: // Audio Aura & Final Summary Card -> keeps playing Top Song #1 continuously!
       default:
         return stats.topSongs[0] || fallback;
     }
@@ -290,9 +294,12 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
   const playSlideAudio = (targetSlide) => {
     if (isMuted || !onPlayTrack) return;
     const chosen = getTrackForSlide(targetSlide);
-    if (chosen && chosen.id !== activeSoundTrack?.id) {
+    const currentlyPlayingId = activeSoundTrack?.id || currentTrack?.id;
+    if (chosen && chosen.id !== currentlyPlayingId) {
       setActiveSoundTrack(chosen);
-      onPlayTrack(chosen, stats.topSongs);
+      onPlayTrack(chosen, stats.topSongs, getChorusSeekSeconds(chosen));
+    } else if (chosen && !activeSoundTrack) {
+      setActiveSoundTrack(chosen);
     }
   };
 
@@ -307,9 +314,11 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
     setProgress(0);
     setIsPaused(false);
     setStoryOpen(true);
-    if (!isMuted && onPlayTrack && stats.topSongs?.[0]) {
-      setActiveSoundTrack(stats.topSongs[0]);
-      onPlayTrack(stats.topSongs[0], stats.topSongs);
+    const initialTrack = getTrackForSlide(startSlide);
+    const currentlyPlayingId = activeSoundTrack?.id || currentTrack?.id;
+    if (!isMuted && onPlayTrack && initialTrack && initialTrack.id !== currentlyPlayingId) {
+      setActiveSoundTrack(initialTrack);
+      onPlayTrack(initialTrack, stats.topSongs, getChorusSeekSeconds(initialTrack));
     }
   };
 
@@ -757,7 +766,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                         e.stopPropagation();
                         setIsMuted(false);
                         setActiveSoundTrack(stats.topSongs[0]);
-                        onPlayTrack(stats.topSongs[0], stats.topSongs);
+                        onPlayTrack(stats.topSongs[0], stats.topSongs, getChorusSeekSeconds(stats.topSongs[0]));
                       }}
                       className="relative z-30 wrapped-pill-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1ED760] text-black font-bold text-sm"
                     >
@@ -783,7 +792,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                           if (onPlayTrack) {
                             setIsMuted(false);
                             setActiveSoundTrack(song);
-                            onPlayTrack(song, stats.topSongs);
+                            onPlayTrack(song, stats.topSongs, getChorusSeekSeconds(song));
                           }
                         }}
                         className="wrapped-fade-up relative z-30 w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition-colors"

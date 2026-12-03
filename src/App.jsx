@@ -1821,6 +1821,7 @@ export default function App() {
           {currentView === 'wrapped' && !selectedPlaylistId && (
             <WrappedView
               onPlayTrack={handlePlayTrack}
+              currentTrack={currentTrack}
               isPlaying={isPlaying}
               onTogglePlayPause={handlePlayPause}
               onBack={() => setCurrentView('discover')}

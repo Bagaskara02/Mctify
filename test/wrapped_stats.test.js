@@ -21,7 +21,7 @@ test('McTify Wrapped Stats Aggregation Tests', () => {
   storageService.addToHistory(weekndSong);
   storageService.addToHistory(brunoSong);
   storageService.recordListeningSeconds(weekndSong, 300);
-  storageService.recordListeningSeconds(brunoSong, 120);
+  storageService.recordListeningSeconds(brunoSong, 900); // More seconds, fewer plays -> plays still wins!
 
   const stats = storageService.getWrappedStats(new Date().getFullYear());
   assert.equal(stats.hasRealData, true);
