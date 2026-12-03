@@ -101,6 +101,20 @@ export default function Sidebar({
         >
           Disukai
         </button>
+        <button
+          onClick={() => {
+            setCurrentView('wrapped');
+            setSelectedPlaylistId(null);
+          }}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
+            currentView === 'wrapped'
+              ? 'bg-[#A1A2F7] text-[#1B1B1B] border-[#A1A2F7]'
+              : 'bg-[#1B1B1B] hover:bg-[#262638] text-[#A1A2F7] border-[#A1A2F7]/40'
+          }`}
+          title="McTify 2026 Wrapped"
+        >
+          2026 Wrapped
+        </button>
       </div>
 
       {/* Search in library & Baru Diputar sort */}

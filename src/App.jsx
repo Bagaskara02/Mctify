@@ -22,6 +22,7 @@ import RightSidebarNowPlaying from './components/RightSidebarNowPlaying';
 import ContextMenu from './components/ContextMenu';
 import TopNavBar from './components/TopNavBar';
 import ArtistView from './components/ArtistView';
+import WrappedView from './components/WrappedView';
 import CommandPaletteModal from './components/CommandPaletteModal';
 import { storageService } from './services/storageService';
 import { musicApi, getHighResArtworkUrl } from './services/musicApi';
@@ -213,6 +214,15 @@ export default function App() {
       webAudioEqualizer.connectMediaElement(audioRef.current);
     }
   }, []);
+
+  // Track real listening time for McTify Wrapped (every 5s while playing)
+  useEffect(() => {
+    if (!isPlaying || !currentTrack?.id) return;
+    const id = setInterval(() => {
+      storageService.recordListeningSeconds(currentTrack, 5);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [isPlaying, currentTrack]);
 
   // Handle "Dengarkan Bareng" / Shared Link / Discord RPC sync via URL parameters (?song=...&artist=...&t=...&ts=...)
   useEffect(() => {
@@ -1776,6 +1786,7 @@ export default function App() {
               onOpenLyrics={() => setIsLyricsOpen(true)}
               onOpenImportModal={() => setIsImportModalOpen(true)}
               onOpenAudioQuality={() => setIsAudioQualityOpen(true)}
+              onOpenWrapped={() => navigateTo('wrapped', null)}
               onSelectPlaylist={(plId) => navigateTo('playlist', plId)}
               onOpenVirtualPlaylist={handleOpenVirtualPlaylist}
               onSelectLiked={() => navigateTo('liked', null)}
@@ -1804,6 +1815,13 @@ export default function App() {
               onAddTrackToPlaylist={handleAddTrackToPlaylist}
               onTrackContextMenu={handleTrackContextMenu}
               onOpenImportYouTube={() => setIsYouTubeModalOpen(true)}
+            />
+          )}
+
+          {currentView === 'wrapped' && !selectedPlaylistId && (
+            <WrappedView
+              onPlayTrack={handlePlayTrack}
+              onBack={() => setCurrentView('discover')}
             />
           )}
 

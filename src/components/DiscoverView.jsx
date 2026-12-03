@@ -29,6 +29,7 @@ export default function DiscoverView({
   onOpenLyrics,
   onOpenImportModal,
   onOpenAudioQuality,
+  onOpenWrapped,
   onSelectPlaylist,
   onOpenVirtualPlaylist,
   onSelectLiked,
@@ -202,6 +203,16 @@ export default function DiscoverView({
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
+          {onOpenWrapped && (
+            <button
+              onClick={onOpenWrapped}
+              className="px-3 py-1.5 rounded-full bg-[#1B1B1B] hover:bg-[#262638] text-[#A1A2F7] border border-[#A1A2F7]/45 font-bold text-[11px] flex items-center gap-1.5 transition-all active:scale-95"
+              title="Buka McTify 2026 Wrapped"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>2026 Wrapped</span>
+            </button>
+          )}
           {onOpenAudioQuality && (
             <button
               onClick={onOpenAudioQuality}

@@ -268,6 +268,128 @@ export const storageService = {
     }
   },
 
+  recordListeningSeconds(track, deltaSeconds = 5) {
+    if (!track || !track.id || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return;
+    const year = String(new Date().getFullYear());
+    try {
+      const raw = localStorage.getItem('mcmusic_wrapped_stats_v1');
+      const allYears = raw ? JSON.parse(raw) : {};
+      const data = allYears[year] || { totalSeconds: 0, trackSeconds: {}, artistSeconds: {}, hourBuckets: {} };
+      data.totalSeconds = (data.totalSeconds || 0) + deltaSeconds;
+      data.trackSeconds[track.id] = (data.trackSeconds[track.id] || 0) + deltaSeconds;
+      const artistName = (track.artist || 'Unknown Artist').split(',')[0].trim();
+      if (artistName) {
+        data.artistSeconds[artistName] = (data.artistSeconds[artistName] || 0) + deltaSeconds;
+      }
+      const hour = String(new Date().getHours());
+      data.hourBuckets[hour] = (data.hourBuckets[hour] || 0) + deltaSeconds;
+      allYears[year] = data;
+      localStorage.setItem('mcmusic_wrapped_stats_v1', JSON.stringify(allYears));
+    } catch (e) {
+      console.error('Failed to record listening seconds', e);
+    }
+  },
+
+  getWrappedStats(year = new Date().getFullYear()) {
+    const yearKey = String(year);
+    const counts = this.getPlayCounts();
+    const history = this.getHistory();
+    const liked = this.getLikedTracks();
+    let yearData = { totalSeconds: 0, trackSeconds: {}, artistSeconds: {}, hourBuckets: {} };
+    try {
+      const raw = localStorage.getItem('mcmusic_wrapped_stats_v1');
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed && parsed[yearKey]) yearData = parsed[yearKey];
+    } catch { /* ignore */ }
+
+    const songMap = new Map();
+    for (const [id, entry] of Object.entries(counts)) {
+      if (!entry?.track) continue;
+      const secs = yearData.trackSeconds?.[id] || (entry.count || 1) * (entry.track.duration || 180);
+      songMap.set(id, {
+        ...entry.track,
+        id,
+        plays: entry.count || 1,
+        seconds: secs,
+      });
+    }
+    for (const t of [...history, ...liked]) {
+      if (t?.id && !songMap.has(t.id)) {
+        const secs = yearData.trackSeconds?.[t.id] || (t.duration || 180);
+        songMap.set(t.id, { ...t, plays: 1, seconds: secs });
+      }
+    }
+
+    const topSongs = Array.from(songMap.values())
+      .sort((a, b) => (b.plays * 1000 + b.seconds) - (a.plays * 1000 + a.seconds))
+      .slice(0, 5);
+
+    const artistMap = new Map();
+    for (const s of songMap.values()) {
+      const artistName = (s.artist || 'Unknown Artist').split(/,|feat\.|ft\.|&/i)[0].trim();
+      if (!artistName) continue;
+      const key = artistName.toLowerCase();
+      const prev = artistMap.get(key) || { name: artistName, plays: 0, seconds: 0, artwork: s.artwork };
+      artistMap.set(key, {
+        name: prev.name,
+        plays: prev.plays + (s.plays || 1),
+        seconds: prev.seconds + (yearData.artistSeconds?.[artistName] || s.seconds || 180),
+        artwork: prev.artwork || s.artwork,
+      });
+    }
+
+    const topArtists = Array.from(artistMap.values())
+      .sort((a, b) => (b.plays * 1000 + b.seconds) - (a.plays * 1000 + a.seconds))
+      .slice(0, 5);
+
+    const estimatedFromSongs = Array.from(songMap.values()).reduce((sum, s) => sum + (s.seconds || 0), 0);
+    const totalSeconds = Math.max(yearData.totalSeconds || 0, estimatedFromSongs);
+    const totalMinutes = Math.max(0, Math.round(totalSeconds / 60));
+    const totalSongsPlayed = Array.from(songMap.values()).reduce((sum, s) => sum + (s.plays || 1), 0);
+
+    // Determine listening personality from peak hours & artist diversity
+    let peakHour = 21;
+    let peakVal = -1;
+    for (const [h, v] of Object.entries(yearData.hourBuckets || {})) {
+      if (v > peakVal) { peakVal = v; peakHour = Number(h); }
+    }
+    let personality = {
+      title: 'The Midnight Curator',
+      subtitle: 'Kamu paling hidup saat lampu meredup, memutar lagu favorit hingga larut.',
+      aura: 'Indigo & Periwinkle Aura',
+    };
+    if (artistMap.size >= 8) {
+      personality = {
+        title: 'The Sonic Explorer',
+        subtitle: 'Selalu berburu rilisan baru dan melintasi berbagai genre tanpa batas.',
+        aura: 'Iridescent Lime & Violet Aura',
+      };
+    } else if (peakHour >= 5 && peakHour < 12) {
+      personality = {
+        title: 'The Morning Ritualist',
+        subtitle: 'Hari-harimu selalu dimulai dengan playlist pilihan sejak pagi.',
+        aura: 'Warm Amber & Mint Aura',
+      };
+    } else if (topArtists[0] && topArtists[0].plays >= 5) {
+      personality = {
+        title: 'The Loyal Devotee',
+        subtitle: `Setia memutar ${topArtists[0].name} berulang kali tanpa bosan.`,
+        aura: 'Electric Lavender Aura',
+      };
+    }
+
+    return {
+      year: Number(yearKey),
+      hasRealData: topSongs.length > 0,
+      totalMinutes,
+      totalSongsPlayed,
+      uniqueArtistsCount: artistMap.size,
+      topSongs,
+      topArtists,
+      personality,
+    };
+  },
+
   getSkips() {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.SKIPS);

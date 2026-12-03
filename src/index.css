@@ -1,6 +1,67 @@
 @import url('https://fonts.cdnfonts.com/css/circular-std');
-@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap');
 @import "tailwindcss";
+
+/* Spotify 2026 Wrapped Encore Fonts (SpotifyMix) with local geometric fallbacks */
+@font-face {
+  font-family: 'SpotifyMixUITitleVariable';
+  src: url('https://encore.scdn.co/fonts/SpotifyMixUITitleVariable-08bab3354d40f74e5177917b5ae80894.woff2') format('woff2-variations'),
+       url('https://encore.scdn.co/fonts/SpotifyMixUITitleVariable-08bab3354d40f74e5177917b5ae80894.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SpotifyMixUI';
+  src: url('https://encore.scdn.co/fonts/SpotifyMixUI-Regular-76c92fb1a35c462f73429fa8865163eb.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SpotifyMixUI';
+  src: url('https://encore.scdn.co/fonts/SpotifyMixUI-Bold-09c45a3a0ce9d2971e62cb26e97760fb.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SpotifyMixMono';
+  src: url('https://encore.scdn.co/fonts/SpotifyMixMono-Regular-134eeb986fc0f94a9f0acb9cedaeb584.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+.wrapped-surface {
+  background-color: #1B1B1B;
+  color: #A1A2F7;
+  font-family: 'SpotifyMixUI', 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.wrapped-title {
+  font-family: 'SpotifyMixUITitleVariable', 'Archivo', 'Figtree', sans-serif;
+}
+
+.wrapped-title-wide {
+  font-family: 'SpotifyMixUITitleVariable', 'Archivo', 'Figtree', sans-serif;
+  font-weight: 800;
+  font-stretch: 156.25%;
+  letter-spacing: -0.02em;
+}
+
+.wrapped-mono {
+  font-family: 'SpotifyMixMono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.wrapped-pill-btn {
+  border-radius: 9999px;
+  transition: transform 150ms cubic-bezier(.3, 0, 0, 1), background-color 150ms ease, opacity 150ms ease;
+}
+
+.wrapped-pill-btn:hover {
+  transform: scale(1.04);
+}
 
 @layer base {
   body {
