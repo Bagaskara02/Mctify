@@ -50,11 +50,11 @@ const SHOWCASE_SLIDES = [
 
 function IridescentWaveBanner() {
   return (
-    <div className="relative w-full h-[210px] sm:h-[260px] md:h-[310px] overflow-hidden flex items-start justify-center pointer-events-none select-none">
+    <div className="relative w-full h-[clamp(160px,24vw,340px)] overflow-hidden flex items-start justify-center pointer-events-none select-none">
       <svg
         viewBox="0 0 1200 360"
         preserveAspectRatio="xMidYMin slice"
-        className="w-full h-full"
+        className="w-full h-full wrapped-float-slow"
         aria-hidden="true"
       >
         <defs>
@@ -85,8 +85,8 @@ function IridescentWaveBanner() {
       </svg>
 
       {/* Solid #000000 Circular Badge matching spotify.com/us/wrapped */}
-      <div className="absolute top-6 sm:top-8 w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-black flex items-center justify-center shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
-        <svg viewBox="0 0 64 64" className="w-9 h-9 sm:w-12 sm:h-12" aria-label="McTify">
+      <div className="absolute top-4 sm:top-7 w-14 h-14 sm:w-20 sm:h-20 xl:w-24 xl:h-24 rounded-full bg-black flex items-center justify-center shadow-[0_12px_40px_rgba(0,0,0,0.65)] wrapped-fade-up">
+        <svg viewBox="0 0 64 64" className="w-8 h-8 sm:w-10 sm:h-10 xl:w-12 xl:h-12" aria-label="McTify">
           <path d="M16 24 C27 19, 39 20, 48 25" stroke="#A1A2F7" strokeWidth="4.8" strokeLinecap="round" fill="none" />
           <path d="M19 33 C28 29, 38 30, 45 34" stroke="#A9CC52" strokeWidth="4.2" strokeLinecap="round" fill="none" />
           <path d="M22 42 C29 39, 36 40, 42 43" stroke="#C7F2E3" strokeWidth="3.6" strokeLinecap="round" fill="none" />
@@ -98,8 +98,8 @@ function IridescentWaveBanner() {
 
 function IridescentSpiralGraphic({ compact = false }) {
   return (
-    <div className={`w-full flex items-center justify-center pointer-events-none select-none ${compact ? 'h-[120px]' : 'h-[170px] sm:h-[220px]'}`}>
-      <svg viewBox="0 0 560 220" className="w-full max-w-[460px] h-full" aria-hidden="true">
+    <div className={`w-full flex items-center justify-center pointer-events-none select-none ${compact ? 'h-[110px] sm:h-[130px]' : 'h-[clamp(140px,18vw,240px)]'}`}>
+      <svg viewBox="0 0 560 220" className="w-full max-w-[clamp(260px,42vw,520px)] h-full" aria-hidden="true">
         <defs>
           <linearGradient id="spiralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#F7C873" />
@@ -111,7 +111,7 @@ function IridescentSpiralGraphic({ compact = false }) {
             <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
-        <g transform="translate(280,115) rotate(-10)" filter="url(#spiralGlow)" fill="none" stroke="url(#spiralGrad)" strokeLinecap="round">
+        <g transform="translate(280,115)" filter="url(#spiralGlow)" fill="none" stroke="url(#spiralGrad)" strokeLinecap="round" className="wrapped-spiral-breathe">
           <ellipse cx="0" cy="0" rx="205" ry="74" strokeWidth="11" opacity="0.85" />
           <ellipse cx="-6" cy="4" rx="158" ry="54" strokeWidth="9" opacity="0.88" />
           <ellipse cx="-4" cy="2" rx="112" ry="37" strokeWidth="7" opacity="0.92" />
@@ -302,7 +302,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       </svg>
 
       {/* Top Back Bar */}
-      <div className="relative z-20 flex items-center justify-between px-4 sm:px-8 pt-4">
+      <div className="relative z-20 max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-8 xl:px-12 pt-4">
         <button
           onClick={onBack}
           className="wrapped-pill-btn inline-flex items-center gap-2 px-4 py-2 bg-black/50 text-[#A1A2F7] hover:text-white border border-[#A1A2F7]/25 text-xs sm:text-sm font-semibold"
@@ -320,27 +320,39 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         </button>
       </div>
 
-      {/* HERO SECTION (100% matching spotify.com/us/wrapped) */}
-      <section className="relative z-20 flex flex-col items-center text-center px-5 pb-12">
+      {/* HERO SECTION (100% matching spotify.com/us/wrapped & fluid across any resolution) */}
+      <section className="relative z-20 max-w-[1440px] mx-auto flex flex-col items-center text-center px-4 sm:px-8 xl:px-12 pb-10 sm:pb-14">
         <IridescentWaveBanner />
 
-        <h1 className="wrapped-title-wide text-[#A1A2F7] text-[44px] sm:text-[72px] lg:text-[96px] leading-[1.08] mt-1">
+        <h1
+          className="wrapped-title-wide wrapped-fade-up text-[#A1A2F7] leading-[1.06] mt-1"
+          style={{ fontSize: 'clamp(2.4rem, 7vw, 6.25rem)' }}
+        >
           2026 Wrapped
         </h1>
 
-        <h2 className="wrapped-title text-[#A1A2F7] font-bold text-[24px] sm:text-[42px] lg:text-[56px] leading-[1.18] mt-4">
+        <h2
+          className="wrapped-title wrapped-fade-up text-[#A1A2F7] font-bold leading-[1.18] mt-3 sm:mt-4"
+          style={{ fontSize: 'clamp(1.35rem, 3.6vw, 3.75rem)', animationDelay: '90ms' }}
+        >
           Wrapped ada di aplikasimu
         </h2>
 
-        <p className="text-[#A1A2F7] text-[15px] sm:text-[22px] lg:text-[26px] leading-[1.35] max-w-[760px] mt-4 font-normal">
+        <p
+          className="wrapped-fade-up text-[#A1A2F7] leading-[1.38] max-w-[min(90vw,820px)] mt-3 sm:mt-4 font-normal"
+          style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.75rem)', animationDelay: '160ms' }}
+        >
           Tahun audionya kamu sudah siap. Putar rangkuman lagu, artis, dan momen mendengarkanmu di McTify sepanjang {stats.year}.
         </p>
 
         {/* Pill CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5 mt-8">
+        <div
+          className="wrapped-fade-up flex flex-wrap items-center justify-center gap-3.5 mt-7 sm:mt-9"
+          style={{ animationDelay: '220ms' }}
+        >
           <button
             onClick={() => openStory(0)}
-            className="wrapped-pill-btn inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#A1A2F7] text-[#1B1B1B] font-bold text-sm sm:text-base shadow-[0_10px_30px_rgba(161,162,247,0.28)]"
+            className="wrapped-pill-btn inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 bg-[#A1A2F7] text-[#1B1B1B] font-bold text-sm sm:text-base shadow-[0_10px_30px_rgba(161,162,247,0.28)]"
           >
             <Play className="w-4 h-4 fill-current" />
             Putar 2026 Wrapped
@@ -349,25 +361,34 @@ export default function WrappedView({ onPlayTrack, onBack }) {
           <button
             onClick={handleDownloadCard}
             disabled={isDownloading}
-            className="wrapped-pill-btn inline-flex items-center gap-2 px-6 py-3.5 bg-black/70 text-[#A1A2F7] hover:text-white border border-[#A1A2F7]/35 font-bold text-sm sm:text-base"
+            className="wrapped-pill-btn inline-flex items-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 bg-black/70 text-[#A1A2F7] hover:text-white border border-[#A1A2F7]/35 font-bold text-sm sm:text-base"
           >
             <Download className="w-4 h-4" />
             {isDownloading ? 'Membuat PNG...' : 'Unduh Kartu (PNG)'}
           </button>
         </div>
 
-        <p className="wrapped-title text-[#A1A2F7] font-bold text-[20px] sm:text-[28px] mt-8 tracking-tight">
+        <p
+          className="wrapped-title wrapped-fade-up text-[#A1A2F7] font-bold mt-7 sm:mt-9 tracking-tight"
+          style={{ fontSize: 'clamp(1.15rem, 2.1vw, 1.85rem)', animationDelay: '280ms' }}
+        >
           #McTifyWrapped
         </p>
       </section>
 
       {/* SHOWCASE CAROUSEL (3 Dots matching LandingCarousel) */}
-      <section className="relative z-20 max-w-[940px] mx-auto px-5 py-10 sm:py-16 text-center">
-        <div className="min-h-[220px] flex flex-col items-center justify-center transition-all duration-500">
-          <h2 className="wrapped-title text-[#A1A2F7] font-bold text-[26px] sm:text-[44px] lg:text-[56px] leading-[1.2] max-w-[820px]">
+      <section className="relative z-20 max-w-[min(92vw,1040px)] mx-auto px-4 sm:px-8 py-8 sm:py-14 text-center">
+        <div key={activeSlide.key} className="wrapped-slide-enter min-h-[210px] sm:min-h-[240px] flex flex-col items-center justify-center">
+          <h2
+            className="wrapped-title text-[#A1A2F7] font-bold leading-[1.2] max-w-[min(90vw,860px)]"
+            style={{ fontSize: 'clamp(1.45rem, 3.6vw, 3.5rem)' }}
+          >
             {activeSlide.question}
           </h2>
-          <p className="text-[#A1A2F7]/90 text-[15px] sm:text-[22px] lg:text-[26px] mt-3">
+          <p
+            className="text-[#A1A2F7]/90 mt-3"
+            style={{ fontSize: 'clamp(0.95rem, 1.7vw, 1.65rem)' }}
+          >
             {activeSlide.sub}
           </p>
 
@@ -443,12 +464,15 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       </section>
 
       {/* "What is Wrapped, anyway?" 3-Column Education Section */}
-      <section className="relative z-20 max-w-[1120px] mx-auto px-6 py-10 sm:py-14 text-center">
-        <h2 className="wrapped-title text-[#A1A2F7] font-bold text-[26px] sm:text-[44px] lg:text-[56px] leading-[1.15]">
+      <section className="relative z-20 max-w-[min(92vw,1240px)] mx-auto px-5 sm:px-8 py-10 sm:py-16 text-center">
+        <h2
+          className="wrapped-title text-[#A1A2F7] font-bold leading-[1.15]"
+          style={{ fontSize: 'clamp(1.5rem, 3.6vw, 3.5rem)' }}
+        >
           Apa itu McTify Wrapped?
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-10 sm:mt-14">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 mt-10 sm:mt-14">
           <div className="space-y-3">
             <h3 className="wrapped-title text-[#A1A2F7] font-bold text-[22px] sm:text-[30px] leading-[1.3]">
               Tahunmu dalam audio
@@ -497,7 +521,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       {/* FULL-SCREEN 9:16 WRAPPED STORY MODAL */}
       {storyOpen && (
         <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-          <div className="wrapped-surface relative w-full max-w-[420px] h-[92vh] max-h-[820px] rounded-3xl overflow-hidden border border-[#A1A2F7]/25 shadow-[0_24px_80px_rgba(0,0,0,0.85)] flex flex-col">
+          <div className="wrapped-surface wrapped-modal-enter relative w-full max-w-[min(94vw,440px)] h-[min(94dvh,860px)] rounded-3xl overflow-hidden border border-[#A1A2F7]/25 shadow-[0_24px_80px_rgba(0,0,0,0.85)] flex flex-col">
             {/* Segmented Story Progress Bars */}
             <div className="relative z-30 flex items-center gap-1.5 px-4 pt-4">
               {Array.from({ length: totalSlides }).map((_, idx) => (
@@ -551,8 +575,8 @@ export default function WrappedView({ onPlayTrack, onBack }) {
               aria-label="Slide berikutnya"
             />
 
-            {/* Story Slide Content */}
-            <div className="relative z-10 flex-1 flex flex-col justify-center px-6 pb-8 text-center">
+            {/* Story Slide Content (keyed for smooth kinetic transition on every slide) */}
+            <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-6 pb-6 sm:pb-8 text-center overflow-y-auto">
               {slideIdx === 0 && (
                 <div className="space-y-4">
                   <IridescentSpiralGraphic compact />
