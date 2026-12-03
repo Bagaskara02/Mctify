@@ -341,12 +341,15 @@ export const storageService = {
       const artistName = (s.artist || 'Unknown Artist').split(/,|feat\.|ft\.|&/i)[0].trim();
       if (!artistName) continue;
       const key = artistName.toLowerCase();
-      const prev = artistMap.get(key) || { name: artistName, plays: 0, seconds: 0, artwork: s.artwork };
+      const prev = artistMap.get(key) || { name: artistName, plays: 0, seconds: 0, artwork: s.artwork, topSong: s };
+      const sScore = (s.plays || 1) * 1000 + (s.seconds || 0);
+      const prevBestScore = (prev.topSong?.plays || 1) * 1000 + (prev.topSong?.seconds || 0);
       artistMap.set(key, {
         name: prev.name,
         plays: prev.plays + (s.plays || 1),
         seconds: prev.seconds + (yearData.artistSeconds?.[artistName] || s.seconds || 180),
         artwork: prev.artwork || s.artwork,
+        topSong: sScore >= prevBestScore ? s : prev.topSong,
       });
     }
 

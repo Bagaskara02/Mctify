@@ -23,9 +23,9 @@ const SAMPLE_WRAPPED = {
   uniqueArtistsCount: 28,
   peakHour: 22,
   topArtists: [
-    { name: 'The Weeknd', plays: 68, seconds: 14200, artwork: DEFAULT_ARTWORK },
-    { name: 'Bruno Mars', plays: 52, seconds: 10800, artwork: DEFAULT_ARTWORK },
-    { name: 'Cheat Codes', plays: 41, seconds: 8400, artwork: DEFAULT_ARTWORK },
+    { name: 'The Weeknd', plays: 68, seconds: 14200, artwork: DEFAULT_ARTWORK, topSong: { id: 'LtdvULNjM5k', videoId: 'LtdvULNjM5k', title: 'Hong Kong', artist: 'The Weeknd', plays: 42, duration: 217, artwork: DEFAULT_ARTWORK } },
+    { name: 'Bruno Mars', plays: 52, seconds: 10800, artwork: DEFAULT_ARTWORK, topSong: { id: 'e-fA-gBCkj0', videoId: 'e-fA-gBCkj0', title: 'Locked out of Heaven', artist: 'Bruno Mars', plays: 29, duration: 233, artwork: DEFAULT_ARTWORK } },
+    { name: 'Cheat Codes', plays: 41, seconds: 8400, artwork: DEFAULT_ARTWORK, topSong: { id: '2Vv-BfVoq4g', videoId: '2Vv-BfVoq4g', title: 'No Promises (feat. Demi Lovato)', artist: 'Cheat Codes', plays: 35, duration: 223, artwork: DEFAULT_ARTWORK } },
     { name: 'Daft Punk', plays: 35, seconds: 7600, artwork: DEFAULT_ARTWORK },
     { name: 'NIKI', plays: 29, seconds: 6100, artwork: DEFAULT_ARTWORK },
   ],
@@ -233,15 +233,35 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
     return () => clearInterval(timerRef.current);
   }, [storyOpen, isPaused, slideIdx, totalSlides]);
 
-  // Soundtrack controller: plays appropriate Top Song when slides change
-  const playSlideAudio = (targetSlide) => {
-    if (isMuted || !onPlayTrack || !stats.topSongs?.length) return;
-    let chosen = stats.topSongs[0];
-    if (targetSlide === 5 || targetSlide === 6) {
-      chosen = stats.topSongs[0];
-    } else if (targetSlide === 7 && stats.topSongs[1]) {
-      chosen = stats.topSongs[1];
+  // Soundtrack controller: matches the song playing to the exact content of every slide
+  const getTrackForSlide = (targetSlide) => {
+    const fallback = stats.topSongs?.[0] || null;
+    if (!fallback) return null;
+    switch (targetSlide) {
+      case 0:
+      case 1:
+        return stats.topSongs[0] || fallback;
+      case 2:
+        return stats.topSongs[2] || stats.topSongs[0] || fallback;
+      case 3:
+        return stats.topArtists?.[0]?.topSong || fallback;
+      case 4:
+        return stats.topArtists?.[1]?.topSong || stats.topArtists?.[0]?.topSong || fallback;
+      case 5:
+        return stats.topSongs[0] || fallback;
+      case 6:
+        return stats.topSongs[1] || stats.topSongs[0] || fallback;
+      case 7:
+        return stats.topSongs[2] || stats.topSongs[0] || fallback;
+      case 8:
+      default:
+        return stats.topSongs[0] || fallback;
     }
+  };
+
+  const playSlideAudio = (targetSlide) => {
+    if (isMuted || !onPlayTrack) return;
+    const chosen = getTrackForSlide(targetSlide);
     if (chosen && chosen.id !== activeSoundTrack?.id) {
       setActiveSoundTrack(chosen);
       onPlayTrack(chosen, stats.topSongs);
@@ -250,9 +270,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
 
   useEffect(() => {
     if (!storyOpen || isMuted) return;
-    if (slideIdx === 0 || slideIdx === 5 || slideIdx === 7) {
-      playSlideAudio(slideIdx);
-    }
+    playSlideAudio(slideIdx);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyOpen, slideIdx, isMuted]);
 
