@@ -398,6 +398,107 @@ function matchesKeyword(text, keyword) {
   return t.includes(kw);
 }
 
+export const INDONESIAN_ARTIST_KEYWORDS = [
+  'tenxi', 'naykilla', 'jemsii', 'muria', 'bernadya', 'hindia', '.feast', 'feast',
+  'nadin amizah', 'sal priadi', 'kunto aji', 'pamungkas', 'for revenge', 'juicy luicy',
+  'adrian khalif', 'nadhif basalamah', 'salma salsabil', 'rony parulian', 'nyoman paul',
+  'anggis devaki', 'ghea indrawari', 'fabio asher', 'idgitaf', 'lomba sihir',
+  'reality club', 'fourtwnty', 'fiersa besari', 'tulus', 'raisa', 'yura yunita',
+  'mahalini', 'tiara andini', 'lyodra', 'ziva magnolya', 'keisya levronka',
+  'rizky febian', 'afgan', 'rossa', 'judika', 'budi doremi', 'virgoun', 'andmesh',
+  'ardhito pramono', 'maliq', 'ran', 'hivi', 'vierratale', 'jkt48', 'nidji',
+  'sheila on 7', 'dewa 19', 'noah', 'peterpan', 'padi', 'ungu', "d'masiv", 'dmasiv',
+  'ada band', 'wali', 'armada', 'denny caknan', 'guyon waton', 'ndarboy genk',
+  'happy asmara', 'gilga sahid', 'ndx a.k.a', 'didi kempot', 'kangen band', 'seventeen',
+  'samsons', 'kerispatih', 'ari lasso', 'glenn fredly', 'chrisye', 'slank', 'gigi',
+  'kotak', 'naif', 'letto', 'danilla', 'bilal indrajaya', 'perunggu', 'barasuara',
+  'the adams', 'tipe-x', 'payung teduh', 'banda neira', 'efek rumah kaca',
+  'bunga citra lestari', 'isyana sarasvati', 'marion jola', 'aziz hedra', 'jaz',
+  'meiska', 'raissa anggiani', 'angga candra', 'tri suaka', 'nabila taqiyyah',
+  'batasenja', 'soegi bornean', 'aftershine', 'gildcoustic', 'nella kharisma',
+  'via vallen', 'woro widowati', 'difarina indra', 'shinta arsinta', 'masdddho',
+  'niken salindry', 'repvblik', 'radja', 'jamrud', 'boomerang', 'st12', 'setia band',
+  'geisha', 'vierra', 'last child', 'yovie', 'kahitna', 'brisa jodie', 'aan story',
+];
+
+const INDONESIAN_TITLE_WORDS = [
+  'aku', 'kamu', 'kita', 'cinta', 'hati', 'rindu', 'pulang', 'pergi', 'jangan',
+  'selalu', 'untukmu', 'denganmu', 'terlalu', 'bukan', 'takkan', 'sampai', 'kembali',
+  'kenangan', 'mantan', 'sendiri', 'terindah', 'seharusnya', 'menunggu', 'jatuh',
+  'luka', 'bahagia', 'sakit', 'malam', 'senja', 'hujan', 'bintang', 'langit',
+  'dirimu', 'diriku', 'bersama', 'berdua', 'seperti', 'sebuah', 'tentang', 'karena',
+  'tetap', 'masih', 'sudah', 'belum', 'ingin', 'bisa', 'tapi', 'hanya', 'saja',
+  'puting', 'beliung', 'brangkat', 'galau', 'sepi', 'sesal', 'menyesal', 'janji',
+  'setia', 'khianat', 'akhirnya', 'sial', 'komang', 'penjaga', 'bulan', 'takut',
+  'indah', 'sempurna', 'berharap', 'bertahan', 'hilang', 'patah', 'sayang', 'kasih',
+];
+
+/**
+ * Detects whether the currently playing track belongs to Indonesia ('ID') or International ('INTL').
+ * Defaults to 'ID' when no track is currently playing.
+ */
+export function detectRandomCategory(track) {
+  if (!track) return 'ID';
+  const artist = (track.artist || '').toLowerCase().trim();
+  const title = (track.title || '').toLowerCase().trim();
+  const genre = (track.genre || '').toLowerCase().trim();
+  const album = (track.album || '').toLowerCase().trim();
+  const combined = `${artist} ${title} ${album} ${genre}`;
+
+  if (/(indonesian|indo pop|indo rock|indo r&b|dangdut|koplo|musik indonesia|campursari|pop indonesia|lagu indonesia)/i.test(genre)) {
+    return 'ID';
+  }
+
+  if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(artist, kw) || matchesKeyword(album, kw))) {
+    return 'ID';
+  }
+
+  const region = detectTrackRegion(track.artist, track.title, track.genre, track.album);
+  if (region.startsWith('indo-')) return 'ID';
+
+  const titleTokens = title.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+  const indoHits = titleTokens.filter((tok) => INDONESIAN_TITLE_WORDS.includes(tok)).length;
+  if (indoHits >= 2 || (indoHits === 1 && titleTokens.length <= 3 && !/(the|you|love|my|in|on|of|to|for)/i.test(combined))) {
+    return 'ID';
+  }
+
+  return 'INTL';
+}
+
+/**
+ * Normalizes track popularity across Spotify (0-100), Deezer (rank up to 1,000,000),
+ * iTunes/Chart hits, and YouTube Music into a unified 0-100 popularity score.
+ */
+export function getNormalizedPopularityScore(track) {
+  if (!track) return 0;
+  if (track.isChartHit) return 82;
+  const rawPop = Number(track.popularity ?? track.rank ?? 0);
+  if (rawPop > 0 && rawPop <= 100) return rawPop;
+  if (rawPop > 100) {
+    if (rawPop >= 700000) return 90;
+    if (rawPop >= 500000) return 78;
+    if (rawPop >= 300000) return 65;
+    if (rawPop >= 150000) return 54;
+    if (rawPop >= 70000) return 44;
+    return 32;
+  }
+  const artLower = (track.artist || '').toLowerCase();
+  if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(artLower, kw))) return 55;
+  if (ARTIST_GENRE_CLUSTERS.some((c) => c.keywords.some((kw) => matchesKeyword(artLower, kw)))) return 62;
+  return 25;
+}
+
+/**
+ * Enforces mandatory popularity threshold:
+ * - INTL: popularity >= 50
+ * - ID: popularity >= 40
+ */
+export function passesRandomPopularityFilter(track, category = 'ID') {
+  if (!track || !isCleanPopularTrack(track)) return false;
+  const minPop = category === 'ID' ? 40 : 50;
+  return getNormalizedPopularityScore(track) >= minPop;
+}
+
 /**
  * Detects the musical region & vibe of a track:
  * (k-ost vs k-indie vs kpop vs jpop vs indo-pop vs indo-indie vs indo-band vs indo-koplo vs western-pop vs western-rock vs western-rnb vs western-hiphop vs western-edm)
@@ -430,6 +531,15 @@ export function detectTrackRegion(artistName = '', title = '', genre = '', album
     if (cluster.keywords.some(k => matchesKeyword(normArtist, k) || matchesKeyword(normAlbum, k))) {
       return cluster.region;
     }
+  }
+
+  // 2.5 Expanded Indonesian artist & title word check
+  if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(normArtist, kw))) {
+    return 'indo-pop';
+  }
+  const indoTitleTokens = normTitle.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+  if (indoTitleTokens.filter((tok) => INDONESIAN_TITLE_WORDS.includes(tok)).length >= 2) {
+    return 'indo-pop';
   }
 
   // 3. Korean Drama & OST contextual check
@@ -1567,8 +1677,9 @@ export const musicApi = {
         return false;
       };
 
-      // 2. Precise region & vibe detection (prevents cross-genre/cross-language mixing)
+      // 2. Precise region, vibe & ID/INTL category detection (prevents cross-genre/cross-language mixing)
       const targetRegion = detectTrackRegion(track.artist, track.title, track.genre, track.album);
+      const targetCategory = detectRandomCategory(track);
 
       // 3. Identify peer hitmakers and prioritize non-penalized artists first without dropping any hitmaker
       const peerArtists = getSimilarArtists(track.artist, track.genre, playlistContext, track.title, track.album);
@@ -1595,15 +1706,16 @@ export const musicApi = {
           const cleanT = (t.title || '').toLowerCase().trim();
           if (seen.has(t.id) || seen.has(cleanT) || isNegativeFeedback(t)) continue;
 
-          // STRICT REGION & VIBE CHECK: If track is Korean OST, NEVER include Western pop / Daisies!
+          // STRICT REGION & CATEGORY CHECK: Keep ID strictly Indonesian and INTL strictly International
           const itemRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
-          if (itemRegion !== targetRegion) continue;
+          if (detectRandomCategory(t) !== targetCategory) continue;
+          if (itemRegion !== targetRegion && !(targetCategory === 'ID' && itemRegion.startsWith('indo-'))) continue;
 
           // If track belongs to the target artist or matching genre peers
           const isArtistMatch = primaryArtist && (artLower.includes(primaryArtist.toLowerCase()) || primaryArtist.toLowerCase().includes(artLower));
           const isPeerMatch = peerArtists.some(p => artLower.includes(p.toLowerCase()));
 
-          if ((isArtistMatch || isPeerMatch) && isCleanPopularTrack(t)) {
+          if ((isArtistMatch || isPeerMatch) && passesRandomPopularityFilter(t, targetCategory)) {
             seen.add(t.id);
             seen.add(cleanT);
             userFavoriteHits.push(t);
@@ -1643,8 +1755,8 @@ export const musicApi = {
       for (const t of albumSearch) {
         const cleanT = (t.title || '').toLowerCase().trim();
         const songRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
-        const isRegionCoherent = songRegion === targetRegion || (targetRegion === 'k-ost' && (songRegion === 'kpop' || songRegion === 'k-indie'));
-        if (isRegionCoherent && isCleanPopularTrack(t) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+        const isRegionCoherent = detectRandomCategory(t) === targetCategory && (songRegion === targetRegion || (targetRegion === 'k-ost' && (songRegion === 'kpop' || songRegion === 'k-indie')) || (targetCategory === 'ID' && songRegion.startsWith('indo-')));
+        if (isRegionCoherent && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
           seen.add(t.id);
           seen.add(cleanT);
           cleanAlbumHits.push(t);
@@ -1657,8 +1769,8 @@ export const musicApi = {
       for (const t of artistSearch) {
         const cleanT = (t.title || '').toLowerCase().trim();
         const songRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
-        const isRegionCoherent = songRegion === targetRegion || (targetRegion === 'k-ost' && (songRegion === 'kpop' || songRegion === 'k-indie'));
-        if (isRegionCoherent && isCleanPopularTrack(t) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+        const isRegionCoherent = detectRandomCategory(t) === targetCategory && (songRegion === targetRegion || (targetRegion === 'k-ost' && (songRegion === 'kpop' || songRegion === 'k-indie')) || (targetCategory === 'ID' && songRegion.startsWith('indo-')));
+        if (isRegionCoherent && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
           seen.add(t.id);
           seen.add(cleanT);
           cleanArtistHits.push(t);
@@ -1673,7 +1785,8 @@ export const musicApi = {
         for (const t of peerSongs) {
           const cleanT = (t.title || '').toLowerCase().trim();
           const songRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
-          if (songRegion === targetRegion && isCleanPopularTrack(t) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+          const sameCategory = detectRandomCategory(t) === targetCategory;
+          if (sameCategory && (songRegion === targetRegion || (targetCategory === 'ID' && songRegion.startsWith('indo-'))) && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
             seen.add(t.id);
             seen.add(cleanT);
             cleanPeers.push(t);
@@ -1708,29 +1821,52 @@ export const musicApi = {
         }
       }
 
-      // Broad regional expansion if pool is still short of limit
+      // Curated Regional Expansion with up to 3 automatic retry rounds if pool is still short
       if (poolToSpread.length < limit) {
-        const broadQueries = targetRegion === 'k-ost'
-          ? ['Korean OST Hits', 'Best Drama OST', 'Korean Drama Soundtrack']
+        const retryBatches = targetCategory === 'ID'
+          ? [
+              ['Tulus', 'Bernadya', 'Mahalini', 'Sheila On 7'],
+              ['Hindia', 'Juicy Luicy', 'Nadin Amizah', 'Dewa 19'],
+              ['Tiara Andini', 'NOAH', 'Sal Priadi', 'For Revenge'],
+            ]
+          : targetRegion === 'k-ost'
+          ? [
+              ['Korean OST Hits', 'Punch OST', 'Gaho OST'],
+              ['Taeyeon OST', 'Crush OST', 'Heize OST'],
+              ['IU', 'Davichi OST', '10CM OST'],
+            ]
           : targetRegion === 'kpop'
-          ? ['K-Pop Hits', 'Top K-Pop Songs']
-          : targetRegion === 'indo-pop'
-          ? ['Lagu Pop Indonesia Terpopuler', 'Top Hits Indonesia']
-          : targetRegion === 'indo-indie'
-          ? ['Indie Indonesia Terpopuler', 'Lagu Indie Terbaik']
-          : ['Top Hits Pop', 'Billboard Hot 100'];
+          ? [
+              ['BLACKPINK', 'BTS', 'NewJeans'],
+              ['aespa', 'IVE', 'SEVENTEEN'],
+              ['TWICE', 'Stray Kids', 'JENNIE'],
+            ]
+          : [
+              ['The Weeknd', 'Bruno Mars', 'Taylor Swift', 'Billie Eilish'],
+              ['Sabrina Carpenter', 'SZA', 'Coldplay', 'Dua Lipa'],
+              ['Justin Bieber', 'Ed Sheeran', 'Drake', 'Arctic Monkeys'],
+            ];
 
-        for (const bq of broadQueries) {
-          if (poolToSpread.length >= limit) break;
-          const extraHits = await this.searchTracks(bq, 15).catch(() => []);
-          for (const t of extraHits) {
-            if (poolToSpread.length >= limit) break;
-            const cleanT = cleanTrackTitle(t.title || '').toLowerCase().trim();
-            const k = `${cleanT}:::${(t.artist || '').toLowerCase()}`;
-            if (!existingKeys.has(k) && isCleanPopularTrack(t) && !isNegativeFeedback(t)) {
-              existingKeys.add(k);
-              poolToSpread.push(t);
-              combinedCandidates.push(t);
+        for (let attempt = 0; attempt < 3 && poolToSpread.length < limit; attempt++) {
+          const batchQueries = retryBatches[attempt % retryBatches.length];
+          const batchResults = await Promise.all(
+            batchQueries.map((bq) => this.searchTracks(bq, 10).catch(() => []))
+          );
+          for (const extraHits of batchResults) {
+            for (const t of extraHits) {
+              if (poolToSpread.length >= limit) break;
+              const cleanT = cleanTrackTitle(t.title || '').toLowerCase().trim();
+              const k = `${cleanT}:::${(t.artist || '').toLowerCase()}`;
+              if (
+                !existingKeys.has(k) &&
+                detectRandomCategory(t) === targetCategory &&
+                passesRandomPopularityFilter(t, targetCategory) &&
+                !isNegativeFeedback(t)
+              ) {
+                existingKeys.add(k);
+                poolToSpread.push(t);
+                combinedCandidates.push(t);
+              }
             }
           }
         }

@@ -22,7 +22,7 @@ import {
   Share2,
   Wand2
 } from 'lucide-react';
-import { DEFAULT_ARTWORK, cleanTrackTitle } from '../services/musicApi';
+import { DEFAULT_ARTWORK, cleanTrackTitle, detectRandomCategory } from '../services/musicApi';
 import { extractPaletteFromImage } from '../utils/colorExtractor';
 
 // cleanTrackTitle imported from musicApi.js
@@ -243,6 +243,22 @@ export default function PlayerBar({
                     LOSSLESS
                   </span>
                 )}
+                {(() => {
+                  const randomCat = detectRandomCategory(currentTrack);
+                  const isId = randomCat === 'ID';
+                  return (
+                    <span
+                      className={`hidden xl:inline-flex shrink-0 items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-tight border ${
+                        isId
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                      }`}
+                      title={isId ? 'Mode Random: Lagu Indonesia (popularitas >= 40)' : 'Mode Random: Lagu Luar (popularitas >= 50)'}
+                    >
+                      {isId ? 'Mode Random: Lagu Indonesia' : 'Mode Random: Lagu Luar'}
+                    </span>
+                  );
+                })()}
               </div>
               <p 
                 className="text-xs text-[#b3b3b3] truncate hover:underline hover:text-white cursor-pointer mt-0.5"
