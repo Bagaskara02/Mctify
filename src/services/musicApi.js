@@ -419,6 +419,10 @@ export const INDONESIAN_ARTIST_KEYWORDS = [
   'via vallen', 'woro widowati', 'difarina indra', 'shinta arsinta', 'masdddho',
   'niken salindry', 'repvblik', 'radja', 'jamrud', 'boomerang', 'st12', 'setia band',
   'geisha', 'vierra', 'last child', 'yovie', 'kahitna', 'brisa jodie', 'aan story',
+  'raim laode', 'feby putri', 'kaleb j', 'cakra khan', 'mahen', 'stevan pasaribu',
+  'awdella', 'gangga', 'dere', 'oslo ibrahim', 'vidi aldiano', 'iwan fals', 'ebiet',
+  'nike ardilla', 'naff', 'cokelat', 'bondan', 'saykoji', 'young lex', 'suara kayu',
+  'silet open up', 'juan reza', 'jacson zeran', 'faris adam',
 ];
 
 const INDONESIAN_TITLE_WORDS = [
@@ -432,6 +436,8 @@ const INDONESIAN_TITLE_WORDS = [
   'senja', 'mantan', 'galau', 'sepi', 'sesal', 'menyesal', 'akhirnya', 'takut',
   'patah', 'sayang', 'kasih', 'bisa', 'tapi', 'takkan', 'berdua', 'sial',
   'komang', 'penjaga', 'bulan', 'takdir', 'doa', 'peluk', 'lepaskan', 'terima',
+  'garam', 'madu', 'stecu', 'tabola', 'mangu', 'bale', 'nona', 'sayangku',
+  'kekasih', 'semesta', 'laksana',
 ];
 
 /**
@@ -1867,27 +1873,16 @@ export const musicApi = {
             });
           }
         } else if (targetRegion !== 'k-ost' && targetRegion !== 'kpop') {
-          const [dzRes, itUsRes] = await Promise.all([
-            fetch('https://api.deezer.com/chart/0/tracks?limit=40').then((r) => (r.ok ? r.json() : { data: [] })).catch(() => ({ data: [] })),
+          // Strict US & UK charts so browser IP in Indonesia NEVER leaks Indonesian tracks into INTL queues
+          const [itUsRes, itGbRes] = await Promise.all([
             fetch('https://itunes.apple.com/us/rss/topsongs/limit=40/json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+            fetch('https://itunes.apple.com/gb/rss/topsongs/limit=40/json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
           ]);
-          for (const item of (dzRes?.data || []).sort(() => Math.random() - 0.5)) {
-            if (poolToSpread.length >= limit) break;
-            if (!item?.title || !item?.artist?.name) continue;
-            pushExtra({
-              id: `dz_chart_${item.id}`,
-              title: item.title,
-              artist: item.artist.name,
-              album: item.album?.title || 'Single',
-              artwork: getHighResArtworkUrl(item.album?.cover_big || item.album?.cover_medium || DEFAULT_ARTWORK),
-              duration: item.duration || 180,
-              genre: 'Pop',
-              isChartHit: true,
-              popularity: item.rank || 600000,
-            });
-          }
-          const entries = Array.isArray(itUsRes?.feed?.entry) ? itUsRes.feed.entry : [];
-          for (const entry of entries.sort(() => Math.random() - 0.5)) {
+          const combinedIntlEntries = [
+            ...(Array.isArray(itUsRes?.feed?.entry) ? itUsRes.feed.entry : []),
+            ...(Array.isArray(itGbRes?.feed?.entry) ? itGbRes.feed.entry : []),
+          ].sort(() => Math.random() - 0.5);
+          for (const entry of combinedIntlEntries) {
             if (poolToSpread.length >= limit) break;
             const title = entry?.['im:name']?.label;
             const artist = entry?.['im:artist']?.label;
@@ -1896,7 +1891,7 @@ export const musicApi = {
             const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
             const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
             pushExtra({
-              id: `it_us_${rawId}`,
+              id: `it_intl_${rawId}`,
               title,
               artist,
               album: entry?.['im:collection']?.['im:name']?.label || 'Single',
@@ -1909,7 +1904,7 @@ export const musicApi = {
           }
         }
 
-        // Attempts 1 & 2: Broad genre/era queries (non-personal, popular catalogs)
+        // Attempts 1 & 2: Broad verified catalog queries (never geo-biased for INTL)
         const retryBatches = targetCategory === 'ID'
           ? [
               ['Pop Indonesia Terpopuler', 'Lagi Viral Indonesia', 'Musik Indonesia 2010an'],
@@ -1926,8 +1921,8 @@ export const musicApi = {
               ['NewJeans', 'aespa', 'IVE'],
             ]
           : [
-              ['Today Top Hits Pop', 'All Out 2010s Pop', 'Top 50 Global'],
-              ['Global R&B Hip-Hop Hits', 'All Out 2000s Pop Rock', 'Top Global Hits 2025'],
+              ['Coldplay', 'Bruno Mars', 'Taylor Swift', 'The Weeknd'],
+              ['Billie Eilish', 'Dua Lipa', 'Adele', 'Ed Sheeran'],
             ];
 
         for (let attempt = 0; attempt < 2 && poolToSpread.length < limit; attempt++) {

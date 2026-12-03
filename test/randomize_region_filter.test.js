@@ -14,6 +14,9 @@ test('Randomize Region Detection (ID vs INTL) & Popularity Filter Tests', () => 
   assert.equal(detectRandomCategory({ artist: 'Sheila On 7', title: 'Dan' }), 'ID');
   assert.equal(detectRandomCategory({ artist: 'Raisa', title: 'Kali Kedua' }), 'ID');
   assert.equal(detectRandomCategory({ artist: 'NOAH', title: 'Separuh Aku' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Raim Laode', title: 'Komang' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Feby Putri', title: 'Runtuh' }), 'ID');
+  assert.equal(detectRandomCategory({ artist: 'Artis Viral', title: 'Garam & Madu' }), 'ID');
   assert.equal(detectRandomCategory({ artist: 'Penyanyi Lokal', title: 'Menunggu Kamu Pulang' }), 'ID');
   assert.equal(detectRandomCategory({ artist: 'Unknown Artist', title: 'Song Title', genre: 'Indonesian Pop' }), 'ID');
 

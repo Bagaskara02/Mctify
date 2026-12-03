@@ -333,7 +333,11 @@ export default function DiscoverView({
                           [pool[i], pool[j]] = [pool[j], pool[i]];
                         }
                         const richQueue = [t, ...pool.slice(0, 35)];
-                        onPlayTrack(t, richQueue);
+                        if (onPlayTrackWithRadio) {
+                          onPlayTrackWithRadio(t);
+                        } else {
+                          onPlayTrack(t, richQueue);
+                        }
                       }
                     }}
                     onContextMenu={(e) => {
