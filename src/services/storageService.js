@@ -295,6 +295,7 @@ export const storageService = {
     const counts = this.getPlayCounts();
     const history = this.getHistory();
     const liked = this.getLikedTracks();
+    const playlists = this.getPlaylists();
     let yearData = { totalSeconds: 0, trackSeconds: {}, artistSeconds: {}, hourBuckets: {} };
     try {
       const raw = localStorage.getItem('mcmusic_wrapped_stats_v1');
@@ -317,6 +318,17 @@ export const storageService = {
       if (t?.id && !songMap.has(t.id)) {
         const secs = yearData.trackSeconds?.[t.id] || (t.duration || 180);
         songMap.set(t.id, { ...t, plays: 1, seconds: secs });
+      }
+    }
+    if (songMap.size < 5) {
+      for (const pl of playlists) {
+        for (const t of pl.tracks || []) {
+          if (t?.id && !songMap.has(t.id)) {
+            songMap.set(t.id, { ...t, plays: 1, seconds: t.duration || 180 });
+          }
+          if (songMap.size >= 15) break;
+        }
+        if (songMap.size >= 15) break;
       }
     }
 
@@ -384,6 +396,7 @@ export const storageService = {
       totalMinutes,
       totalSongsPlayed,
       uniqueArtistsCount: artistMap.size,
+      peakHour,
       topSongs,
       topArtists,
       personality,

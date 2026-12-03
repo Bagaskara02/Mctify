@@ -1,5 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Pause, Play, Share2, Sparkles, Volume2, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Pause,
+  Play,
+  Share2,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { DEFAULT_ARTWORK } from '../services/musicApi';
 
@@ -9,6 +21,7 @@ const SAMPLE_WRAPPED = {
   totalMinutes: 14820,
   totalSongsPlayed: 312,
   uniqueArtistsCount: 28,
+  peakHour: 22,
   topArtists: [
     { name: 'The Weeknd', plays: 68, seconds: 14200, artwork: DEFAULT_ARTWORK },
     { name: 'Bruno Mars', plays: 52, seconds: 10800, artwork: DEFAULT_ARTWORK },
@@ -17,11 +30,11 @@ const SAMPLE_WRAPPED = {
     { name: 'NIKI', plays: 29, seconds: 6100, artwork: DEFAULT_ARTWORK },
   ],
   topSongs: [
-    { id: 'sample-1', title: 'Hong Kong', artist: 'The Weeknd', plays: 42, duration: 217, artwork: DEFAULT_ARTWORK },
-    { id: 'sample-2', title: 'No Promises (feat. Demi Lovato)', artist: 'Cheat Codes', plays: 35, duration: 223, artwork: DEFAULT_ARTWORK },
-    { id: 'sample-3', title: 'Locked out of Heaven', artist: 'Bruno Mars', plays: 29, duration: 233, artwork: DEFAULT_ARTWORK },
-    { id: 'sample-4', title: 'Starboy', artist: 'The Weeknd', plays: 24, duration: 230, artwork: DEFAULT_ARTWORK },
-    { id: 'sample-5', title: 'Lowkey', artist: 'NIKI', plays: 20, duration: 171, artwork: DEFAULT_ARTWORK },
+    { id: 'LtdvULNjM5k', videoId: 'LtdvULNjM5k', title: 'Hong Kong', artist: 'The Weeknd', plays: 42, duration: 217, artwork: DEFAULT_ARTWORK },
+    { id: '2Vv-BfVoq4g', videoId: '2Vv-BfVoq4g', title: 'No Promises (feat. Demi Lovato)', artist: 'Cheat Codes', plays: 35, duration: 223, artwork: DEFAULT_ARTWORK },
+    { id: 'e-fA-gBCkj0', videoId: 'e-fA-gBCkj0', title: 'Locked out of Heaven', artist: 'Bruno Mars', plays: 29, duration: 233, artwork: DEFAULT_ARTWORK },
+    { id: '34Na4j8AVgA', videoId: '34Na4j8AVgA', title: 'Starboy', artist: 'The Weeknd', plays: 24, duration: 230, artwork: DEFAULT_ARTWORK },
+    { id: 'J2i8tJ6kG5I', videoId: 'J2i8tJ6kG5I', title: 'Lowkey', artist: 'NIKI', plays: 20, duration: 171, artwork: DEFAULT_ARTWORK },
   ],
   personality: {
     title: 'The Midnight Curator',
@@ -47,6 +60,37 @@ const SHOWCASE_SLIDES = [
     sub: 'Setiap detik musikmu tercatat rapi.',
   },
 ];
+
+// Per-slide Spotify Wrapped kinetic theme palettes
+const SLIDE_THEMES = [
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #241E4A 55%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
+  { bg: 'linear-gradient(160deg, #122214 0%, #1B1B1B 55%, #1E2E14 100%)', accent: '#CDF564', badge: '#1ED760' },
+  { bg: 'linear-gradient(160deg, #211042 0%, #3F1E8E 55%, #18142C 100%)', accent: '#A1A2F7', badge: '#F7C873' },
+  { bg: 'linear-gradient(160deg, #3A0E2D 0%, #7C195C 50%, #1C1326 100%)', accent: '#FF7AD9', badge: '#CDF564' },
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #232338 55%, #14141C 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
+  { bg: 'linear-gradient(160deg, #07291A 0%, #0D5E38 50%, #121B17 100%)', accent: '#1ED760', badge: '#CDF564' },
+  { bg: 'linear-gradient(160deg, #141229 0%, #2A1E5C 55%, #12121E 100%)', accent: '#F7C873', badge: '#A1A2F7' },
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #27224E 50%, #1B281E 100%)', accent: '#C7F2E3', badge: '#A1A2F7' },
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #1F1F2E 50%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
+];
+
+function AnimatedNumber({ value, duration = 900, locale = 'id-ID' }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const target = Number(value) || 0;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return <>{display.toLocaleString(locale)}</>;
+}
 
 function IridescentWaveBanner() {
   return (
@@ -98,8 +142,8 @@ function IridescentWaveBanner() {
 
 function IridescentSpiralGraphic({ compact = false }) {
   return (
-    <div className={`w-full flex items-center justify-center pointer-events-none select-none ${compact ? 'h-[110px] sm:h-[130px]' : 'h-[clamp(140px,18vw,240px)]'}`}>
-      <svg viewBox="0 0 560 220" className="w-full max-w-[clamp(260px,42vw,520px)] h-full" aria-hidden="true">
+    <div className={`w-full flex items-center justify-center pointer-events-none select-none ${compact ? 'h-[115px] sm:h-[135px]' : 'h-[clamp(140px,18vw,240px)]'}`}>
+      <svg viewBox="0 0 560 220" className="w-full max-w-[clamp(260px,42vw,520px)] h-full mx-auto" aria-hidden="true">
         <defs>
           <linearGradient id="spiralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#F7C873" />
@@ -111,19 +155,39 @@ function IridescentSpiralGraphic({ compact = false }) {
             <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
-        <g transform="translate(280,115)" filter="url(#spiralGlow)" fill="none" stroke="url(#spiralGrad)" strokeLinecap="round" className="wrapped-spiral-breathe">
-          <ellipse cx="0" cy="0" rx="205" ry="74" strokeWidth="11" opacity="0.85" />
-          <ellipse cx="-6" cy="4" rx="158" ry="54" strokeWidth="9" opacity="0.88" />
-          <ellipse cx="-4" cy="2" rx="112" ry="37" strokeWidth="7" opacity="0.92" />
-          <ellipse cx="0" cy="0" rx="68" ry="22" strokeWidth="5.5" opacity="0.95" />
-          <ellipse cx="2" cy="1" rx="30" ry="10" strokeWidth="4" opacity="0.95" />
+        {/* Outer translate stays fixed at center (280,110); inner group breathes cleanly */}
+        <g transform="translate(280,110)" filter="url(#spiralGlow)">
+          <g className="wrapped-spiral-breathe" fill="none" stroke="url(#spiralGrad)" strokeLinecap="round">
+            <ellipse cx="0" cy="0" rx="205" ry="74" strokeWidth="11" opacity="0.85" />
+            <ellipse cx="-6" cy="4" rx="158" ry="54" strokeWidth="9" opacity="0.88" />
+            <ellipse cx="-4" cy="2" rx="112" ry="37" strokeWidth="7" opacity="0.92" />
+            <ellipse cx="0" cy="0" rx="68" ry="22" strokeWidth="5.5" opacity="0.95" />
+            <ellipse cx="2" cy="1" rx="30" ry="10" strokeWidth="4" opacity="0.95" />
+          </g>
         </g>
       </svg>
     </div>
   );
 }
 
-export default function WrappedView({ onPlayTrack, onBack }) {
+function LiveBeatBars({ active }) {
+  return (
+    <div className="flex items-end gap-1 h-4" aria-hidden="true">
+      {[0.4, 0.9, 0.6, 1, 0.5].map((scale, i) => (
+        <span
+          key={i}
+          className={`w-1 rounded-full bg-[#1ED760] transition-all duration-300 ${active ? 'animate-pulse' : 'opacity-40'}`}
+          style={{
+            height: active ? `${Math.round(scale * 16)}px` : '4px',
+            animationDelay: `${i * 120}ms`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePlayPause, onBack }) {
   const realStats = useMemo(() => storageService.getWrappedStats(2026), []);
   const [useDemoPreview, setUseDemoPreview] = useState(!realStats.hasRealData);
   const stats = useDemoPreview ? SAMPLE_WRAPPED : realStats;
@@ -132,11 +196,12 @@ export default function WrappedView({ onPlayTrack, onBack }) {
   const [storyOpen, setStoryOpen] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [activeSoundTrack, setActiveSoundTrack] = useState(null);
   const timerRef = useRef(null);
 
-  // Auto-rotate showcase carousel on the landing view
   useEffect(() => {
     const id = setInterval(() => {
       setCarouselIdx((prev) => (prev + 1) % SHOWCASE_SLIDES.length);
@@ -144,13 +209,13 @@ export default function WrappedView({ onPlayTrack, onBack }) {
     return () => clearInterval(id);
   }, []);
 
-  const totalSlides = 8;
+  const totalSlides = SLIDE_THEMES.length; // 9 slides
 
-  // Story timer loop
+  // Auto-advance timer inside Story
   useEffect(() => {
     if (!storyOpen || isPaused) return;
     const intervalMs = 60;
-    const durationMs = 5500;
+    const durationMs = 6000;
     timerRef.current = setInterval(() => {
       setProgress((prev) => {
         const next = prev + (intervalMs / durationMs) * 100;
@@ -166,13 +231,57 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       });
     }, intervalMs);
     return () => clearInterval(timerRef.current);
-  }, [storyOpen, isPaused, slideIdx]);
+  }, [storyOpen, isPaused, slideIdx, totalSlides]);
+
+  // Soundtrack controller: plays appropriate Top Song when slides change
+  const playSlideAudio = (targetSlide) => {
+    if (isMuted || !onPlayTrack || !stats.topSongs?.length) return;
+    let chosen = stats.topSongs[0];
+    if (targetSlide === 5 || targetSlide === 6) {
+      chosen = stats.topSongs[0];
+    } else if (targetSlide === 7 && stats.topSongs[1]) {
+      chosen = stats.topSongs[1];
+    }
+    if (chosen && chosen.id !== activeSoundTrack?.id) {
+      setActiveSoundTrack(chosen);
+      onPlayTrack(chosen, stats.topSongs);
+    }
+  };
+
+  useEffect(() => {
+    if (!storyOpen || isMuted) return;
+    if (slideIdx === 0 || slideIdx === 5 || slideIdx === 7) {
+      playSlideAudio(slideIdx);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyOpen, slideIdx, isMuted]);
 
   const openStory = (startSlide = 0) => {
     setSlideIdx(startSlide);
     setProgress(0);
     setIsPaused(false);
     setStoryOpen(true);
+    if (!isMuted && onPlayTrack && stats.topSongs?.[0]) {
+      setActiveSoundTrack(stats.topSongs[0]);
+      onPlayTrack(stats.topSongs[0], stats.topSongs);
+    }
+  };
+
+  const closeStory = () => {
+    setStoryOpen(false);
+  };
+
+  const toggleSound = (e) => {
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (onTogglePlayPause) {
+      if (nextMuted && isPlaying) onTogglePlayPause();
+      else if (!nextMuted && !isPlaying) {
+        if (activeSoundTrack && onPlayTrack) onPlayTrack(activeSoundTrack, stats.topSongs);
+        else onTogglePlayPause();
+      }
+    }
   };
 
   const goNextSlide = () => {
@@ -180,7 +289,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       setSlideIdx((s) => s + 1);
       setProgress(0);
     } else {
-      setStoryOpen(false);
+      closeStory();
     }
   };
 
@@ -200,11 +309,9 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       canvas.height = 1920;
       const ctx = canvas.getContext('2d');
 
-      // Base charcoal #1B1B1B
       ctx.fillStyle = '#1B1B1B';
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // Iridescent top radial glow
       const grad = ctx.createRadialGradient(540, 160, 40, 540, 220, 620);
       grad.addColorStop(0, 'rgba(247, 200, 115, 0.45)');
       grad.addColorStop(0.35, 'rgba(169, 204, 82, 0.35)');
@@ -213,7 +320,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 760);
 
-      // Concentric wave rings
       for (let i = 0; i < 5; i++) {
         ctx.beginPath();
         ctx.ellipse(540, 190 + i * 28, 420 - i * 65, 95 - i * 14, 0, 0, Math.PI * 2);
@@ -222,7 +328,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         ctx.stroke();
       }
 
-      // Header
       ctx.fillStyle = '#A1A2F7';
       ctx.textAlign = 'center';
       ctx.font = '800 84px "Archivo", "Figtree", sans-serif';
@@ -231,7 +336,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       ctx.fillStyle = '#C7F2E3';
       ctx.fillText(stats.personality.title.toUpperCase(), 540, 470);
 
-      // Minutes card
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       ctx.beginPath();
       ctx.roundRect(80, 540, 920, 210, 32);
@@ -244,7 +348,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(stats.totalMinutes.toLocaleString('en-US'), 130, 705);
 
-      // Top Artists
       ctx.fillStyle = '#A1A2F7';
       ctx.font = '700 30px "Figtree", sans-serif';
       ctx.fillText('TOP ARTISTS', 95, 845);
@@ -258,7 +361,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         ctx.fillText(art.name.slice(0, 26), 155, y);
       });
 
-      // Top Songs
       ctx.fillStyle = '#A1A2F7';
       ctx.font = '700 30px "Figtree", sans-serif';
       ctx.fillText('TOP SONGS', 95, 1345);
@@ -272,7 +374,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         ctx.fillText(`${song.title}`.slice(0, 30), 155, y);
       });
 
-      // Watermark Footer
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A1A2F7';
       ctx.font = '700 34px "Figtree", sans-serif';
@@ -290,6 +391,343 @@ export default function WrappedView({ onPlayTrack, onBack }) {
   };
 
   const activeSlide = SHOWCASE_SLIDES[carouselIdx];
+  const slideTheme = SLIDE_THEMES[slideIdx] || SLIDE_THEMES[0];
+  const peakHourLabel = `${String(stats.peakHour ?? 21).padStart(2, '0')}:00`;
+
+  const storyModal = storyOpen
+    ? createPortal(
+        <div
+          className="fixed inset-0 z-[9999] bg-black/92 backdrop-blur-lg flex items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="McTify 2026 Wrapped Story"
+        >
+          <div
+            className="wrapped-surface wrapped-modal-enter relative w-full max-w-[min(94vw,440px)] h-[min(94dvh,860px)] rounded-3xl overflow-hidden border border-white/15 shadow-[0_24px_90px_rgba(0,0,0,0.9)] flex flex-col transition-colors duration-700"
+            style={{ background: slideTheme.bg }}
+          >
+            {/* Segmented Story Progress Bars */}
+            <div className="relative z-30 flex items-center gap-1.5 px-4 pt-4">
+              {Array.from({ length: totalSlides }).map((_, idx) => (
+                <div key={idx} className="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
+                  <div
+                    className="h-full transition-all duration-75"
+                    style={{
+                      backgroundColor: slideTheme.accent,
+                      width: idx < slideIdx ? '100%' : idx === slideIdx ? `${progress}%` : '0%',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Top Controls + Live Soundtrack Badge */}
+            <div className="relative z-30 flex items-center justify-between px-4 py-3 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-full bg-black flex items-center justify-center border border-white/25 flex-shrink-0">
+                  <Sparkles className="w-3.5 h-3.5" style={{ color: slideTheme.accent }} />
+                </div>
+                <div className="min-w-0">
+                  <div className="wrapped-mono text-[10px] font-bold tracking-wider" style={{ color: slideTheme.accent }}>
+                    2026 WRAPPED
+                  </div>
+                  {activeSoundTrack && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/85 truncate">
+                      <LiveBeatBars active={!isMuted && isPlaying} />
+                      <span className="truncate">{activeSoundTrack.title}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  onClick={toggleSound}
+                  className="p-2 rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors"
+                  title={isMuted ? 'Nyalakan Suara' : 'Matikan Suara'}
+                >
+                  {isMuted ? <VolumeX className="w-4 h-4 text-white/60" /> : <Volume2 className="w-4 h-4 text-[#1ED760]" />}
+                </button>
+                <button
+                  onClick={() => setIsPaused((p) => !p)}
+                  className="p-2 rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors"
+                  title={isPaused ? 'Lanjutkan' : 'Jeda'}
+                >
+                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </button>
+                <button
+                  onClick={closeStory}
+                  className="p-2 rounded-full bg-black/50 text-white hover:bg-black/80 transition-colors"
+                  title="Tutup"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Tap Zones for Prev / Next */}
+            <button
+              onClick={goPrevSlide}
+              className="absolute left-0 top-16 bottom-16 w-1/3 z-20 cursor-w-resize"
+              aria-label="Slide sebelumnya"
+            />
+            <button
+              onClick={goNextSlide}
+              className="absolute right-0 top-16 bottom-16 w-2/3 z-20 cursor-e-resize"
+              aria-label="Slide berikutnya"
+            />
+
+            {/* Story Slide Content (9 Kinetic Spotify-style Slides) */}
+            <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-7 pb-6 text-center overflow-y-auto">
+              {slideIdx === 0 && (
+                <div className="space-y-4">
+                  <IridescentSpiralGraphic compact />
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Your Year In Audio
+                  </p>
+                  <h2 className="wrapped-title-wide text-[42px] sm:text-[50px] leading-[1.03] text-[#A1A2F7]">
+                    2026 Wrapped
+                  </h2>
+                  <p className="text-white/90 text-sm sm:text-base max-w-[300px] mx-auto leading-relaxed">
+                    Siap melihat bagaimana musik mewarnai harimu sepanjang tahun ini?
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 1 && (
+                <div className="space-y-4">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Minutes Listened
+                  </p>
+                  <div className="wrapped-title-wide text-[58px] sm:text-[68px] leading-none text-white">
+                    <AnimatedNumber value={stats.totalMinutes} />
+                  </div>
+                  <p className="text-lg font-bold" style={{ color: slideTheme.accent }}>
+                    menit bersama musik favoritmu
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 pt-4">
+                    <div className="p-3.5 rounded-2xl bg-black/35 border border-white/15">
+                      <div className="wrapped-mono text-2xl font-bold text-white">
+                        <AnimatedNumber value={stats.totalSongsPlayed} duration={700} />
+                      </div>
+                      <div className="text-xs text-white/75 mt-1">Total Putaran</div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/35 border border-white/15">
+                      <div className="wrapped-mono text-2xl font-bold text-white">
+                        <AnimatedNumber value={stats.uniqueArtistsCount} duration={700} />
+                      </div>
+                      <div className="text-xs text-white/75 mt-1">Artis Berbeda</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 2 && (
+                <div className="space-y-5">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Listening Clock
+                  </p>
+                  <h2 className="wrapped-title text-2xl sm:text-3xl font-bold text-white leading-tight">
+                    Jam paling sering kamu memutar musik
+                  </h2>
+                  <div className="wrapped-title-wide text-[60px] leading-none" style={{ color: slideTheme.accent }}>
+                    {peakHourLabel}
+                  </div>
+                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
+                    Saat dunia melambat, headphone kamu justru menyala paling kencang.
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 3 && stats.topArtists[0] && (
+                <div className="space-y-5">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Your #1 Top Artist
+                  </p>
+                  <div className="relative w-44 h-44 mx-auto">
+                    <div className="absolute inset-0 rounded-full bg-[#FF7AD9]/30 blur-xl animate-pulse" />
+                    <img
+                      src={stats.topArtists[0].artwork || DEFAULT_ARTWORK}
+                      alt={stats.topArtists[0].name}
+                      className="relative w-44 h-44 rounded-full object-cover ring-4 ring-[#FF7AD9] shadow-[0_20px_50px_rgba(255,122,217,0.35)]"
+                    />
+                  </div>
+                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.topArtists[0].name}</h2>
+                  <p className="text-white/90 text-sm sm:text-base">
+                    Diputar sebanyak <span className="font-bold text-[#CDF564]">{stats.topArtists[0].plays} kali</span> tahun ini.
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 4 && (
+                <div className="space-y-4 text-left">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
+                    Top Artists
+                  </p>
+                  <h2 className="wrapped-title-wide text-2xl text-[#A1A2F7] text-center mb-1">5 Artis Teratasmu</h2>
+                  <div className="space-y-2.5">
+                    {stats.topArtists.map((art, i) => (
+                      <div
+                        key={art.name}
+                        className="wrapped-fade-up flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.06] border border-white/10"
+                        style={{ animationDelay: `${i * 90}ms` }}
+                      >
+                        <span className="wrapped-title-wide text-xl text-[#A1A2F7] w-6 text-center">{i + 1}</span>
+                        <img src={art.artwork || DEFAULT_ARTWORK} alt={art.name} className="w-10 h-10 rounded-full object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-white font-bold truncate">{art.name}</div>
+                          <div className="wrapped-mono text-xs text-[#A9CC52]">{art.plays} plays</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 5 && stats.topSongs[0] && (
+                <div className="space-y-5">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Your #1 Top Song
+                  </p>
+                  <img
+                    src={stats.topSongs[0].artwork || DEFAULT_ARTWORK}
+                    alt={stats.topSongs[0].title}
+                    className="w-48 h-48 mx-auto rounded-2xl object-cover ring-2 ring-[#1ED760] shadow-[0_20px_50px_rgba(30,215,96,0.3)]"
+                  />
+                  <div>
+                    <h2 className="wrapped-title text-2xl font-bold text-white">{stats.topSongs[0].title}</h2>
+                    <p className="text-[#CDF564] text-base mt-1 font-semibold">{stats.topSongs[0].artist}</p>
+                  </div>
+                  {onPlayTrack && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsMuted(false);
+                        setActiveSoundTrack(stats.topSongs[0]);
+                        onPlayTrack(stats.topSongs[0], stats.topSongs);
+                      }}
+                      className="relative z-30 wrapped-pill-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1ED760] text-black font-bold text-sm"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                      Putar Lagu #1
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {slideIdx === 6 && (
+                <div className="space-y-4 text-left">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
+                    Top Songs
+                  </p>
+                  <h2 className="wrapped-title-wide text-2xl text-[#F7C873] text-center mb-1">5 Lagu Teratasmu</h2>
+                  <div className="space-y-2.5">
+                    {stats.topSongs.map((song, i) => (
+                      <button
+                        key={song.id || i}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onPlayTrack) {
+                            setIsMuted(false);
+                            setActiveSoundTrack(song);
+                            onPlayTrack(song, stats.topSongs);
+                          }
+                        }}
+                        className="wrapped-fade-up relative z-30 w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition-colors"
+                        style={{ animationDelay: `${i * 90}ms` }}
+                      >
+                        <span className="wrapped-title-wide text-xl text-[#F7C873] w-6 text-center">{i + 1}</span>
+                        <img src={song.artwork || DEFAULT_ARTWORK} alt={song.title} className="w-10 h-10 rounded-lg object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-white font-bold text-sm truncate">{song.title}</div>
+                          <div className="text-xs text-[#A1A2F7]/85 truncate">{song.artist}</div>
+                        </div>
+                        <Play className="w-3.5 h-3.5 text-[#1ED760] flex-shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 7 && (
+                <div className="space-y-5">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Listening Personality
+                  </p>
+                  <IridescentSpiralGraphic compact />
+                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.personality.title}</h2>
+                  <div className="inline-block px-4 py-1.5 rounded-full bg-[#A1A2F7]/15 border border-[#A1A2F7]/40 text-xs font-semibold text-[#C7F2E3]">
+                    {stats.personality.aura}
+                  </div>
+                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">{stats.personality.subtitle}</p>
+                </div>
+              )}
+
+              {slideIdx === 8 && (
+                <div className="space-y-4 text-left">
+                  <div className="p-4 rounded-2xl bg-black/55 border border-[#A1A2F7]/30 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="wrapped-title-wide text-lg text-[#A1A2F7]">2026 Wrapped</span>
+                      <span className="wrapped-mono text-[11px] text-[#A9CC52]">
+                        {stats.totalMinutes.toLocaleString('id-ID')} MIN
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+                      <div>
+                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP ARTISTS</div>
+                        {stats.topArtists.map((a, i) => (
+                          <div key={a.name} className="text-white font-semibold truncate py-0.5">
+                            {i + 1}. {a.name}
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP SONGS</div>
+                        {stats.topSongs.map((s, i) => (
+                          <div key={s.id || i} className="text-white font-semibold truncate py-0.5">
+                            {i + 1}. {s.title}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A1A2F7]">
+                      <span>{stats.personality.title}</span>
+                      <span className="font-bold">#McTifyWrapped</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDownloadCard();
+                    }}
+                    disabled={isDownloading}
+                    className="relative z-30 w-full wrapped-pill-btn flex items-center justify-center gap-2 py-3 bg-[#A1A2F7] text-[#1B1B1B] font-bold text-sm"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    {isDownloading ? 'Menyimpan PNG...' : 'Unduh Kartu Wrapped (PNG 9:16)'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Navigation */}
+            <div className="relative z-30 flex items-center justify-between px-5 pb-4 text-[11px] text-white/75">
+              <button onClick={goPrevSlide} className="hover:text-white flex items-center gap-1">
+                <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+              </button>
+              <span className="wrapped-mono">{slideIdx + 1} / {totalSlides}</span>
+              <button onClick={goNextSlide} className="hover:text-white flex items-center gap-1">
+                Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )
+    : null;
 
   return (
     <div className="wrapped-surface relative flex-1 overflow-y-auto overflow-x-hidden select-none min-h-0">
@@ -320,7 +758,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         </button>
       </div>
 
-      {/* HERO SECTION (100% matching spotify.com/us/wrapped & fluid across any resolution) */}
+      {/* HERO SECTION */}
       <section className="relative z-20 max-w-[1440px] mx-auto flex flex-col items-center text-center px-4 sm:px-8 xl:px-12 pb-10 sm:pb-14">
         <IridescentWaveBanner />
 
@@ -345,7 +783,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
           Tahun audionya kamu sudah siap. Putar rangkuman lagu, artis, dan momen mendengarkanmu di McTify sepanjang {stats.year}.
         </p>
 
-        {/* Pill CTA Buttons */}
         <div
           className="wrapped-fade-up flex flex-wrap items-center justify-center gap-3.5 mt-7 sm:mt-9"
           style={{ animationDelay: '220ms' }}
@@ -376,7 +813,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         </p>
       </section>
 
-      {/* SHOWCASE CAROUSEL (3 Dots matching LandingCarousel) */}
+      {/* SHOWCASE CAROUSEL */}
       <section className="relative z-20 max-w-[min(92vw,1040px)] mx-auto px-4 sm:px-8 py-8 sm:py-14 text-center">
         <div key={activeSlide.key} className="wrapped-slide-enter min-h-[210px] sm:min-h-[240px] flex flex-col items-center justify-center">
           <h2
@@ -385,14 +822,10 @@ export default function WrappedView({ onPlayTrack, onBack }) {
           >
             {activeSlide.question}
           </h2>
-          <p
-            className="text-[#A1A2F7]/90 mt-3"
-            style={{ fontSize: 'clamp(0.95rem, 1.7vw, 1.65rem)' }}
-          >
+          <p className="text-[#A1A2F7]/90 mt-3" style={{ fontSize: 'clamp(0.95rem, 1.7vw, 1.65rem)' }}>
             {activeSlide.sub}
           </p>
 
-          {/* Live stat preview inside carousel */}
           <div className="mt-7 inline-flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/[0.04] border border-[#A1A2F7]/20">
             {activeSlide.key === 'artist' && stats.topArtists[0] && (
               <>
@@ -421,7 +854,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
                   <div className="text-white font-bold text-base sm:text-lg line-clamp-1">{stats.topSongs[0].title}</div>
                   <div className="text-xs text-[#A1A2F7]/80">{stats.topSongs[0].artist}</div>
                 </div>
-                {onPlayTrack && !useDemoPreview && (
+                {onPlayTrack && (
                   <button
                     onClick={() => onPlayTrack(stats.topSongs[0], stats.topSongs)}
                     className="wrapped-pill-btn p-2.5 bg-[#1ED760] text-black ml-2"
@@ -444,7 +877,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
           </div>
         </div>
 
-        {/* 3 Carousel Dots matching LandingCarousel__Dot */}
         <div className="flex items-center justify-center gap-3.5 mt-8">
           {SHOWCASE_SLIDES.map((s, idx) => (
             <button
@@ -497,10 +929,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
             </h3>
             <p className="text-[#A1A2F7]/90 text-[15px] sm:text-[18px] leading-[1.45]">
               Semua statistik dihitung otomatis dari lagu yang kamu putar di Web, Android, dan iOS.{' '}
-              <button
-                onClick={() => openStory(0)}
-                className="underline hover:text-white font-semibold"
-              >
+              <button onClick={() => openStory(0)} className="underline hover:text-white font-semibold">
                 Putar sekarang
               </button>
               .
@@ -509,7 +938,6 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         </div>
       </section>
 
-      {/* Footer matching spotify.com/us/wrapped */}
       <footer className="relative z-20 max-w-[1058px] mx-auto px-6 pt-8 pb-20 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-[#A1A2F7]">
         <span className="underline">McTify Wrapped 2026</span>
         <span className="underline">Privacy</span>
@@ -518,254 +946,7 @@ export default function WrappedView({ onPlayTrack, onBack }) {
         <span>© 2026 McTify</span>
       </footer>
 
-      {/* FULL-SCREEN 9:16 WRAPPED STORY MODAL */}
-      {storyOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-          <div className="wrapped-surface wrapped-modal-enter relative w-full max-w-[min(94vw,440px)] h-[min(94dvh,860px)] rounded-3xl overflow-hidden border border-[#A1A2F7]/25 shadow-[0_24px_80px_rgba(0,0,0,0.85)] flex flex-col">
-            {/* Segmented Story Progress Bars */}
-            <div className="relative z-30 flex items-center gap-1.5 px-4 pt-4">
-              {Array.from({ length: totalSlides }).map((_, idx) => (
-                <div key={idx} className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden">
-                  <div
-                    className="h-full bg-[#A1A2F7] transition-all duration-75"
-                    style={{
-                      width: idx < slideIdx ? '100%' : idx === slideIdx ? `${progress}%` : '0%',
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Top Controls */}
-            <div className="relative z-30 flex items-center justify-between px-4 py-3">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-black flex items-center justify-center border border-[#A1A2F7]/40">
-                  <Sparkles className="w-3.5 h-3.5 text-[#A1A2F7]" />
-                </div>
-                <span className="wrapped-mono text-xs font-semibold text-[#A1A2F7]">2026 WRAPPED</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsPaused((p) => !p)}
-                  className="p-1.5 rounded-full bg-black/50 text-[#A1A2F7] hover:text-white"
-                  title={isPaused ? 'Lanjutkan' : 'Jeda'}
-                >
-                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                </button>
-                <button
-                  onClick={() => setStoryOpen(false)}
-                  className="p-1.5 rounded-full bg-black/50 text-[#A1A2F7] hover:text-white"
-                  title="Tutup"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Tap Zones for Prev / Next */}
-            <button
-              onClick={goPrevSlide}
-              className="absolute left-0 top-16 bottom-20 w-1/3 z-20 cursor-w-resize"
-              aria-label="Slide sebelumnya"
-            />
-            <button
-              onClick={goNextSlide}
-              className="absolute right-0 top-16 bottom-20 w-2/3 z-20 cursor-e-resize"
-              aria-label="Slide berikutnya"
-            />
-
-            {/* Story Slide Content (keyed for smooth kinetic transition on every slide) */}
-            <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-6 pb-6 sm:pb-8 text-center overflow-y-auto">
-              {slideIdx === 0 && (
-                <div className="space-y-4">
-                  <IridescentSpiralGraphic compact />
-                  <h2 className="wrapped-title-wide text-[44px] leading-[1.05] text-[#A1A2F7]">
-                    2026 Wrapped
-                  </h2>
-                  <p className="text-white/85 text-base">
-                    Siap melihat bagaimana musik mewarnai harimu sepanjang tahun ini?
-                  </p>
-                </div>
-              )}
-
-              {slideIdx === 1 && (
-                <div className="space-y-4">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52]">Minutes Listened</p>
-                  <div className="wrapped-title-wide text-[64px] leading-none text-white">
-                    {stats.totalMinutes.toLocaleString('id-ID')}
-                  </div>
-                  <p className="text-[#A1A2F7] text-lg font-semibold">
-                    menit bersama musik favoritmu
-                  </p>
-                  <div className="grid grid-cols-2 gap-3 pt-4">
-                    <div className="p-3.5 rounded-2xl bg-white/5 border border-[#A1A2F7]/20">
-                      <div className="wrapped-mono text-2xl font-bold text-white">{stats.totalSongsPlayed}</div>
-                      <div className="text-xs text-[#A1A2F7]/80 mt-1">Total Putaran</div>
-                    </div>
-                    <div className="p-3.5 rounded-2xl bg-white/5 border border-[#A1A2F7]/20">
-                      <div className="wrapped-mono text-2xl font-bold text-white">{stats.uniqueArtistsCount}</div>
-                      <div className="text-xs text-[#A1A2F7]/80 mt-1">Artis Berbeda</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {slideIdx === 2 && stats.topArtists[0] && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52]">Your #1 Top Artist</p>
-                  <img
-                    src={stats.topArtists[0].artwork || DEFAULT_ARTWORK}
-                    alt={stats.topArtists[0].name}
-                    className="w-44 h-44 mx-auto rounded-full object-cover ring-4 ring-[#A1A2F7] shadow-[0_20px_50px_rgba(161,162,247,0.35)]"
-                  />
-                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.topArtists[0].name}</h2>
-                  <p className="text-[#A1A2F7] text-base">
-                    Kamu memutar lagunya sebanyak <span className="text-white font-bold">{stats.topArtists[0].plays} kali</span> tahun ini.
-                  </p>
-                </div>
-              )}
-
-              {slideIdx === 3 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52] text-center">Top Artists</p>
-                  <h2 className="wrapped-title-wide text-2xl text-[#A1A2F7] text-center mb-2">5 Artis Teratasmu</h2>
-                  <div className="space-y-2.5">
-                    {stats.topArtists.map((art, i) => (
-                      <div key={art.name} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10">
-                        <span className="wrapped-title-wide text-xl text-[#A1A2F7] w-6 text-center">{i + 1}</span>
-                        <img src={art.artwork || DEFAULT_ARTWORK} alt={art.name} className="w-10 h-10 rounded-full object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-white font-bold truncate">{art.name}</div>
-                          <div className="wrapped-mono text-xs text-[#A9CC52]">{art.plays} plays</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {slideIdx === 4 && stats.topSongs[0] && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52]">Your #1 Top Song</p>
-                  <img
-                    src={stats.topSongs[0].artwork || DEFAULT_ARTWORK}
-                    alt={stats.topSongs[0].title}
-                    className="w-48 h-48 mx-auto rounded-2xl object-cover ring-2 ring-[#A9CC52] shadow-[0_20px_50px_rgba(169,204,82,0.28)]"
-                  />
-                  <div>
-                    <h2 className="wrapped-title text-2xl font-bold text-white">{stats.topSongs[0].title}</h2>
-                    <p className="text-[#A1A2F7] text-base mt-1">{stats.topSongs[0].artist}</p>
-                  </div>
-                  {onPlayTrack && !useDemoPreview && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPlayTrack(stats.topSongs[0], stats.topSongs);
-                      }}
-                      className="relative z-30 wrapped-pill-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1ED760] text-black font-bold text-sm"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                      Putar Lagu #1
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {slideIdx === 5 && (
-                <div className="space-y-4 text-left">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52] text-center">Top Songs</p>
-                  <h2 className="wrapped-title-wide text-2xl text-[#A1A2F7] text-center mb-2">5 Lagu Teratasmu</h2>
-                  <div className="space-y-2.5">
-                    {stats.topSongs.map((song, i) => (
-                      <div key={song.id || i} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10">
-                        <span className="wrapped-title-wide text-xl text-[#A9CC52] w-6 text-center">{i + 1}</span>
-                        <img src={song.artwork || DEFAULT_ARTWORK} alt={song.title} className="w-10 h-10 rounded-lg object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-white font-bold text-sm truncate">{song.title}</div>
-                          <div className="text-xs text-[#A1A2F7]/80 truncate">{song.artist}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {slideIdx === 6 && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.2em] text-[#A9CC52]">Listening Personality</p>
-                  <IridescentSpiralGraphic compact />
-                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.personality.title}</h2>
-                  <div className="inline-block px-4 py-1.5 rounded-full bg-[#A1A2F7]/15 border border-[#A1A2F7]/40 text-xs font-semibold text-[#C7F2E3]">
-                    {stats.personality.aura}
-                  </div>
-                  <p className="text-[#A1A2F7] text-sm leading-relaxed">{stats.personality.subtitle}</p>
-                </div>
-              )}
-
-              {slideIdx === 7 && (
-                <div className="space-y-4 text-left">
-                  <div className="p-4 rounded-2xl bg-black/55 border border-[#A1A2F7]/30 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="wrapped-title-wide text-lg text-[#A1A2F7]">2026 Wrapped</span>
-                      <span className="wrapped-mono text-[11px] text-[#A9CC52]">
-                        {stats.totalMinutes.toLocaleString('id-ID')} MIN
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                      <div>
-                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP ARTISTS</div>
-                        {stats.topArtists.map((a, i) => (
-                          <div key={a.name} className="text-white font-semibold truncate py-0.5">
-                            {i + 1}. {a.name}
-                          </div>
-                        ))}
-                      </div>
-                      <div>
-                        <div className="wrapped-mono text-[10px] text-[#A1A2F7]/70 mb-1.5">TOP SONGS</div>
-                        {stats.topSongs.map((s, i) => (
-                          <div key={s.id || i} className="text-white font-semibold truncate py-0.5">
-                            {i + 1}. {s.title}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A1A2F7]">
-                      <span>{stats.personality.title}</span>
-                      <span className="font-bold">#McTifyWrapped</span>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownloadCard();
-                    }}
-                    disabled={isDownloading}
-                    className="relative z-30 w-full wrapped-pill-btn flex items-center justify-center gap-2 py-3 bg-[#A1A2F7] text-[#1B1B1B] font-bold text-sm"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    {isDownloading ? 'Menyimpan PNG...' : 'Unduh Kartu Wrapped (PNG 9:16)'}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Navigation Hint */}
-            <div className="relative z-30 flex items-center justify-between px-5 pb-4 text-[11px] text-[#A1A2F7]/70">
-              <button onClick={goPrevSlide} className="hover:text-white flex items-center gap-1">
-                <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
-              </button>
-              <span className="wrapped-mono">{slideIdx + 1} / {totalSlides}</span>
-              <button onClick={goNextSlide} className="hover:text-white flex items-center gap-1">
-                Berikutnya <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {storyModal}
     </div>
   );
 }
