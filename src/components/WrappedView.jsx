@@ -22,6 +22,25 @@ const SAMPLE_WRAPPED = {
   totalSongsPlayed: 312,
   uniqueArtistsCount: 28,
   peakHour: 22,
+  quadrantTotals: { Pagi: 1200, Siang: 2400, Sore: 3800, Malam: 7420 },
+  topGenres: [
+    { name: 'R&B & Soul', score: 12 },
+    { name: 'Electronic & EDM', score: 8 },
+    { name: 'Pop Hits', score: 6 },
+    { name: 'Indie & Alternative', score: 4 },
+  ],
+  musicEvolution: [
+    { season: 'Awal Tahun', phase: 'R&B & Soul Energy', artist: 'The Weeknd', color: '#CDF564' },
+    { season: 'Pertengahan Tahun', phase: 'Electronic & EDM Vibes', artist: 'Cheat Codes', color: '#FF7AD9' },
+    { season: 'Akhir Tahun', phase: 'Late Night Replay', artist: 'Bruno Mars', color: '#A1A2F7' },
+  ],
+  listeningAge: 23,
+  soundTown: {
+    city: 'Los Angeles',
+    country: 'Amerika Serikat',
+    reason: 'Vibe R&B malam dan pop modern kamu sangat cocok dengan kota ini.',
+  },
+  topArtistSharePercent: 22,
   topArtists: [
     { name: 'The Weeknd', plays: 68, seconds: 14200, artwork: DEFAULT_ARTWORK, topSong: { id: 'LtdvULNjM5k', videoId: 'LtdvULNjM5k', title: 'Hong Kong', artist: 'The Weeknd', plays: 42, duration: 217, artwork: DEFAULT_ARTWORK } },
     { name: 'Bruno Mars', plays: 52, seconds: 10800, artwork: DEFAULT_ARTWORK, topSong: { id: 'e-fA-gBCkj0', videoId: 'e-fA-gBCkj0', title: 'Locked out of Heaven', artist: 'Bruno Mars', plays: 29, duration: 233, artwork: DEFAULT_ARTWORK } },
@@ -61,17 +80,20 @@ const SHOWCASE_SLIDES = [
   },
 ];
 
-// Per-slide Spotify Wrapped kinetic theme palettes
+// Per-slide Spotify Wrapped kinetic theme palettes (12 full Spotify Wrapped slides)
 const SLIDE_THEMES = [
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #241E4A 55%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
-  { bg: 'linear-gradient(160deg, #122214 0%, #1B1B1B 55%, #1E2E14 100%)', accent: '#CDF564', badge: '#1ED760' },
-  { bg: 'linear-gradient(160deg, #211042 0%, #3F1E8E 55%, #18142C 100%)', accent: '#A1A2F7', badge: '#F7C873' },
-  { bg: 'linear-gradient(160deg, #3A0E2D 0%, #7C195C 50%, #1C1326 100%)', accent: '#FF7AD9', badge: '#CDF564' },
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #232338 55%, #14141C 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
-  { bg: 'linear-gradient(160deg, #07291A 0%, #0D5E38 50%, #121B17 100%)', accent: '#1ED760', badge: '#CDF564' },
-  { bg: 'linear-gradient(160deg, #141229 0%, #2A1E5C 55%, #12121E 100%)', accent: '#F7C873', badge: '#A1A2F7' },
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #27224E 50%, #1B281E 100%)', accent: '#C7F2E3', badge: '#A1A2F7' },
-  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #1F1F2E 50%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' },
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #241E4A 55%, #1B1B1B 100%)', accent: '#A1A2F7', badge: '#A9CC52' }, // 0: Intro
+  { bg: 'linear-gradient(160deg, #122214 0%, #1B1B1B 55%, #1E2E14 100%)', accent: '#CDF564', badge: '#1ED760' }, // 1: Minutes Listened
+  { bg: 'linear-gradient(160deg, #1A1230 0%, #311B6B 55%, #161326 100%)', accent: '#F7C873', badge: '#CDF564' }, // 2: Top Genres
+  { bg: 'linear-gradient(160deg, #142228 0%, #1B3B48 55%, #141B20 100%)', accent: '#C7F2E3', badge: '#F7C873' }, // 3: Music Evolution
+  { bg: 'linear-gradient(160deg, #2D180A 0%, #5B2E12 55%, #1B1614 100%)', accent: '#F7C873', badge: '#CDF564' }, // 4: Listening Age
+  { bg: 'linear-gradient(160deg, #0D2520 0%, #164C3F 55%, #121B19 100%)', accent: '#1ED760', badge: '#C7F2E3' }, // 5: Sound Town
+  { bg: 'linear-gradient(160deg, #211042 0%, #3F1E8E 55%, #18142C 100%)', accent: '#A1A2F7', badge: '#F7C873' }, // 6: Listening Clock
+  { bg: 'linear-gradient(160deg, #3A0E2D 0%, #7C195C 50%, #1C1326 100%)', accent: '#FF7AD9', badge: '#CDF564' }, // 7: Top Artist #1
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #232338 55%, #14141C 100%)', accent: '#A1A2F7', badge: '#A9CC52' }, // 8: Top 5 Artists
+  { bg: 'linear-gradient(160deg, #07291A 0%, #0D5E38 50%, #121B17 100%)', accent: '#1ED760', badge: '#CDF564' }, // 9: Top Song #1
+  { bg: 'linear-gradient(160deg, #141229 0%, #2A1E5C 55%, #12121E 100%)', accent: '#F7C873', badge: '#A1A2F7' }, // 10: Top 5 Songs
+  { bg: 'linear-gradient(160deg, #1B1B1B 0%, #27224E 50%, #1B281E 100%)', accent: '#C7F2E3', badge: '#A1A2F7' }, // 11: Personality + Final Card
 ];
 
 function AnimatedNumber({ value, duration = 900, locale = 'id-ID' }) {
@@ -238,22 +260,28 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
     const fallback = stats.topSongs?.[0] || null;
     if (!fallback) return null;
     switch (targetSlide) {
-      case 0:
-      case 1:
+      case 0: // Intro
+      case 1: // Minutes Listened
         return stats.topSongs[0] || fallback;
-      case 2:
-        return stats.topSongs[2] || stats.topSongs[0] || fallback;
-      case 3:
+      case 2: // Top Genres
+        return stats.topSongs[1] || fallback;
+      case 3: // Music Evolution
+        return stats.musicEvolution?.[1]?.song || stats.topSongs[2] || fallback;
+      case 4: // Listening Age
+        return stats.topSongs[2] || fallback;
+      case 5: // Sound Town
+        return stats.topSongs[3] || stats.topSongs[0] || fallback;
+      case 6: // Listening Clock
+        return stats.topSongs[2] || fallback;
+      case 7: // Your #1 Top Artist -> MUST play Top Artist #1's song!
         return stats.topArtists?.[0]?.topSong || fallback;
-      case 4:
+      case 8: // Top 5 Artists
         return stats.topArtists?.[1]?.topSong || stats.topArtists?.[0]?.topSong || fallback;
-      case 5:
+      case 9: // Your #1 Top Song -> MUST play Top Song #1!
         return stats.topSongs[0] || fallback;
-      case 6:
-        return stats.topSongs[1] || stats.topSongs[0] || fallback;
-      case 7:
-        return stats.topSongs[2] || stats.topSongs[0] || fallback;
-      case 8:
+      case 10: // Top 5 Songs
+        return stats.topSongs[1] || fallback;
+      case 11: // Audio Aura & Final Summary Card
       default:
         return stats.topSongs[0] || fallback;
     }
@@ -495,7 +523,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
               aria-label="Slide berikutnya"
             />
 
-            {/* Story Slide Content (9 Kinetic Spotify-style Slides) */}
+            {/* Story Slide Content (12 Kinetic Spotify-style Slides) */}
             <div key={slideIdx} className="wrapped-slide-enter relative z-10 flex-1 flex flex-col justify-center px-5 sm:px-7 pb-6 text-center overflow-y-auto">
               {slideIdx === 0 && (
                 <div className="space-y-4">
@@ -517,7 +545,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
                     Minutes Listened
                   </p>
-                  <div className="wrapped-title-wide text-[58px] sm:text-[68px] leading-none text-white">
+                  <div className="wrapped-title-wide text-[56px] sm:text-[66px] leading-none text-white">
                     <AnimatedNumber value={stats.totalMinutes} />
                   </div>
                   <p className="text-lg font-bold" style={{ color: slideTheme.accent }}>
@@ -541,6 +569,101 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
               )}
 
               {slideIdx === 2 && (
+                <div className="space-y-4 text-left">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
+                    Your Top Genres
+                  </p>
+                  <h2 className="wrapped-title-wide text-2xl sm:text-3xl text-white text-center">
+                    Genre yang Mendefinisikanmu
+                  </h2>
+                  <div className="space-y-3 pt-2">
+                    {(stats.topGenres || []).map((g, i) => {
+                      const maxScore = stats.topGenres?.[0]?.score || 1;
+                      const pct = Math.max(22, Math.round((g.score / maxScore) * 100));
+                      const barColors = ['#F7C873', '#CDF564', '#A1A2F7', '#FF7AD9', '#C7F2E3'];
+                      return (
+                        <div key={g.name} className="wrapped-fade-up space-y-1.5" style={{ animationDelay: `${i * 90}ms` }}>
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span className="text-white">{i + 1}. {g.name}</span>
+                            <span className="wrapped-mono text-white/70">{pct}%</span>
+                          </div>
+                          <div className="h-3 rounded-full bg-black/40 overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-700"
+                              style={{ width: `${pct}%`, backgroundColor: barColors[i % barColors.length] }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 3 && (
+                <div className="space-y-4 text-left">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
+                    Music Evolution
+                  </p>
+                  <h2 className="wrapped-title-wide text-2xl text-white text-center">
+                    Fase Musikmu Tahun Ini
+                  </h2>
+                  <div className="space-y-3 pt-1">
+                    {(stats.musicEvolution || []).map((ev, i) => (
+                      <div
+                        key={ev.season}
+                        className="wrapped-fade-up p-3.5 rounded-2xl bg-black/40 border border-white/15"
+                        style={{ animationDelay: `${i * 110}ms` }}
+                      >
+                        <div className="wrapped-mono text-[10px] uppercase tracking-wider" style={{ color: ev.color }}>
+                          {ev.season}
+                        </div>
+                        <div className="wrapped-title text-lg font-bold text-white mt-0.5">{ev.phase}</div>
+                        <div className="text-xs text-white/75 mt-0.5">Dipimpin oleh {ev.artist}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 4 && (
+                <div className="space-y-4">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Listening Age
+                  </p>
+                  <h2 className="wrapped-title text-xl font-bold text-white/90">
+                    Usia Musikmu Tahun Ini
+                  </h2>
+                  <div className="wrapped-title-wide text-[76px] leading-none" style={{ color: slideTheme.accent }}>
+                    <AnimatedNumber value={stats.listeningAge || 22} duration={800} />
+                  </div>
+                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
+                    Kombinasi genre <span className="font-bold text-[#CDF564]">{stats.topGenres?.[0]?.name || 'Pop'}</span> dan rotasi artis pilihanmu mencerminkan jiwa musik yang segar dan dinamis.
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 5 && (
+                <div className="space-y-4">
+                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                    Your Sound Town
+                  </p>
+                  <div className="w-20 h-20 mx-auto rounded-full bg-[#1ED760]/20 border-2 border-[#1ED760] flex items-center justify-center wrapped-float-slow">
+                    <Sparkles className="w-9 h-9 text-[#1ED760]" />
+                  </div>
+                  <h2 className="wrapped-title-wide text-3xl sm:text-4xl text-white">
+                    {stats.soundTown?.city || 'Jakarta Selatan'}
+                  </h2>
+                  <p className="wrapped-mono text-xs uppercase tracking-widest text-[#C7F2E3]">
+                    {stats.soundTown?.country || 'Indonesia'}
+                  </p>
+                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
+                    {stats.soundTown?.reason}
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 6 && (
                 <div className="space-y-5">
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
                     Listening Clock
@@ -551,13 +674,25 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                   <div className="wrapped-title-wide text-[60px] leading-none" style={{ color: slideTheme.accent }}>
                     {peakHourLabel}
                   </div>
-                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">
-                    Saat dunia melambat, headphone kamu justru menyala paling kencang.
-                  </p>
+                  <div className="grid grid-cols-4 gap-2 pt-2">
+                    {Object.entries(stats.quadrantTotals || { Pagi: 1, Siang: 2, Sore: 3, Malam: 4 }).map(([label, val]) => {
+                      const vals = Object.values(stats.quadrantTotals || { a: 1 });
+                      const maxV = Math.max(1, ...vals);
+                      const hPct = Math.max(20, Math.round((val / maxV) * 100));
+                      return (
+                        <div key={label} className="flex flex-col items-center gap-1.5">
+                          <div className="w-full h-16 bg-black/35 rounded-xl flex items-end justify-center p-1.5">
+                            <div className="w-full rounded-md bg-[#A1A2F7]" style={{ height: `${hPct}%` }} />
+                          </div>
+                          <span className="wrapped-mono text-[10px] text-white/80">{label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
-              {slideIdx === 3 && stats.topArtists[0] && (
+              {slideIdx === 7 && stats.topArtists[0] && (
                 <div className="space-y-5">
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
                     Your #1 Top Artist
@@ -572,12 +707,12 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                   </div>
                   <h2 className="wrapped-title-wide text-3xl text-white">{stats.topArtists[0].name}</h2>
                   <p className="text-white/90 text-sm sm:text-base">
-                    Diputar sebanyak <span className="font-bold text-[#CDF564]">{stats.topArtists[0].plays} kali</span> tahun ini.
+                    Diputar <span className="font-bold text-[#CDF564]">{stats.topArtists[0].plays} kali</span> ({stats.topArtistSharePercent || 25}% dari total putaranmu).
                   </p>
                 </div>
               )}
 
-              {slideIdx === 4 && (
+              {slideIdx === 8 && (
                 <div className="space-y-4 text-left">
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
                     Top Artists
@@ -602,7 +737,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                 </div>
               )}
 
-              {slideIdx === 5 && stats.topSongs[0] && (
+              {slideIdx === 9 && stats.topSongs[0] && (
                 <div className="space-y-5">
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
                     Your #1 Top Song
@@ -633,7 +768,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                 </div>
               )}
 
-              {slideIdx === 6 && (
+              {slideIdx === 10 && (
                 <div className="space-y-4 text-left">
                   <p className="wrapped-mono text-xs uppercase tracking-[0.22em] text-center" style={{ color: slideTheme.badge }}>
                     Top Songs
@@ -667,22 +802,16 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                 </div>
               )}
 
-              {slideIdx === 7 && (
-                <div className="space-y-5">
-                  <p className="wrapped-mono text-xs uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
-                    Listening Personality
-                  </p>
-                  <IridescentSpiralGraphic compact />
-                  <h2 className="wrapped-title-wide text-3xl text-white">{stats.personality.title}</h2>
-                  <div className="inline-block px-4 py-1.5 rounded-full bg-[#A1A2F7]/15 border border-[#A1A2F7]/40 text-xs font-semibold text-[#C7F2E3]">
-                    {stats.personality.aura}
-                  </div>
-                  <p className="text-white/85 text-sm leading-relaxed max-w-[300px] mx-auto">{stats.personality.subtitle}</p>
-                </div>
-              )}
-
-              {slideIdx === 8 && (
+              {slideIdx === 11 && (
                 <div className="space-y-4 text-left">
+                  <div className="text-center space-y-1 pb-1">
+                    <p className="wrapped-mono text-[10px] uppercase tracking-[0.22em]" style={{ color: slideTheme.badge }}>
+                      Audio Aura & Ringkasan 2026
+                    </p>
+                    <h2 className="wrapped-title-wide text-xl text-white">{stats.personality.title}</h2>
+                    <div className="text-[11px] text-[#C7F2E3]">{stats.personality.aura} • {stats.soundTown?.city}</div>
+                  </div>
+
                   <div className="p-4 rounded-2xl bg-black/55 border border-[#A1A2F7]/30 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="wrapped-title-wide text-lg text-[#A1A2F7]">2026 Wrapped</span>
@@ -711,7 +840,7 @@ export default function WrappedView({ onPlayTrack, isPlaying = false, onTogglePl
                     </div>
 
                     <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A1A2F7]">
-                      <span>{stats.personality.title}</span>
+                      <span>Top Genre: {stats.topGenres?.[0]?.name}</span>
                       <span className="font-bold">#McTifyWrapped</span>
                     </div>
                   </div>

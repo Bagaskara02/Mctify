@@ -362,12 +362,97 @@ export const storageService = {
     const totalMinutes = Math.max(0, Math.round(totalSeconds / 60));
     const totalSongsPlayed = Array.from(songMap.values()).reduce((sum, s) => sum + (s.plays || 1), 0);
 
-    // Determine listening personality from peak hours & artist diversity
+    // Determine listening personality, peak hours, time-of-day breakdown, genres, evolution, listening age & sound town
     let peakHour = 21;
     let peakVal = -1;
+    const quadrantTotals = { Pagi: 0, Siang: 0, Sore: 0, Malam: 0 };
     for (const [h, v] of Object.entries(yearData.hourBuckets || {})) {
-      if (v > peakVal) { peakVal = v; peakHour = Number(h); }
+      const hr = Number(h);
+      const val = Number(v) || 0;
+      if (val > peakVal) { peakVal = val; peakHour = hr; }
+      if (hr >= 5 && hr < 11) quadrantTotals.Pagi += val;
+      else if (hr >= 11 && hr < 15) quadrantTotals.Siang += val;
+      else if (hr >= 15 && hr < 19) quadrantTotals.Sore += val;
+      else quadrantTotals.Malam += val;
     }
+
+    const allTracksList = Array.from(songMap.values());
+    const genreCounts = new Map();
+    const classifyGenre = (t) => {
+      const text = `${t.title || ''} ${t.artist || ''} ${t.album || ''}`.toLowerCase();
+      if (/edm|remix|chainsmokers|marshmello|calvin|zedd|avicii|alan walker|martin garrix|cheat codes|major lazer|dj/.test(text)) return 'Electronic & EDM';
+      if (/tenxi|naykilla|jemsii|tulus|hivi|sheila|mahalini|tiara|lyodra|denny|ndarboy|bernadya|hindia|feast|juicy luicy/.test(text)) return 'Indo Pop & Hip-Hop';
+      if (/weeknd|frank ocean|sza|brent|daniel caesar|bruno mars|r&b|khalid|givēon/.test(text)) return 'R&B & Soul';
+      if (/bts|blackpink|newjeans|aespa|ive|stray kids|twice|jin|jennie|jungkook|seventeen/.test(text)) return 'K-Pop';
+      if (/kendrick|drake|travis|kanye|mac miller|playboi|hip hop|rap|future/.test(text)) return 'Hip-Hop & Rap';
+      if (/coldplay|radiohead|arctic|tame impala|keshi|joji|niki|clairo|indie/.test(text)) return 'Indie & Alternative';
+      return 'Pop Hits';
+    };
+
+    for (const s of allTracksList) {
+      const g = classifyGenre(s);
+      genreCounts.set(g, (genreCounts.get(g) || 0) + (s.plays || 1));
+    }
+    const topGenres = Array.from(genreCounts.entries())
+      .map(([name, score]) => ({ name, score }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+    if (topGenres.length === 0) {
+      topGenres.push({ name: 'Pop Hits', score: 1 });
+    }
+
+    const primaryGenre = topGenres[0].name;
+    const secondaryGenre = topGenres[1]?.name || primaryGenre;
+
+    // 3-phase Music Evolution across the year
+    const musicEvolution = [
+      {
+        season: 'Awal Tahun',
+        phase: `${primaryGenre} Energy`,
+        artist: topArtists[0]?.name || 'Artis Favoritmu',
+        song: topSongs[0] || null,
+        color: '#CDF564',
+      },
+      {
+        season: 'Pertengahan Tahun',
+        phase: `${secondaryGenre} Vibes`,
+        artist: topArtists[1]?.name || topArtists[0]?.name || 'Artis Pilihan',
+        song: topSongs[1] || topSongs[0] || null,
+        color: '#FF7AD9',
+      },
+      {
+        season: 'Akhir Tahun',
+        phase: peakHour >= 19 || peakHour < 5 ? 'Late Night Replay' : 'Daily Anthem Mode',
+        artist: topArtists[2]?.name || topArtists[0]?.name || 'Top Rotation',
+        song: topSongs[2] || topSongs[0] || null,
+        color: '#A1A2F7',
+      },
+    ];
+
+    // Listening Age estimate based on primary genre & artist mix
+    let listeningAge = 23;
+    if (primaryGenre === 'Electronic & EDM') listeningAge = 22;
+    else if (primaryGenre === 'Indo Pop & Hip-Hop') listeningAge = 20;
+    else if (primaryGenre === 'K-Pop') listeningAge = 19;
+    else if (primaryGenre === 'R&B & Soul') listeningAge = 25;
+    else if (primaryGenre === 'Indie & Alternative') listeningAge = 24;
+
+    // Sound Town match based on genre & artist profile
+    const soundTownMap = {
+      'Indo Pop & Hip-Hop': { city: 'Jakarta Selatan', country: 'Indonesia', reason: 'Banyak pendengar di sini juga memutar lagu-lagu lokal & hip-hop favoritmu.' },
+      'Electronic & EDM': { city: 'Amsterdam', country: 'Belanda', reason: 'Pusat festival elektronik & anthem EDM yang mendominasi playlist-mu.' },
+      'R&B & Soul': { city: 'Los Angeles', country: 'Amerika Serikat', reason: 'Vibe R&B malam dan pop modern kamu sangat cocok dengan kota ini.' },
+      'K-Pop': { city: 'Seoul', country: 'Korea Selatan', reason: 'Selera musikmu sejalan dengan jutaan pendengar chart K-Pop di Seoul.' },
+      'Hip-Hop & Rap': { city: 'Atlanta', country: 'Amerika Serikat', reason: 'Beat hip-hop & rap di rotasi kamu paling kuat bergema di sini.' },
+      'Indie & Alternative': { city: 'London', country: 'Inggris', reason: 'Kombinasi indie, alt-pop, dan dream-pop kamu identik dengan skena London.' },
+      'Pop Hits': { city: 'Tokyo', country: 'Jepang', reason: 'Selera pop global & rilisan terbaru kamu paling banyak diputar di kota ini.' },
+    };
+    const soundTown = soundTownMap[primaryGenre] || soundTownMap['Pop Hits'];
+
+    const topArtistSharePercent = totalSongsPlayed > 0 && topArtists[0]
+      ? Math.min(99, Math.max(5, Math.round((topArtists[0].plays / totalSongsPlayed) * 100)))
+      : 28;
+
     let personality = {
       title: 'The Midnight Curator',
       subtitle: 'Kamu paling hidup saat lampu meredup, memutar lagu favorit hingga larut.',
@@ -400,6 +485,12 @@ export const storageService = {
       totalSongsPlayed,
       uniqueArtistsCount: artistMap.size,
       peakHour,
+      quadrantTotals,
+      topGenres,
+      musicEvolution,
+      listeningAge,
+      soundTown,
+      topArtistSharePercent,
       topSongs,
       topArtists,
       personality,

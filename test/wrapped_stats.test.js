@@ -30,4 +30,8 @@ test('McTify Wrapped Stats Aggregation Tests', () => {
   assert.equal(stats.topArtists[0].name, 'The Weeknd');
   assert.equal(stats.topArtists[0].topSong.title, 'Hong Kong');
   assert.equal(stats.uniqueArtistsCount, 2);
+  assert.ok(stats.topGenres.length >= 1);
+  assert.equal(stats.musicEvolution.length, 3);
+  assert.ok(stats.listeningAge >= 18);
+  assert.ok(stats.soundTown?.city);
 });
