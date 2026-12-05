@@ -21,7 +21,7 @@ export async function handler(event) {
   if (!rawPath && event.rawUrl) {
     try { rawPath = new URL(event.rawUrl).pathname; } catch {}
   }
-  rawPath = rawPath.replace(/^\/\.netlify\/functions\/api/, '/api');
+  rawPath = rawPath.replace(/^\/\.netlify\/functions\/mctify-api/, '/api');
   const routePath = rawPath.startsWith('/api') ? rawPath : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`;
   const fn = ROUTES.get(routePath);
 
