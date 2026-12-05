@@ -201,7 +201,17 @@ export default function SearchView({
           if (!cancelled) {
             setArtists(data.artists || []);
             setApiAlbums(data.albums || []);
-            if (data.suggestions?.length > 0) setSuggestions(data.suggestions);
+            if (data.suggestions?.length > 0) {
+              setSuggestions(data.suggestions);
+            } else {
+              const fallbackSugs = [...new Set([
+                ...(rawSongs || []).slice(0, 4).map((s) => `${s.title} ${s.artist}`.trim()),
+                ...(data.artists || []).slice(0, 2).map((a) => a.name),
+              ].filter(Boolean))];
+              if (fallbackSugs.length > 0) {
+                setSuggestions((prev) => (prev.length > 0 ? prev : fallbackSugs));
+              }
+            }
           }
         }
       } catch (err) {
