@@ -4,7 +4,8 @@
   functions = "netlify/functions"
 
 [functions]
-  node_bundler = "nft"
+  node_bundler = "esbuild"
+  external_node_modules = ["youtubei.js", "@bufbuild/protobuf", "fflate", "meriyah"]
   included_files = [
     "api/**",
     "node_modules/youtubei.js/**",

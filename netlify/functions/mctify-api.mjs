@@ -1,40 +1,29 @@
-let routePromise = null;
+import lyricsHandler from '../../api/lyrics.js';
+import spotifyPlaylistHandler from '../../api/spotify/playlist.js';
+import ytArtistHandler from '../../api/yt/artist.js';
+import ytPlaylistHandler from '../../api/yt/playlist.js';
+import ytSearchMultiHandler from '../../api/yt/search-multi.js';
+import ytSearchHandler from '../../api/yt/search.js';
+import ytStreamHandler from '../../api/yt/stream.js';
 
-function getRoutes() {
-  if (!routePromise) {
-    routePromise = Promise.all([
-      import('../../api/lyrics.js'),
-      import('../../api/spotify/playlist.js'),
-      import('../../api/yt/artist.js'),
-      import('../../api/yt/playlist.js'),
-      import('../../api/yt/search-multi.js'),
-      import('../../api/yt/search.js'),
-      import('../../api/yt/stream.js'),
-    ]).then(([lyrics, sp, artist, pl, multi, search, stream]) =>
-      new Map([
-        ['/api/lyrics', lyrics.default],
-        ['/api/spotify/playlist', sp.default],
-        ['/api/yt/artist', artist.default],
-        ['/api/yt/playlist', pl.default],
-        ['/api/yt/search-multi', multi.default],
-        ['/api/yt/search', search.default],
-        ['/api/yt/stream', stream.default],
-      ])
-    );
-  }
-  return routePromise;
-}
+const ROUTES = new Map([
+  ['/api/lyrics', lyricsHandler],
+  ['/api/spotify/playlist', spotifyPlaylistHandler],
+  ['/api/yt/artist', ytArtistHandler],
+  ['/api/yt/playlist', ytPlaylistHandler],
+  ['/api/yt/search-multi', ytSearchMultiHandler],
+  ['/api/yt/search', ytSearchHandler],
+  ['/api/yt/stream', ytStreamHandler],
+]);
 
-exports.handler = async function handler(event) {
+export async function handler(event) {
   let rawPath = event.path || '';
   if (!rawPath && event.rawUrl) {
     try { rawPath = new URL(event.rawUrl).pathname; } catch {}
   }
   rawPath = rawPath.replace(/^\/\.netlify\/functions\/mctify-api/, '/api');
   const routePath = rawPath.startsWith('/api') ? rawPath : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`;
-
-  const routes = await getRoutes();
-  const fn = routes.get(routePath);
+  const fn = ROUTES.get(routePath);
 
   if (!fn) {
     return {
@@ -101,4 +90,4 @@ exports.handler = async function handler(event) {
       });
     });
   });
-};
+}
