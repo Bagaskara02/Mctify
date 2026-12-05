@@ -1,22 +1,10 @@
-import { Innertube } from 'youtubei.js';
+import { getYT } from './_innertube.js';
 import {
   applyApiSecurity,
   isValidVideoId,
   isSafeUpstreamHost,
   sendSafeError,
 } from '../_security.js';
-
-let ytPromise = null;
-async function getYT() {
-  if (!ytPromise) {
-    ytPromise = Innertube.create({
-      gl: 'ID',
-      hl: 'id',
-      enable_session_cache: false,
-    });
-  }
-  return ytPromise;
-}
 
 export default async function handler(req, res) {
   if (

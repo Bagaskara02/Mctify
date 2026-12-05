@@ -1,21 +1,9 @@
-import { Innertube } from 'youtubei.js';
+import { getYT } from './_innertube.js';
 import {
   applyApiSecurity,
   sanitizeQuery,
   sendSafeError,
 } from '../_security.js';
-
-let ytPromise = null;
-async function getYT() {
-  if (!ytPromise) {
-    ytPromise = Innertube.create({
-      gl: 'ID',
-      hl: 'id',
-      enable_session_cache: false,
-    });
-  }
-  return ytPromise;
-}
 
 const toHighResUrl = (url) => {
   if (!url || typeof url !== 'string') return '';
