@@ -87,9 +87,17 @@ export function applyApiSecurity(
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-  const origin = req.headers?.origin;
+  const origin = req.headers?.origin || req.headers?.Origin;
   if (origin) {
-    if (!isOriginAllowed(origin)) {
+    let isSameHost = false;
+    try {
+      const reqHost = (req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(',')[0].trim().toLowerCase();
+      if (reqHost && new URL(origin).host.toLowerCase() === reqHost) {
+        isSameHost = true;
+      }
+    } catch { /* ignore invalid origin */ }
+
+    if (!isSameHost && !isOriginAllowed(origin)) {
       res.statusCode = 403;
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ error: 'Origin not allowed' }));
