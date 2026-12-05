@@ -183,8 +183,14 @@ export default function PlayerBar({
 
   const isYtThumbnail = (currentTrack?.artwork || '').includes('ytimg.com') || (currentTrack?.artwork || '').includes('youtube.com');
 
+  const isNetlifyHost = typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app');
+
   return (
-    <footer className="h-20 bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 sm:px-4 md:px-6 flex items-center justify-between select-none z-40 relative text-white shadow-[0_-8px_30px_rgba(0,0,0,0.6)]">
+    <footer
+      className={`h-20 bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 select-none z-40 relative text-white shadow-[0_-8px_30px_rgba(0,0,0,0.6)] ${
+        isNetlifyHost ? 'md:pr-44 lg:pr-48' : ''
+      }`}
+    >
       {/* Dynamic Artwork-Matched Ambient Glow */}
       {currentTrack && (
         <div
@@ -195,7 +201,7 @@ export default function PlayerBar({
         />
       )}
       {/* Left Column: Track Info */}
-      <div className="flex items-center gap-2 sm:gap-3 w-[28%] sm:w-[30%] min-w-0 max-w-[260px] lg:max-w-[320px] shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 w-[22%] sm:w-[24%] min-w-0 max-w-[260px] lg:max-w-[300px] shrink-0">
         {currentTrack ? (
           <>
             <div 
@@ -416,13 +422,7 @@ export default function PlayerBar({
       </div>
 
       {/* Right Column: Tools & Volume */}
-      <div
-        className={`flex items-center justify-end gap-1 sm:gap-1.5 md:gap-2 min-w-0 shrink-0 ${
-          typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app')
-            ? 'w-[34%] sm:w-[38%] pr-2 md:pr-44 lg:pr-48'
-            : 'w-[28%] sm:w-[30%]'
-        }`}
-      >
+      <div className="flex items-center justify-end gap-0.5 sm:gap-1 md:gap-1.5 w-auto min-w-0 shrink-0">
         {/* Playback Speed Cycle Button */}
         <button
           onClick={() => {
@@ -585,7 +585,7 @@ export default function PlayerBar({
             onPointerUp={handleVolumePointerUp}
             onMouseEnter={() => setIsVolumeHovered(true)}
             onMouseLeave={() => setIsVolumeHovered(false)}
-            className="w-14 sm:w-18 md:w-24 h-4 flex items-center cursor-pointer group select-none touch-none"
+            className="w-14 sm:w-16 xl:w-20 h-4 flex items-center cursor-pointer group select-none touch-none"
             title={`Volume ${currentVolumePercent}%`}
           >
             <div className="w-full h-1 group-hover:h-1.5 bg-[#4d4d4d] rounded-full transition-all relative">
