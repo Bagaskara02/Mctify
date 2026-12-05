@@ -416,7 +416,13 @@ export default function PlayerBar({
       </div>
 
       {/* Right Column: Tools & Volume */}
-      <div className="flex items-center justify-end gap-1 sm:gap-1.5 md:gap-2 w-[28%] sm:w-[30%] min-w-0 shrink-0">
+      <div
+        className={`flex items-center justify-end gap-1 sm:gap-1.5 md:gap-2 min-w-0 shrink-0 ${
+          typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app')
+            ? 'w-[34%] sm:w-[38%] pr-2 md:pr-44 lg:pr-48'
+            : 'w-[28%] sm:w-[30%]'
+        }`}
+      >
         {/* Playback Speed Cycle Button */}
         <button
           onClick={() => {
