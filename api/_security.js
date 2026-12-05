@@ -9,6 +9,11 @@
 export const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/mctify\.vercel\.app$/i,
   /^https:\/\/mctify-[a-z0-9-]+\.vercel\.app$/i,
+  /^https:\/\/[a-z0-9-]+\.onrender\.com$/i,
+  /^https:\/\/[a-z0-9-]+\.koyeb\.app$/i,
+  /^https:\/\/[a-z0-9-]+\.hf\.space$/i,
+  /^https:\/\/[a-z0-9-]+\.pages\.dev$/i,
+  /^https:\/\/bagaskara02\.github\.io$/i,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i,
 ];
 
