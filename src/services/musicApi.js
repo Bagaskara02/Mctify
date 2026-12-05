@@ -492,6 +492,8 @@ export function getNormalizedPopularityScore(track) {
   const artLower = (track.artist || '').toLowerCase();
   if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(artLower, kw))) return 55;
   if (ARTIST_GENRE_CLUSTERS.some((c) => c.keywords.some((kw) => matchesKeyword(artLower, kw)))) return 62;
+  // Verified YouTube Music or iTunes search hits omit numeric popularity metadata; don't falsely drop them
+  if (track.videoId || typeof track.ytRank === 'number' || track.audioUrl) return 52;
   return 25;
 }
 
