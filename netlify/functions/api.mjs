@@ -82,6 +82,7 @@ export async function handler(event) {
     };
 
     Promise.resolve(fn(req, res)).catch((err) => {
+      console.error('[Netlify API Error]', routePath, err);
       resolve({
         statusCode: 500,
         headers: { 'Content-Type': 'application/json' },
