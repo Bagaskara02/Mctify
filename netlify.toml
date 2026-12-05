@@ -5,7 +5,8 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["api/**"]
+  external_node_modules = ["youtubei.js"]
+  included_files = ["api/**", "node_modules/youtubei.js/**"]
 
 [[redirects]]
   from = "/api/*"

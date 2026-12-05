@@ -17,7 +17,11 @@ const ROUTES = new Map([
 ]);
 
 export async function handler(event) {
-  const rawPath = (event.path || '').replace(/^\/\.netlify\/functions\/api/, '/api');
+  let rawPath = event.path || '';
+  if (!rawPath && event.rawUrl) {
+    try { rawPath = new URL(event.rawUrl).pathname; } catch {}
+  }
+  rawPath = rawPath.replace(/^\/\.netlify\/functions\/api/, '/api');
   const routePath = rawPath.startsWith('/api') ? rawPath : `/api${rawPath.startsWith('/') ? '' : '/'}${rawPath}`;
   const fn = ROUTES.get(routePath);
 
