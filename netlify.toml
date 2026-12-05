@@ -4,9 +4,14 @@
   functions = "netlify/functions"
 
 [functions]
-  node_bundler = "esbuild"
-  external_node_modules = ["youtubei.js"]
-  included_files = ["api/**", "node_modules/youtubei.js/**"]
+  node_bundler = "nft"
+  included_files = [
+    "api/**",
+    "node_modules/youtubei.js/**",
+    "node_modules/@bufbuild/**",
+    "node_modules/fflate/**",
+    "node_modules/meriyah/**"
+  ]
 
 [[redirects]]
   from = "/api/*"
