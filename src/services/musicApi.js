@@ -142,7 +142,7 @@ export function isCleanPopularTrack(t, { maxDuration = 450 } = {}) {
     'parodi', 'parody', 'ringtone', 'sped up', 'speed up', 'slowed', 'reverb',
     '8d audio', 'tutorial', 'chord', 'guitar lesson', 'bass tab',
     'drum cover', 'guitar cover', 'piano cover', 'piano version', 'acoustic cover', 'reaction',
-    'teaser', 'trailer', 'podcast', 'audio visualizer', 'cara ', 'belajar ', 'remake', 'audio only',
+    'teaser', 'trailer', 'podcast', 'audio visualizer', 'cara main', 'cara memainkan', 'cara nyanyi', 'belajar ', 'remake', 'audio only',
     'lirik video', 'lyrics video', 'acapella', 'minus one', 'no vocals', 'vocal guide',
     'sing-along', 'sing along', 'type beat', 'rap beat', 'free beat', 'sound effect', 'bgm',
     'noraebang', 'dialogue track', 'dialogue', 'dialog', 'spoken word', 'ombre2choc',

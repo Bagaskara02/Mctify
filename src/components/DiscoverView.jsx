@@ -434,7 +434,7 @@ export default function DiscoverView({
                 <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/40 text-[#60A5FA] text-[10px] font-extrabold uppercase tracking-wider">
                     <Globe className="w-3 h-3" />
-                    <span>Playlist Publik • Best Gen Z 2016 - 2018</span>
+                    <span>Playlist Publik • Best Western Hits 2016 - 2018</span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">
                     {publicThrowback.name}
@@ -484,14 +484,14 @@ export default function DiscoverView({
                   <div>
                     <div className="flex items-center gap-2.5">
                       <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                        Best Throwback 2016 - 2018 (Gen Z Hits)
+                        Best Throwback 2016 - 2018 (Western Hits)
                       </h2>
                       <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
                         Publik
                       </span>
                     </div>
                     <p className="text-xs text-[#b3b3b3] mt-0.5">
-                      Lagu-lagu paling ikonik &amp; paling populer era 2016 - 2018 untuk semua pengunjung
+                      Lagu Barat / Inggris paling hits &amp; ikonik era 2016 - 2018 untuk semua pengunjung
                     </p>
                   </div>
                   <button

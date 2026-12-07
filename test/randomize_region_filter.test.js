@@ -100,5 +100,19 @@ test('Impostor, Self-Titled, Cover-Farm Rejection & Throwback 2016-2018 Catalog 
   assert.ok(throwback, 'Public playlist Throwback 2016 - 2018 must always be exposed');
   assert.equal(throwback.name, 'Throwback 2016 - 2018');
   assert.equal(throwback.isPublicFeatured, true);
-  assert.ok(throwback.tracks.length >= 55, `Expected >= 55 tracks, got ${throwback.tracks.length}`);
+  assert.ok(throwback.tracks.length >= 135, `Expected >= 135 tracks, got ${throwback.tracks.length}`);
+
+  const seenIds = new Set();
+  const nonWesternForbidden = ['tulus', 'raisa', 'virgoun', 'payung teduh', 'blackpink', 'ikon', 'armada', 'anji'];
+  for (const t of throwback.tracks) {
+    assert.ok(!seenIds.has(t.id), `Duplicate track id found: ${t.id}`);
+    seenIds.add(t.id);
+    assert.equal(detectRandomCategory(t), 'INTL', `Track ${t.title} by ${t.artist} must be INTL`);
+    assert.equal(isCleanPopularTrack(t), true, `Track ${t.title} by ${t.artist} must pass isCleanPopularTrack`);
+    assert.equal(passesRandomPopularityFilter(t, 'INTL'), true, `Track ${t.title} by ${t.artist} must pass INTL filter`);
+    const artistLower = (t.artist || '').toLowerCase();
+    for (const forbidden of nonWesternForbidden) {
+      assert.equal(artistLower.includes(forbidden), false, `Found non-Western artist ${t.artist} inside Throwback 2016 - 2018`);
+    }
+  }
 });
