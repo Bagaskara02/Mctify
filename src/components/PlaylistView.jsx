@@ -106,7 +106,11 @@ export default function PlaylistView({
   };
 
   // Edit Playlist Modal state
-  const isEditable = playlist?.id !== 'pl-liked' && playlist?.id !== 'pl-history';
+  const isEditable =
+    playlist?.id !== 'pl-liked' &&
+    playlist?.id !== 'pl-history' &&
+    !playlist?.isPublicFeatured &&
+    playlist?.source !== 'public';
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
@@ -274,7 +278,9 @@ export default function PlaylistView({
 
         <div className="space-y-2 text-center sm:text-left flex-1 min-w-0">
           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-300">
-            {playlist.source === 'spotify'
+            {playlist.isPublicFeatured || playlist.source === 'public'
+              ? '🌐 Playlist Publik • Semua Pengunjung'
+              : playlist.source === 'spotify'
               ? '🟢 Playlist Spotify'
               : playlist.source === 'youtube'
               ? '🔴 YouTube Music'
@@ -392,7 +398,7 @@ export default function PlaylistView({
             <Download className="w-5 h-5" />
           </button>
 
-          {playlist.id !== 'pl-favorites' && onDeletePlaylist && (
+          {playlist.id !== 'pl-favorites' && !playlist.isPublicFeatured && playlist.source !== 'public' && onDeletePlaylist && (
             <button
               onClick={() => {
                 if (confirm(`Hapus playlist "${playlist.name}"?`)) {

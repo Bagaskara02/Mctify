@@ -8,7 +8,8 @@ import {
   ListPlus,
   Pin,
   ListFilter,
-  Search
+  Search,
+  Globe
 } from 'lucide-react';
 import { playlistImporter } from '../services/playlistImporter';
 import { DEFAULT_ARTWORK } from '../services/musicApi';
@@ -209,29 +210,30 @@ export default function Sidebar({
                   }}
                   className="w-12 h-12 rounded-md object-cover flex-shrink-0 bg-[#282828]"
                 />
-                <div className="truncate">
-                  <p className={`text-sm font-semibold truncate ${isSelected ? 'text-[#3B82F6]' : 'text-white'}`}>
-                    {pl.name}
-                  </p>
-                  <p className="text-xs text-[#b3b3b3] truncate mt-0.5">
-                    Playlist • {pl.tracks?.length || 0} lagu
-                  </p>
+                  <div className="truncate">
+                    <p className={`text-sm font-semibold truncate ${isSelected ? 'text-[#3B82F6]' : 'text-white'}`}>
+                      {pl.name}
+                    </p>
+                    <p className="text-xs text-[#b3b3b3] truncate mt-0.5 flex items-center gap-1">
+                      {pl.isPublicFeatured && <Globe className="w-3 h-3 text-[#3B82F6] flex-shrink-0" />}
+                      <span className="truncate">{pl.isPublicFeatured ? 'Playlist Publik' : 'Playlist'} • {pl.tracks?.length || 0} lagu</span>
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Actions */}
-              <div className="hidden group-hover:flex items-center gap-1">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    playlistImporter.exportToJson(pl);
-                  }}
-                  className="p-1.5 rounded-full hover:bg-white/10 text-[#b3b3b3] hover:text-white"
-                  title="Export JSON"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                </button>
-                {pl.id !== 'pl-favorites' && onDeletePlaylist && (
+                {/* Actions */}
+                <div className="hidden group-hover:flex items-center gap-1">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playlistImporter.exportToJson(pl);
+                    }}
+                    className="p-1.5 rounded-full hover:bg-white/10 text-[#b3b3b3] hover:text-white"
+                    title="Export JSON"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                  {pl.id !== 'pl-favorites' && !pl.isPublicFeatured && onDeletePlaylist && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

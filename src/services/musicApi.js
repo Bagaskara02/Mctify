@@ -1,4 +1,9 @@
 import { storageService } from './storageService.js';
+import {
+  THROWBACK_2016_2018_INTL_TRACKS,
+  THROWBACK_2016_2018_INDO_TRACKS,
+  GENZ_INDO_POPULAR_TRACKS,
+} from './curatedCatalog.js';
 
 export const DEFAULT_ARTWORK = 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=600';
 
@@ -124,6 +129,8 @@ export function clearRecentRadioHistory() {
 
 export function isCleanPopularTrack(t, { maxDuration = 450 } = {}) {
   if (!t || !t.title || !t.artist) return false;
+  if (isImpostorOrSelfTitledTrack(t)) return false;
+
   const title = t.title.toLowerCase();
   const artist = t.artist.toLowerCase();
   const album = (t.album || '').toLowerCase();
@@ -138,7 +145,11 @@ export function isCleanPopularTrack(t, { maxDuration = 450 } = {}) {
     'teaser', 'trailer', 'podcast', 'audio visualizer', 'cara ', 'belajar ', 'remake', 'audio only',
     'lirik video', 'lyrics video', 'acapella', 'minus one', 'no vocals', 'vocal guide',
     'sing-along', 'sing along', 'type beat', 'rap beat', 'free beat', 'sound effect', 'bgm',
-    'noraebang', 'dialogue track', 'dialogue', 'dialog', 'spoken word', 'ombre2choc'
+    'noraebang', 'dialogue track', 'dialogue', 'dialog', 'spoken word', 'ombre2choc',
+    'kidz bop', 'lullaby', 'rockabye baby', 'twinkle twinkle', '8-bit', 'vitamin string',
+    'hit crew', 'party tyme', 'countdown singers', 'ameritz', 'prosource', 'starlite',
+    'the hit nation', 'tribute band', 'originally performed', 'made famous by',
+    'in the style of', 'ai cover', 'nightcore', 'bootleg', 'diss track', 'freestyle beat'
   ];
 
   if (bannedKeywords.some(w => combined.includes(w))) {
@@ -473,14 +484,115 @@ export function detectRandomCategory(track) {
 }
 
 /**
- * Normalizes track popularity across Spotify (0-100), Deezer (rank up to 1,000,000),
- * iTunes/Chart hits, and YouTube Music into a unified 0-100 popularity score.
+ * Global Hitmaker & Gen Z Superstar Artist Registry
  */
+const SUPERSTAR_ARTISTS = [
+  'justin bieber', 'dj khaled', 'the weeknd', 'taylor swift', 'bruno mars',
+  'billie eilish', 'coldplay', 'ed sheeran', 'ariana grande', 'drake',
+  'post malone', 'dua lipa', 'eminem', 'rihanna', 'maroon 5', 'shawn mendes',
+  'charlie puth', 'sam smith', 'adele', 'katy perry', 'harry styles',
+  'olivia rodrigo', 'kendrick lamar', 'travis scott', 'sza', 'bts', 'blackpink',
+  'niki', 'rich brian', 'bernadya', 'sal priadi', 'hindia', 'mahalini',
+  'tulus', 'juicy luicy', 'sheila on 7', 'dewa 19', 'noah', 'tiara andini',
+  'lyodra', 'yura yunita', 'pamungkas', 'feby putri', 'fiersa besari', 'glenn fredly',
+  'cheat codes', 'demi lovato', 'martin garrix', 'zedd', 'jonas blue', 'clean bandit',
+  'the chainsmokers', 'david guetta', 'calvin harris', 'alan walker', 'avicii',
+  'marshmello', 'bebe rexha', 'selena gomez', 'troye sivan', 'major lazer', 'dj snake',
+  'tiesto', 'kygo', 'alesso', 'galantis', 'robin schulz', 'lost frequencies',
+  'james arthur', 'anne-marie', 'camila cabello', 'halsey', 'benson boone', 'teddy swims',
+  'imagine dragons', 'khalid', 'daniel caesar', 'neck deep', 'zayn', 'sia', 'lukas graham',
+  'hailee steinfeld', 'juice wrld', 'benny blanco', 'rizky febian', 'virgoun', 'payung teduh',
+  'fourtwnty', 'jaz', 'hivi', 'armada', 'anji', 'nadin amizah', 'isyana sarasvati',
+  'raisa', '21 savage', 'swae lee', 'bastille', 'alessia cara', 'zara larsson', 'ikon',
+  'lauv', 'lany', 'honne', 'joji', 'keshi', 'rex orange county', 'boy pablo'
+];
+
+/**
+ * Normalizes track popularity across Spotify (0-100), Deezer (rank up to 1,000,000),
+ * iTunes/Chart hits, Curated Gen Z hits, and known hitmakers into a 0-100 score.
+ */
+
+const COMMON_TITLE_SAFE_WORDS = new Set([
+  'queen', 'oasis', 'future', 'crush', 'twice', 'paris', 'havana', 'friends', 'wolves',
+  'alone', 'smile', 'punch', 'gummy', 'lucy', 'dean', 'colde', 'nell', 'kotak', 'ungu',
+  'padi', 'wali', 'gigi', 'sore', 'armada', 'seventeen', 'cokelat', 'muria', 'feast',
+  'eclipse', 'treasure', 'kiss', 'star', 'angel', 'monokrom', 'sial', 'ben', 'ran', 'iu',
+  'sia', 'eve', 'ado', 'v', 'sza', 'b.i', 'ost'
+]);
+
+const normalizeImpostorToken = (s) =>
+  (s || '')
+    .toLowerCase()
+    .replace(/['’´`]/g, '')
+    .replace(/[^a-z0-9\s.&]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const FAMOUS_ARTIST_TITLE_BLOCKLIST = Array.from(
+  new Set([
+    ...SUPERSTAR_ARTISTS,
+    ...INDONESIAN_ARTIST_KEYWORDS,
+    ...ARTIST_GENRE_CLUSTERS.flatMap((c) => [...(c.keywords || []), ...(c.peers || [])]),
+  ]
+    .map((name) => normalizeImpostorToken(name))
+    .filter((name) => name.length >= 4 && !COMMON_TITLE_SAFE_WORDS.has(name)))
+);
+
+export function isImpostorOrSelfTitledTrack(track) {
+  if (!track || !track.title || !track.artist) return false;
+  const rawTitle = String(track.title)
+    .replace(/\s*[\(\[](?:feat|ft|with|prod\.?)[^\)\]]*[\)\]]/gi, '')
+    .replace(/\s*(?:feat|ft)\.?\s+.*$/i, '')
+    .replace(/\s*-\s*(?:single|radio edit|remastered.*|acoustic|live|explicit)\s*$/i, '')
+    .trim();
+
+  const coreTitle = normalizeImpostorToken(rawTitle);
+  const normArtist = normalizeImpostorToken(track.artist);
+  const normPrimaryArtist = normalizeImpostorToken(
+    String(track.artist).split(/[,&x/]|feat\.|ft\./i)[0]
+  );
+
+  if (!coreTitle || !normArtist) return false;
+
+  // 1. Reject self-titled tracks (lagu yang berjudul sama persis dengan nama artisnya)
+  if (coreTitle.length >= 2 && (coreTitle === normArtist || coreTitle === normPrimaryArtist)) {
+    return true;
+  }
+
+  // 2. Reject clout-chasing songs titled after a famous artist but sung by someone else
+  for (const famousName of FAMOUS_ARTIST_TITLE_BLOCKLIST) {
+    const artistIsFamous = normArtist.includes(famousName);
+    if (artistIsFamous) continue;
+
+    if (coreTitle === famousName) {
+      return true;
+    }
+
+    if (
+      coreTitle.startsWith(`${famousName} `) &&
+      /\b(type beat|freestyle|flow|song|vibe|anthem|style|tribute)\b/.test(coreTitle)
+    ) {
+      return true;
+    }
+
+    if (
+      coreTitle.endsWith(` ${famousName}`) &&
+      /\b(like|feat|ft|style|vibe)\b/.test(coreTitle)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export function getNormalizedPopularityScore(track) {
   if (!track) return 0;
-  if (track.isChartHit) return 82;
+  if (isImpostorOrSelfTitledTrack(track)) return 0;
+  if (track.isCuratedHit) return 94;
   const rawPop = Number(track.popularity ?? track.rank ?? 0);
   if (rawPop > 0 && rawPop <= 100) return rawPop;
+  if (track.isChartHit) return 82;
   if (rawPop > 100) {
     if (rawPop >= 700000) return 90;
     if (rawPop >= 500000) return 78;
@@ -490,10 +602,19 @@ export function getNormalizedPopularityScore(track) {
     return 32;
   }
   const artLower = (track.artist || '').toLowerCase();
-  if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(artLower, kw))) return 55;
-  if (ARTIST_GENRE_CLUSTERS.some((c) => c.keywords.some((kw) => matchesKeyword(artLower, kw)))) return 62;
-  // Verified YouTube Music or iTunes search hits omit numeric popularity metadata; don't falsely drop them
-  if (track.videoId || typeof track.ytRank === 'number' || track.audioUrl) return 52;
+  if (SUPERSTAR_ARTISTS.some((art) => matchesKeyword(artLower, art))) return 78;
+  if (
+    ARTIST_GENRE_CLUSTERS.some(
+      (c) =>
+        c.keywords.some((kw) => matchesKeyword(artLower, kw)) ||
+        (c.peers || []).some((p) => matchesKeyword(artLower, p))
+    )
+  ) {
+    return 64;
+  }
+  if (INDONESIAN_ARTIST_KEYWORDS.some((kw) => matchesKeyword(artLower, kw))) return 56;
+  if (detectTrackRegion(track.artist, track.title, track.genre, track.album) === 'k-ost') return 58;
+  // Unknown bedroom/indie uploaders without popularity metadata do NOT pass Randomize filter
   return 25;
 }
 
@@ -723,20 +844,29 @@ function normalizeSearchText(s) {
   }).join(' ');
 }
 
-const SUPERSTAR_ARTISTS = [
-  'justin bieber', 'dj khaled', 'the weeknd', 'taylor swift', 'bruno mars',
-  'billie eilish', 'coldplay', 'ed sheeran', 'ariana grande', 'drake',
-  'post malone', 'dua lipa', 'eminem', 'rihanna', 'maroon 5', 'shawn mendes',
-  'charlie puth', 'sam smith', 'adele', 'katy perry', 'harry styles',
-  'olivia rodrigo', 'kendrick lamar', 'travis scott', 'sza', 'bts', 'blackpink',
-  'niki', 'rich brian', 'bernadya', 'sal priadi', 'hindia', 'mahalini',
-  'tulus', 'juicy luicy', 'sheila on 7', 'dewa 19', 'noah', 'tiara andini',
-  'lyodra', 'yura yunita', 'pamungkas', 'feby putri', 'fiersa besari', 'glenn fredly',
-  'cheat codes', 'demi lovato', 'martin garrix', 'zedd', 'jonas blue', 'clean bandit',
-  'the chainsmokers', 'david guetta', 'calvin harris', 'alan walker', 'avicii',
-  'marshmello', 'bebe rexha', 'selena gomez', 'troye sivan', 'major lazer', 'dj snake',
-  'tiesto', 'kygo', 'alesso', 'galantis', 'robin schulz', 'lost frequencies'
-];
+function artistMatchesQuery(trackArtist = '', targetArtist = '', track = null, targetRegion = '') {
+  if (track && isImpostorOrSelfTitledTrack(track)) return false;
+  const a = normalizeImpostorToken(trackArtist);
+  const t = normalizeImpostorToken(targetArtist);
+  if (!a || !t) return false;
+  if (a.includes(t) || t.includes(a)) return true;
+
+  const tTokens = t.split(' ').filter((w) => w.length >= 3);
+  if (tTokens.length > 0 && tTokens.every((w) => a.includes(w))) return true;
+
+  if (track && targetRegion === 'k-ost' && detectTrackRegion(track.artist, track.title, track.genre, track.album) === 'k-ost') {
+    return true;
+  }
+
+  if (SUPERSTAR_ARTISTS.some((art) => matchesKeyword(a, art))) {
+    if (!targetRegion) return true;
+    const reg = track ? detectTrackRegion(track.artist, track.title, track.genre, track.album) : detectTrackRegion(trackArtist);
+    if (reg === targetRegion || (targetRegion.startsWith('western-') && reg.startsWith('western-')) || (targetRegion.startsWith('indo-') && reg.startsWith('indo-'))) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function calculateSearchRelevance(track, rawQuery) {
   const qNorm = normalizeSearchText(rawQuery);
@@ -830,9 +960,25 @@ function calculateSearchRelevance(track, rawQuery) {
     score += Math.round((rank / 1000) * 0.85);
   }
 
-  // 3. Superstar / Global Hitmaker artist bonus
-  if (SUPERSTAR_ARTISTS.some(art => tArtist.includes(art) || tTitle.includes(art))) {
+  // 3. Superstar / Global Hitmaker artist bonus (ONLY when artist matches, never when title spoofs artist!)
+  if (SUPERSTAR_ARTISTS.some(art => matchesKeyword(tArtist, art))) {
     score += 450;
+  }
+
+  // Impostor / self-titled track penalty
+  if (isImpostorOrSelfTitledTrack(track)) {
+    score -= 3000;
+  }
+
+  // Artist-query alignment: reward tracks actually sung by queried artist, penalize impostor titles
+  const qMatchesKnownArtist = SUPERSTAR_ARTISTS.some(art => normalizeImpostorToken(art) === qNorm) ||
+    FAMOUS_ARTIST_TITLE_BLOCKLIST.includes(qNorm);
+  if (qMatchesKnownArtist) {
+    if (matchesKeyword(tArtist, qNorm)) {
+      score += 850;
+    } else if (normalizeImpostorToken(coreTitle) === qNorm) {
+      score -= 1800;
+    }
   }
 
   // 3.5 Direct verified YouTube playable track bonus
@@ -1491,21 +1637,41 @@ export const musicApi = {
   },
 
   /**
-   * Fetch Live Trending Tracks directly from iTunes API using varied, multi-genre hitmaker artists
+   * Fetch Live Trending Tracks blending verified 2016-2018 Gen Z hits + Indonesian favorites with live clean charts
    */
   async fetchTrendingTracks() {
+    const genZIntlShuffled = [...THROWBACK_2016_2018_INTL_TRACKS].sort(() => Math.random() - 0.5);
+    const genZIndoShuffled = [...GENZ_INDO_POPULAR_TRACKS].sort(() => Math.random() - 0.5);
+    const curatedMix = [];
+    const seenKeys = new Set();
+
+    const pushUnique = (t, strictCategory = null) => {
+      if (!t || !t.title || !t.artist) return;
+      if (!isCleanPopularTrack(t, { maxDuration: 900 })) return;
+      if (strictCategory && !passesRandomPopularityFilter(t, strictCategory)) return;
+      const k = `${normalizeSearchText(t.title)}___${normalizeSearchText(t.artist)}`;
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k);
+        curatedMix.push(t);
+      }
+    };
+
+    // Interleave verified Gen Z Throwback 2016-2018 global & Indo mega-hits first
+    for (let i = 0; i < 8; i++) {
+      if (genZIntlShuffled[i]) pushUnique(genZIntlShuffled[i], 'INTL');
+      if (genZIndoShuffled[i]) pushUnique(genZIndoShuffled[i], 'ID');
+    }
+
     try {
-      // Fetch live global & Indonesian real-time charts (up-to-date 2026 releases!)
-      const [dzRes, itIdRes, itUsRes] = await Promise.all([
+      // Blend with live global & Indonesian chart tracks that pass popularity & anti-impostor filters
+      const [dzRes, itIdRes] = await Promise.all([
         fetch('https://api.deezer.com/chart/0/tracks?limit=25').then(r => r.ok ? r.json() : { data: [] }).catch(() => ({ data: [] })),
         fetch('https://itunes.apple.com/id/rss/topsongs/limit=20/json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
-        fetch('https://itunes.apple.com/us/rss/topsongs/limit=20/json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
       ]);
 
-      const chartPool = [];
       for (const item of (dzRes?.data || [])) {
         if (!item?.title || !item?.artist?.name) continue;
-        chartPool.push({
+        const cand = {
           id: `dz_${item.id}`,
           title: item.title,
           artist: item.artist.name,
@@ -1516,77 +1682,43 @@ export const musicApi = {
           audioUrl: '',
           videoId: null,
           popularity: item.rank || 500000,
-        });
+        };
+        pushUnique(cand, detectRandomCategory(cand));
       }
 
-      for (const feed of [itIdRes?.feed?.entry, itUsRes?.feed?.entry]) {
-        for (const entry of (Array.isArray(feed) ? feed : [])) {
-          const title = entry?.['im:name']?.label;
-          const artist = entry?.['im:artist']?.label;
-          if (!title || !artist) continue;
-          const images = entry?.['im:image'] || [];
-          const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
-          const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
-          chartPool.push({
-            id: `it_chart_${rawId}`,
-            title,
-            artist,
-            album: entry?.['im:collection']?.['im:name']?.label || 'Single',
-            artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
-            duration: 200,
-            genre: entry?.category?.attributes?.label || 'Pop',
-            audioUrl: '',
-            videoId: null,
-          });
-        }
-      }
-
-      const cleanedCharts = chartPool.filter((t) => isCleanPopularTrack(t, { maxDuration: 900 }));
-      if (cleanedCharts.length >= 6) {
-        const unique = [];
-        const seen = new Set();
-        for (const t of cleanedCharts) {
-          const k = `${normalizeSearchText(t.title)}___${normalizeSearchText(t.artist)}`;
-          if (!seen.has(k)) {
-            seen.add(k);
-            unique.push(t);
-          }
-        }
-        return unique.slice(0, 24);
+      const idFeed = Array.isArray(itIdRes?.feed?.entry) ? itIdRes.feed.entry : [];
+      for (const entry of idFeed) {
+        const title = entry?.['im:name']?.label;
+        const artist = entry?.['im:artist']?.label;
+        if (!title || !artist) continue;
+        const images = entry?.['im:image'] || [];
+        const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
+        const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
+        const cand = {
+          id: `it_chart_${rawId}`,
+          title,
+          artist,
+          album: entry?.['im:collection']?.['im:name']?.label || 'Single',
+          artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
+          duration: 200,
+          genre: entry?.category?.attributes?.label || 'Pop',
+          audioUrl: '',
+          videoId: null,
+        };
+        pushUnique(cand, 'ID');
       }
     } catch (e) {
       console.warn('Live charts fetch note:', e);
     }
 
-    try {
-      const topArtists = [
-        'The Weeknd', 'Bruno Mars', 'Coldplay', 'Taylor Swift', 'Billie Eilish',
-        'Sheila On 7', 'Dewa 19', 'NOAH', 'Mahalini', 'Tulus',
-        'Linkin Park', 'Avenged Sevenfold', 'NewJeans', 'Denny Caknan'
-      ];
-      // Shuffle slightly so home is fresh and well-diversified
-      const shuffledQueries = [...topArtists].sort(() => Math.random() - 0.5).slice(0, 4);
-      const promises = shuffledQueries.map(q => this.searchTracks(q, 4));
-      const resultsArrays = await Promise.all(promises);
-      const combined = resultsArrays.flat().filter(isCleanPopularTrack);
-
-      if (combined.length > 0) {
-        const unique = [];
-        const seen = new Set();
-        for (const t of combined) {
-          if (!seen.has(t.id)) {
-            seen.add(t.id);
-            unique.push(t);
-          }
-        }
-        return unique.slice(0, 18);
+    if (curatedMix.length < 24) {
+      for (const t of [...genZIntlShuffled, ...genZIndoShuffled]) {
+        pushUnique(t);
+        if (curatedMix.length >= 24) break;
       }
-    } catch (e) {
-      console.warn('Failed to fetch live trending tracks', e);
     }
 
-    const fallbackResults = (await this.searchTracks('Coldplay', 10)).filter(isCleanPopularTrack);
-    return fallbackResults.length > 0 ? fallbackResults : [];
+    return curatedMix.slice(0, 24);
   },
 
   /**
@@ -1773,43 +1905,79 @@ export const musicApi = {
       }
       const sampledAlbumHits = cleanAlbumHits.sort(() => Math.random() - 0.5).slice(0, 10);
 
-      // Collect artist's popular tracks (up to 8 hits)
+      // Collect artist's TOP popular tracks (top 6 studio hits only, artist verified)
       const cleanArtistHits = [];
       for (const t of artistSearch) {
         const cleanT = (t.title || '').toLowerCase().trim();
         const songRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
         const isRegionCoherent = detectRandomCategory(t) === targetCategory && (songRegion === targetRegion || (targetRegion === 'k-ost' && (songRegion === 'kpop' || songRegion === 'k-indie')) || (targetCategory === 'ID' && songRegion.startsWith('indo-')));
-        if (isRegionCoherent && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+        const matchesArtist = !artistQuery || artistMatchesQuery(t.artist, artistQuery, t, targetRegion);
+        if (matchesArtist && isRegionCoherent && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
           seen.add(t.id);
           seen.add(cleanT);
           cleanArtistHits.push(t);
+          if (cleanArtistHits.length >= 6) break;
         }
       }
-      const sampledArtistHits = cleanArtistHits.sort(() => Math.random() - 0.5).slice(0, 8);
+      const sampledArtistHits = cleanArtistHits.sort(() => Math.random() - 0.5).slice(0, 6);
 
-      // Collect peer hitmakers' popular tracks (up to 4 hits per peer)
+      // Collect peer hitmakers' TOP popular tracks (top 6 per peer before sampling up to 4)
       const sampledPeerHits = [];
-      peerResults.forEach(peerSongs => {
+      peerResults.forEach((peerSongs, idx) => {
+        const peerName = selectedPeers[idx] || '';
         const cleanPeers = [];
         for (const t of peerSongs) {
           const cleanT = (t.title || '').toLowerCase().trim();
           const songRegion = detectTrackRegion(t.artist, t.title, t.genre, t.album);
           const sameCategory = detectRandomCategory(t) === targetCategory;
-          if (sameCategory && (songRegion === targetRegion || (targetCategory === 'ID' && songRegion.startsWith('indo-'))) && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+          const matchesPeer = !peerName || artistMatchesQuery(t.artist, peerName, t, targetRegion);
+          if (matchesPeer && sameCategory && (songRegion === targetRegion || (targetCategory === 'ID' && songRegion.startsWith('indo-'))) && passesRandomPopularityFilter(t, targetCategory) && !seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
             seen.add(t.id);
             seen.add(cleanT);
             cleanPeers.push(t);
+            if (cleanPeers.length >= 6) break;
           }
         }
         const sampled = cleanPeers.sort(() => Math.random() - 0.5).slice(0, 4);
         sampledPeerHits.push(...sampled);
       });
 
+      // Curated Gen Z & Throwback 2016-2018 Hit Injection so Randomize always features recognizable anthems
+      const curatedRegionalHits = [];
+      if (targetCategory === 'INTL' && targetRegion.startsWith('western-')) {
+        const regionFirst = THROWBACK_2016_2018_INTL_TRACKS.filter(
+          (t) => detectTrackRegion(t.artist, t.title, t.genre, t.album) === targetRegion
+        ).sort(() => Math.random() - 0.5);
+        const globalWestern = THROWBACK_2016_2018_INTL_TRACKS.filter(
+          (t) => detectRandomCategory(t) === 'INTL'
+        ).sort(() => Math.random() - 0.5);
+        for (const t of [...regionFirst, ...globalWestern]) {
+          if (curatedRegionalHits.length >= 18) break;
+          const cleanT = (t.title || '').toLowerCase().trim();
+          if (!seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+            seen.add(t.id);
+            seen.add(cleanT);
+            curatedRegionalHits.push(t);
+          }
+        }
+      } else if (targetCategory === 'ID') {
+        const shuffledIndoCurated = [...THROWBACK_2016_2018_INDO_TRACKS, ...GENZ_INDO_POPULAR_TRACKS].sort(() => Math.random() - 0.5);
+        for (const t of shuffledIndoCurated) {
+          if (curatedRegionalHits.length >= 16) break;
+          const cleanT = (t.title || '').toLowerCase().trim();
+          if (!seen.has(t.id) && !seen.has(cleanT) && !isNegativeFeedback(t)) {
+            seen.add(t.id);
+            seen.add(cleanT);
+            curatedRegionalHits.push(t);
+          }
+        }
+      }
+
       // Shuffle peer hits
       sampledPeerHits.sort(() => Math.random() - 0.5);
 
-      // Combine candidates: same album/OST, artist hits, and peer hits
-      const combinedCandidates = [...sampledAlbumHits, ...sampledArtistHits, ...sampledPeerHits];
+      // Combine candidates: same album/OST, artist hits, peer hits, and curated Gen Z 2016-2018 hits
+      const combinedCandidates = [...sampledAlbumHits, ...sampledArtistHits, ...sampledPeerHits, ...curatedRegionalHits];
 
       // Anti-repetition filter across immediate recent plays
       const freshCandidates = combinedCandidates.filter(t => {
@@ -1848,61 +2016,45 @@ export const musicApi = {
           }
         };
 
-        // Attempt 0: Live real-time charts for the active market (ID vs INTL)
+        // Attempt 0: Verified Curated Gen Z Pool + Strict-Filtered Regional Charts
         if (targetCategory === 'ID') {
-          const itIdRes = await fetch('https://itunes.apple.com/id/rss/topsongs/limit=40/json')
-            .then((r) => (r.ok ? r.json() : {}))
-            .catch(() => ({}));
-          const entries = Array.isArray(itIdRes?.feed?.entry) ? itIdRes.feed.entry : [];
-          for (const entry of entries.sort(() => Math.random() - 0.5)) {
+          const curatedIndoPool = [...GENZ_INDO_POPULAR_TRACKS].sort(() => Math.random() - 0.5);
+          for (const t of curatedIndoPool) {
             if (poolToSpread.length >= limit) break;
-            const title = entry?.['im:name']?.label;
-            const artist = entry?.['im:artist']?.label;
-            if (!title || !artist) continue;
-            const images = entry?.['im:image'] || [];
-            const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
-            const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
-            pushExtra({
-              id: `it_id_${rawId}`,
-              title,
-              artist,
-              album: entry?.['im:collection']?.['im:name']?.label || 'Single',
-              artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
-              duration: 200,
-              genre: 'Indonesian Pop',
-              isChartHit: true,
-              popularity: 75,
-            });
+            pushExtra(t);
+          }
+
+          if (poolToSpread.length < limit) {
+            const itIdRes = await fetch('https://itunes.apple.com/id/rss/topsongs/limit=40/json')
+              .then((r) => (r.ok ? r.json() : {}))
+              .catch(() => ({}));
+            const entries = Array.isArray(itIdRes?.feed?.entry) ? itIdRes.feed.entry : [];
+            for (const entry of entries.sort(() => Math.random() - 0.5)) {
+              if (poolToSpread.length >= limit) break;
+              const title = entry?.['im:name']?.label;
+              const artist = entry?.['im:artist']?.label;
+              if (!title || !artist) continue;
+              const images = entry?.['im:image'] || [];
+              const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
+              const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
+              // Require genuine popularity match without blind isChartHit bypass for obscure tracks
+              pushExtra({
+                id: `it_id_${rawId}`,
+                title,
+                artist,
+                album: entry?.['im:collection']?.['im:name']?.label || 'Single',
+                artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
+                duration: 200,
+                genre: 'Indonesian Pop',
+              });
+            }
           }
         } else if (targetRegion !== 'k-ost' && targetRegion !== 'kpop') {
-          // Strict US & UK charts so browser IP in Indonesia NEVER leaks Indonesian tracks into INTL queues
-          const [itUsRes, itGbRes] = await Promise.all([
-            fetch('https://itunes.apple.com/us/rss/topsongs/limit=40/json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-            fetch('https://itunes.apple.com/gb/rss/topsongs/limit=40/json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-          ]);
-          const combinedIntlEntries = [
-            ...(Array.isArray(itUsRes?.feed?.entry) ? itUsRes.feed.entry : []),
-            ...(Array.isArray(itGbRes?.feed?.entry) ? itGbRes.feed.entry : []),
-          ].sort(() => Math.random() - 0.5);
-          for (const entry of combinedIntlEntries) {
+          // Verified 2016-2018 Gen Z International Mega-Hits instead of unfiltered US/UK chart clutter
+          const shuffledIntlCurated = [...THROWBACK_2016_2018_INTL_TRACKS].sort(() => Math.random() - 0.5);
+          for (const t of shuffledIntlCurated) {
             if (poolToSpread.length >= limit) break;
-            const title = entry?.['im:name']?.label;
-            const artist = entry?.['im:artist']?.label;
-            if (!title || !artist) continue;
-            const images = entry?.['im:image'] || [];
-            const rawArt = images[images.length - 1]?.label || DEFAULT_ARTWORK;
-            const rawId = entry?.id?.attributes?.['im:id'] || `${title}_${artist}`;
-            pushExtra({
-              id: `it_intl_${rawId}`,
-              title,
-              artist,
-              album: entry?.['im:collection']?.['im:name']?.label || 'Single',
-              artwork: getHighResArtworkUrl(rawArt.replace(/\/\d+x\d+bb\./i, '/1000x1000bb.')),
-              duration: 200,
-              genre: entry?.category?.attributes?.label || 'Pop',
-              isChartHit: true,
-              popularity: 80,
-            });
+            pushExtra(t);
           }
         }
 

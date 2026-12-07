@@ -52,6 +52,13 @@ export default function SearchView({
 
   const browseCategories = [
     {
+      name: 'Throwback 2016 - 2018',
+      playlistId: 'pl-throwback-2016-2018',
+      query: 'Throwback 2016 2018',
+      bg: '#1D4ED8',
+      image: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/9d/56/6f/9d566f55-5253-bed6-5c31-df952dae649d/886446379289.jpg/1000x1000bb.jpg',
+    },
+    {
       name: 'Pop Hits',
       query: 'Pop Hits Terbaru 2025',
       bg: '#E13300',
@@ -520,7 +527,13 @@ export default function SearchView({
               {browseCategories.map((cat) => (
                 <div
                   key={cat.name}
-                  onClick={() => triggerQuickQuery(cat.query, Boolean(cat.forceLyrics))}
+                  onClick={() => {
+                    if (cat.playlistId && onSelectPlaylist) {
+                      onSelectPlaylist(cat.playlistId);
+                    } else {
+                      triggerQuickQuery(cat.query, Boolean(cat.forceLyrics));
+                    }
+                  }}
                   style={{ backgroundColor: cat.bg }}
                   className="relative h-28 sm:h-36 rounded-lg p-4 overflow-hidden cursor-pointer shadow-lg hover:brightness-110 transition-all group"
                 >

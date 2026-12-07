@@ -1781,6 +1781,7 @@ export default function App() {
               likedTrackIds={likedTrackIds}
               onPlayTrack={handlePlayTrack}
               onPlayTrackWithRadio={handlePlayTrackFromSearch}
+              onShuffleAll={handleShuffleAll}
               onTogglePlayPause={handlePlayPause}
               onToggleLike={handleToggleLike}
               onOpenLyrics={() => setIsLyricsOpen(true)}

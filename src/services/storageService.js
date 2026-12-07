@@ -1,4 +1,5 @@
 import { computeSmartAutomixPreset } from './transitionEngine.js';
+import { PUBLIC_FEATURED_PLAYLISTS, THROWBACK_2016_2018_PLAYLIST } from './curatedCatalog.js';
 
 const STORAGE_KEYS = {
   PLAYLISTS: 'mcmusic_playlists_v2',
@@ -46,6 +47,7 @@ const DEFAULT_PLAYLISTS = [
     tracks: [],
     createdAt: Date.now(),
   },
+  THROWBACK_2016_2018_PLAYLIST,
   {
     id: 'pl-chill-vibes',
     name: 'Late Night Chill',
@@ -57,6 +59,23 @@ const DEFAULT_PLAYLISTS = [
   },
 ];
 
+const PUBLIC_FEATURED_IDS = new Set(PUBLIC_FEATURED_PLAYLISTS.map((p) => p.id));
+
+function mergePublicFeaturedPlaylists(list) {
+  const existing = Array.isArray(list) ? list : [];
+  const nonPublic = existing.filter((p) => p && !PUBLIC_FEATURED_IDS.has(p.id));
+  const featured = PUBLIC_FEATURED_PLAYLISTS.map((p) => ({
+    ...p,
+    tracks: Array.isArray(p.tracks) ? [...p.tracks] : [],
+  }));
+  const favIdx = nonPublic.findIndex((p) => p.id === 'pl-favorites');
+  if (favIdx !== -1) {
+    const fav = nonPublic.splice(favIdx, 1)[0];
+    return [fav, ...featured, ...nonPublic];
+  }
+  return [...featured, ...nonPublic];
+}
+
 export const storageService = {
   getPlaylists() {
     try {
@@ -64,7 +83,7 @@ export const storageService = {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map((pl) => {
+          const normalized = parsed.map((pl) => {
             let cover = sanitizeMediaUrl(pl.cover || '', '');
             if (cover && (cover.includes('hqhq720.jpg') || cover.includes('hq720.jpg'))) {
               cover = cover.replace(/hq(hq)?720\.jpg/gi, 'hqdefault.jpg');
@@ -83,13 +102,14 @@ export const storageService = {
             }
             return { ...pl, cover, tracks };
           });
+          return mergePublicFeaturedPlaylists(normalized);
         }
-        return parsed;
+        return mergePublicFeaturedPlaylists(parsed);
       }
       this.savePlaylists(DEFAULT_PLAYLISTS);
-      return DEFAULT_PLAYLISTS;
+      return mergePublicFeaturedPlaylists(DEFAULT_PLAYLISTS);
     } catch {
-      return DEFAULT_PLAYLISTS;
+      return mergePublicFeaturedPlaylists(DEFAULT_PLAYLISTS);
     }
   },
 
@@ -135,9 +155,12 @@ export const storageService = {
   },
 
   deletePlaylist(playlistId) {
+    if (PUBLIC_FEATURED_IDS.has(playlistId)) {
+      return this.getPlaylists();
+    }
     const playlists = this.getPlaylists().filter(p => p.id !== playlistId);
     this.savePlaylists(playlists);
-    return playlists;
+    return this.getPlaylists();
   },
 
   updatePlaylist(playlistId, updates) {
@@ -322,6 +345,7 @@ export const storageService = {
     }
     if (songMap.size < 5) {
       for (const pl of playlists) {
+        if (pl.isPublicFeatured || pl.source === 'public' || pl.source === 'curated') continue;
         for (const t of pl.tracks || []) {
           if (t?.id && !songMap.has(t.id)) {
             songMap.set(t.id, { ...t, plays: 1, seconds: t.duration || 180 });

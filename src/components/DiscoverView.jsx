@@ -8,8 +8,12 @@ import {
   MoreHorizontal,
   RotateCw,
   Disc3,
+  Shuffle,
+  Globe,
+  ChevronRight,
 } from 'lucide-react';
 import { DEFAULT_ARTWORK } from '../services/musicApi';
+import { THROWBACK_2016_2018_PLAYLIST } from '../services/curatedCatalog';
 import { audioQualityService } from '../services/audioQualityService';
 import { extractPaletteFromImage } from '../utils/colorExtractor';
 
@@ -24,6 +28,7 @@ export default function DiscoverView({
   likedTrackIds = new Set(),
   onPlayTrack,
   onPlayTrackWithRadio,
+  onShuffleAll,
   onTogglePlayPause,
   onToggleLike,
   onOpenLyrics,
@@ -173,6 +178,14 @@ export default function DiscoverView({
       : 'Selamat Malam';
 
   const isInitialLoading = isLoadingFeed && quickCards.length === 0;
+
+  const publicThrowback =
+    playlists.find((p) => p.id === 'pl-throwback-2016-2018') || THROWBACK_2016_2018_PLAYLIST;
+  const throwbackPreviewTracks = (publicThrowback?.tracks || []).slice(0, 14);
+  const collageCovers =
+    publicThrowback?.collageCovers?.length === 4
+      ? publicThrowback.collageCovers
+      : (publicThrowback?.tracks || []).slice(0, 4).map((t) => t.artwork || DEFAULT_ARTWORK);
 
   return (
     <div className="flex-1 overflow-y-auto select-none bg-[#121212] text-white relative">
@@ -389,6 +402,162 @@ export default function DiscoverView({
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* Section 1.5: Public Featured Playlist Spotlight (Visible to ALL web & mobile visitors) */}
+        {!isInitialLoading && publicThrowback && (
+          <div className="space-y-6">
+            <div
+              onClick={() => onSelectPlaylist?.(publicThrowback.id)}
+              onMouseEnter={() => setAmbientHex('#2563EB')}
+              onMouseLeave={() => setHoveredArtwork(null)}
+              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1b2845] via-[#171d2c] to-[#141418] hover:from-[#21335b] hover:via-[#1b2236] border border-white/10 p-4 sm:p-6 cursor-pointer transition-all duration-300 shadow-2xl"
+            >
+              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
+                {/* 2x2 Album Mosaic Cover */}
+                <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 flex-shrink-0 shadow-2xl border border-white/10 bg-[#181818]">
+                  {collageCovers.slice(0, 4).map((cov, idx) => (
+                    <img
+                      key={idx}
+                      src={cov || DEFAULT_ARTWORK}
+                      alt={publicThrowback.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = DEFAULT_ARTWORK;
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                  ))}
+                </div>
+
+                <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/40 text-[#60A5FA] text-[10px] font-extrabold uppercase tracking-wider">
+                    <Globe className="w-3 h-3" />
+                    <span>Playlist Publik • Best Gen Z 2016 - 2018</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">
+                    {publicThrowback.name}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#cbd5e1] line-clamp-2 max-w-2xl">
+                    {publicThrowback.description}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (publicThrowback.tracks?.length > 0) {
+                          onPlayTrack(publicThrowback.tracks[0], publicThrowback.tracks);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-black font-black text-xs flex items-center gap-1.5 shadow-lg hover:scale-105 active:scale-95 transition-all"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-black" />
+                      <span>Putar Sekarang</span>
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (publicThrowback.tracks?.length > 0) {
+                          if (onShuffleAll) {
+                            onShuffleAll(publicThrowback.tracks);
+                          } else {
+                            const shuffled = [...publicThrowback.tracks].sort(() => Math.random() - 0.5);
+                            onPlayTrack(shuffled[0], shuffled);
+                          }
+                        }
+                      }}
+                      className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 border border-white/10 transition-all active:scale-95"
+                    >
+                      <Shuffle className="w-3.5 h-3.5 text-[#60A5FA]" />
+                      <span>Putar Acak ({publicThrowback.tracks?.length || 0} Lagu)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Best Throwback 2016 - 2018 Preview Grid */}
+            {throwbackPreviewTracks.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                        Best Throwback 2016 - 2018 (Gen Z Hits)
+                      </h2>
+                      <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
+                        Publik
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#b3b3b3] mt-0.5">
+                      Lagu-lagu paling ikonik &amp; paling populer era 2016 - 2018 untuk semua pengunjung
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => onSelectPlaylist?.(publicThrowback.id)}
+                    className="text-xs font-bold text-[#60A5FA] hover:text-white flex items-center gap-1 whitespace-nowrap flex-shrink-0 transition-colors"
+                  >
+                    <span>Lihat Semua ({publicThrowback.tracks?.length || 0} Lagu)</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-7 gap-3 sm:gap-5">
+                  {throwbackPreviewTracks.map((t) => {
+                    const isCurrent = currentTrack?.id === t.id;
+                    return (
+                      <div
+                        key={t.id}
+                        onClick={() => {
+                          if (isCurrent) {
+                            onTogglePlayPause();
+                          } else {
+                            onPlayTrack(t, publicThrowback.tracks);
+                          }
+                        }}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          onTrackContextMenu?.(e, t);
+                        }}
+                        className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer relative flex flex-col justify-between"
+                      >
+                        <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
+                          <img
+                            src={t.artwork || DEFAULT_ARTWORK}
+                            alt={t.title}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = DEFAULT_ARTWORK;
+                            }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div
+                            className={`absolute right-2 bottom-2 w-10 h-10 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-black flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-105 ${
+                              isCurrent
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0'
+                            }`}
+                          >
+                            {isCurrent && isPlaying ? (
+                              <Pause className="w-4 h-4 fill-black" />
+                            ) : (
+                              <Play className="w-4 h-4 fill-black ml-0.5" />
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <h4 className={`font-bold text-sm truncate ${isCurrent ? 'text-[#3B82F6]' : 'text-white'}`}>
+                            {t.title}
+                          </h4>
+                          <p className="text-xs text-[#b3b3b3] truncate mt-0.5">{t.artist}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
