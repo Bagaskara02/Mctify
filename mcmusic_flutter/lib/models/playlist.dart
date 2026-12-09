@@ -6,6 +6,7 @@ class Playlist {
   final String description;
   final String cover;
   final List<Track> tracks;
+  final bool isPublicFeatured;
 
   Playlist({
     required this.id,
@@ -13,6 +14,7 @@ class Playlist {
     this.description = '',
     required String cover,
     required this.tracks,
+    this.isPublicFeatured = false,
   }) : cover = sanitizeCover(cover, tracks);
 
   static String sanitizeCover(String rawCover, List<Track> tracks) {
@@ -38,6 +40,7 @@ class Playlist {
     'name': name,
     'description': description,
     'cover': cover,
+    'isPublicFeatured': isPublicFeatured,
     'tracks': tracks.map((t) => t.toJson()).toList(),
   };
 
@@ -48,6 +51,7 @@ class Playlist {
       name: json['name'] ?? '',
       description: json['description'] ?? '',
       cover: sanitizeCover((json['cover'] ?? '').toString(), parsedTracks),
+      isPublicFeatured: json['isPublicFeatured'] == true,
       tracks: parsedTracks,
     );
   }

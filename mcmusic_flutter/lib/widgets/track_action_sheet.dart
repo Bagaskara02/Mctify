@@ -420,7 +420,7 @@ class _TrackActionSheetContentState extends State<_TrackActionSheetContent> {
           title: 'Share',
           onTap: () {
             Navigator.pop(context);
-            Clipboard.setData(ClipboardData(text: '${widget.track.title} - ${widget.track.artist} https://mctify.vercel.app'));
+            Clipboard.setData(ClipboardData(text: '${widget.track.title} - ${widget.track.artist} https://mctify.netlify.app'));
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Tautan lagu disalin ke papan klip!'),

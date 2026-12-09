@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/track.dart';
 import '../models/playlist.dart';
+import 'curated_catalog.dart';
 import 'transition_engine.dart';
 
 class StorageService {
@@ -72,19 +73,24 @@ class StorageService {
     return liked.any((t) => t.id == trackId);
   }
 
+  static List<Playlist> _withPublicFeaturedPlaylists(List<Playlist> list) {
+    final nonPublic = list.where((p) => p.id != CuratedCatalog.throwbackPlaylistId).toList();
+    return [...nonPublic, CuratedCatalog.throwback2016To2018Playlist];
+  }
+
   Future<List<Playlist>> getPlaylists() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_keyPlaylists);
     if (raw == null) {
-      return [
+      return _withPublicFeaturedPlaylists([
         Playlist(
           id: 'pl-chill',
           name: 'Late Night Chill',
           description: 'Mellow melodies, ambient beats, and soothing vocals',
           cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=400',
           tracks: [],
-        )
-      ];
+        ),
+      ]);
     }
     try {
       final list = jsonDecode(raw) as List;
@@ -159,15 +165,16 @@ class StorageService {
       if (needsRewrite || result.length != rawPlaylists.length) {
         savePlaylists(result);
       }
-      return result;
+      return _withPublicFeaturedPlaylists(result);
     } catch (_) {
-      return [];
+      return _withPublicFeaturedPlaylists([]);
     }
   }
 
   Future<void> savePlaylists(List<Playlist> playlists) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyPlaylists, jsonEncode(playlists.map((p) => p.toJson()).toList()));
+    final withPublic = _withPublicFeaturedPlaylists(playlists);
+    await prefs.setString(_keyPlaylists, jsonEncode(withPublic.map((p) => p.toJson()).toList()));
     playlistRevision.value++;
   }
 
@@ -639,5 +646,98 @@ class StorageService {
     } catch (_) {
       return cleanConfig;
     }
+  }
+
+  Future<Map<String, dynamic>> getWrappedStats() async {
+    final history = await getHistory();
+    final liked = await getLikedTracks();
+    final playlists = await getPlaylists();
+    final prefs = await SharedPreferences.getInstance();
+
+    final Map<String, int> artistPlayMap = {};
+    try {
+      final rawCounts = prefs.getString(_keyPlayCounts);
+      if (rawCounts != null) {
+        final decoded = jsonDecode(rawCounts);
+        if (decoded is Map) {
+          decoded.forEach((k, v) {
+            artistPlayMap[k.toString()] = (v as num?)?.toInt() ?? 1;
+          });
+        }
+      }
+    } catch (_) {}
+
+    final Map<String, Track> songMap = {};
+    for (final t in [...history, ...liked]) {
+      songMap.putIfAbsent(t.id, () => t);
+    }
+    if (songMap.length < 5) {
+      for (final pl in playlists) {
+        if (pl.isPublicFeatured || pl.id == CuratedCatalog.throwbackPlaylistId) continue;
+        for (final t in pl.tracks) {
+          songMap.putIfAbsent(t.id, () => t);
+          if (songMap.length >= 12) break;
+        }
+        if (songMap.length >= 12) break;
+      }
+    }
+
+    final songs = songMap.values.toList();
+    for (final t in songs) {
+      final primaryArtist = t.artist.split(RegExp(r',|feat\.|ft\.|&', caseSensitive: false)).first.trim();
+      if (primaryArtist.isNotEmpty) {
+        artistPlayMap.putIfAbsent(primaryArtist, () => 1);
+      }
+    }
+
+    final sortedArtists = artistPlayMap.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final topArtists = sortedArtists.take(5).map((e) {
+      final matchSong = songs.where((s) => s.artist.toLowerCase().contains(e.key.toLowerCase())).toList();
+      return {
+        'name': e.key,
+        'plays': e.value,
+        'artwork': matchSong.isNotEmpty ? matchSong.first.artwork : '',
+      };
+    }).toList();
+
+    final totalSeconds = songs.fold<int>(0, (sum, t) => sum + (t.duration > 0 ? t.duration : 180));
+    final totalMinutes = (totalSeconds / 60).round();
+
+    String topGenre = 'Pop Hits';
+    final combinedText = songs.map((s) => '${s.title} ${s.artist} ${s.genre}'.toLowerCase()).join(' ');
+    if (RegExp(r'chainsmokers|marshmello|zedd|alan walker|calvin harris|electronic|dance').hasMatch(combinedText)) {
+      topGenre = 'Electronic & EDM';
+    } else if (RegExp(r'tulus|bernadya|mahalini|hindia|sheila|juicy luicy|raisa').hasMatch(combinedText)) {
+      topGenre = 'Indo Pop & Indie';
+    } else if (RegExp(r'weeknd|frank ocean|sza|bruno mars|daniel caesar|khalid').hasMatch(combinedText)) {
+      topGenre = 'R&B & Soul';
+    } else if (RegExp(r'post malone|drake|kendrick|travis|juice wrld|hip-hop|rap').hasMatch(combinedText)) {
+      topGenre = 'Hip-Hop & Rap';
+    }
+
+    final soundTownMap = {
+      'Electronic & EDM': {'city': 'Amsterdam', 'country': 'Belanda'},
+      'Indo Pop & Indie': {'city': 'Jakarta Selatan', 'country': 'Indonesia'},
+      'R&B & Soul': {'city': 'Los Angeles', 'country': 'Amerika Serikat'},
+      'Hip-Hop & Rap': {'city': 'Atlanta', 'country': 'Amerika Serikat'},
+      'Pop Hits': {'city': 'Tokyo', 'country': 'Jepang'},
+    };
+    final town = soundTownMap[topGenre] ?? {'city': 'Jakarta Selatan', 'country': 'Indonesia'};
+
+    return {
+      'hasRealData': songs.isNotEmpty,
+      'totalMinutes': totalMinutes,
+      'topSongs': songs.take(5).toList(),
+      'topArtists': topArtists,
+      'topGenre': topGenre,
+      'listeningAge': topGenre == 'Electronic & EDM' ? 22 : (topGenre == 'R&B & Soul' ? 24 : 21),
+      'soundTown': town,
+      'uniqueArtistsCount': artistPlayMap.length,
+      'personalityTitle': artistPlayMap.length >= 6 ? 'The Sonic Explorer' : 'The Midnight Curator',
+      'personalityDesc': artistPlayMap.length >= 6
+          ? 'Kamu menjelajahi ${artistPlayMap.length} artis lintas genre dan era sepanjang 2026.'
+          : 'Kamu setia memutar lagu-lagu pilihan favoritmu kapan saja.',
+    };
   }
 }

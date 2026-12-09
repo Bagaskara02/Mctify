@@ -32,7 +32,7 @@ class PlaylistImporterService {
     // Method 1: Internal McMusic Backend Proxy (/api/spotify/playlist)
     try {
       onProgress?.call(0, 1, 'Menghubungkan ke API Spotify...');
-      final apiUrl = Uri.parse('https://mctify.vercel.app/api/spotify/playlist?id=$playlistId');
+      final apiUrl = Uri.parse('https://mctify.netlify.app/api/spotify/playlist?id=$playlistId');
       final res = await http.get(apiUrl).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
@@ -184,7 +184,7 @@ class PlaylistImporterService {
     try {
       onProgress?.call(0, 1, 'Menghubungkan ke API YouTube...');
       final apiUrl = Uri.parse(
-        'https://mctify.vercel.app/api/yt/playlist?id=${Uri.encodeQueryComponent(playlistId)}&_t=${DateTime.now().millisecondsSinceEpoch}',
+        'https://mctify.netlify.app/api/yt/playlist?id=${Uri.encodeQueryComponent(playlistId)}&_t=${DateTime.now().millisecondsSinceEpoch}',
       );
       final res = await http.get(apiUrl).timeout(const Duration(seconds: 35));
       if (res.statusCode == 200) {

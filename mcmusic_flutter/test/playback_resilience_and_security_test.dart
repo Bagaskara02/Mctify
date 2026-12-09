@@ -233,14 +233,15 @@ void main() {
 
       final storage = StorageService();
       final playlists = await storage.getPlaylists();
-      expect(playlists.length, 1);
-      expect(playlists.first.tracks.length, 1);
+      final userPlaylists = playlists.where((p) => !p.isPublicFeatured).toList();
+      expect(userPlaylists.length, 1);
+      expect(userPlaylists.first.tracks.length, 1);
       expect(
-        playlists.first.tracks.first.artwork,
+        userPlaylists.first.tracks.first.artwork,
         'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
       );
       expect(
-        playlists.first.cover,
+        userPlaylists.first.cover,
         'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
       );
     });

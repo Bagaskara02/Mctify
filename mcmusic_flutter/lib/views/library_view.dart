@@ -49,10 +49,14 @@ class _LibraryViewState extends State<LibraryView> {
   Future<void> _loadLibrary() async {
     final liked = await _storage.getLikedTracks();
     final playlists = await _storage.getPlaylists();
+    final sorted = [
+      ...playlists.where((p) => p.isPublicFeatured),
+      ...playlists.where((p) => !p.isPublicFeatured),
+    ];
     if (mounted) {
       setState(() {
         _likedTracks = liked;
-        _playlists = playlists;
+        _playlists = sorted;
         _isLoading = false;
       });
     }
@@ -204,16 +208,17 @@ class _LibraryViewState extends State<LibraryView> {
                   }
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                title: const Text('Hapus Playlist', style: TextStyle(color: Colors.redAccent)),
-                onTap: () async {
-                  Navigator.pop(context);
-                  final updated = _playlists.where((p) => p.id != pl.id).toList();
-                  await _storage.savePlaylists(updated);
-                  setState(() => _playlists = updated);
-                },
-              ),
+              if (!pl.isPublicFeatured)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  title: const Text('Hapus Playlist', style: TextStyle(color: Colors.redAccent)),
+                  onTap: () async {
+                    Navigator.pop(context);
+                    final updated = _playlists.where((p) => p.id != pl.id).toList();
+                    await _storage.savePlaylists(updated);
+                    await _loadLibrary();
+                  },
+                ),
               const SizedBox(height: 8),
             ],
           ),
@@ -518,7 +523,9 @@ class _LibraryViewState extends State<LibraryView> {
                                       style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                     ),
                                     Text(
-                                      'Playlist • ${pl.tracks.length} lagu',
+                                      pl.isPublicFeatured
+                                          ? 'Playlist Publik • ${pl.tracks.length} lagu'
+                                          : 'Playlist • ${pl.tracks.length} lagu',
                                       style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
                                     ),
                                   ],
@@ -645,10 +652,13 @@ class _LibraryViewState extends State<LibraryView> {
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
-                                          'Playlist • McTify • ${pl.tracks.length} lagu',
-                                          style: const TextStyle(
-                                            color: AppTheme.textMuted,
+                                          pl.isPublicFeatured
+                                              ? '🌐 Playlist Publik • ${pl.tracks.length} lagu'
+                                              : 'Playlist • McTify • ${pl.tracks.length} lagu',
+                                          style: TextStyle(
+                                            color: pl.isPublicFeatured ? AppTheme.primaryAzure : AppTheme.textMuted,
                                             fontSize: 13,
+                                            fontWeight: pl.isPublicFeatured ? FontWeight.w600 : FontWeight.normal,
                                           ),
                                         ),
                                       ],

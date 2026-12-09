@@ -8,9 +8,11 @@ import '../models/track.dart';
 import '../models/artist.dart';
 import '../models/audio_quality.dart';
 import 'audio_proxy_server.dart';
+import 'curated_catalog.dart';
 import 'storage_service.dart';
 
 class MusicApiService {
+  static const String apiBaseUrl = 'https://mctify.netlify.app';
   static const String defaultArtwork = 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=600';
   static const Duration _streamCacheTtl = Duration(minutes: 20);
   static final Map<String, ({String value, DateTime cachedAt})> _streamCache = {};
@@ -346,7 +348,7 @@ class MusicApiService {
     Future<String?> searchViaVercel() async {
       try {
         final url = Uri.parse(
-            'https://mctify.vercel.app/api/yt/search?title=${Uri.encodeComponent(title)}&artist=${Uri.encodeComponent(artist)}&duration=${expectedDuration ?? 0}&q=${Uri.encodeComponent('$title $artist')}');
+            '$apiBaseUrl/api/yt/search?title=${Uri.encodeComponent(title)}&artist=${Uri.encodeComponent(artist)}&duration=${expectedDuration ?? 0}&q=${Uri.encodeComponent('$title $artist')}');
         final res = await http.get(url).timeout(const Duration(milliseconds: 6500));
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body);
@@ -421,7 +423,7 @@ class MusicApiService {
 
     // 2. Fallback: YouTube Music Multi-catalog API
     try {
-      final multiUrl = Uri.parse('https://mctify.vercel.app/api/yt/search-multi?q=${Uri.encodeComponent('$sanitizedTitle $firstArtist')}');
+      final multiUrl = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent('$sanitizedTitle $firstArtist')}');
       final multiRes = await http.get(multiUrl).timeout(const Duration(milliseconds: 2800));
       if (multiRes.statusCode == 200) {
         final multiData = jsonDecode(multiRes.body);
@@ -925,9 +927,11 @@ class MusicApiService {
     ),
   ];
 
-  /// Universal Anti-Junk / Anti-Instrumental / Anti-Karaoke / Anti-Reverb Filter
-  /// Strictly filters out non-original versions unless the user explicitly searched for them.
+  /// Universal Anti-Junk / Anti-Instrumental / Anti-Karaoke / Anti-Reverb / Anti-Impostor Filter
+  /// Strictly filters out non-original versions and clout-chasing fake-artist tracks.
   static bool isUnwantedJunkTrack(String title, String artist, String album, [String? query]) {
+    if (isImpostorOrSelfTitledTrack(title, artist)) return true;
+
     final qNorm = (query ?? '').toLowerCase().trim();
     final tLower = title.toLowerCase();
     final aLower = artist.toLowerCase();
@@ -967,15 +971,21 @@ class MusicApiService {
       return true;
     }
 
-    // Known scraper / fake remix artists (e.g. "Ombre2Choc Remix", "Karaoke All Stars")
-    if (aLower.contains('ombre2choc') || aLower.contains('karaoke') || aLower.contains('tribute band')) {
+    // Known scraper / fake remix artists (e.g. "Ombre2Choc Remix", "Karaoke All Stars", "KIDZ BOP Kids")
+    if (aLower.contains('ombre2choc') ||
+        aLower.contains('karaoke') ||
+        aLower.contains('tribute band') ||
+        aLower.contains('kidz bop')) {
       return true;
     }
 
     const bannedKeywords = [
       'reaction', 'teaser', 'trailer', 'podcast',
-      'audio visualizer', 'cara ', 'belajar ', 'remake', 'audio only',
-      'lirik video', 'lyrics video', 'acapella'
+      'audio visualizer', 'cara main', 'cara memainkan', 'cara nyanyi', 'belajar ', 'remake', 'audio only',
+      'lirik video', 'lyrics video', 'acapella',
+      'kidz bop', 'lullaby', 'rockabye baby', 'twinkle twinkle', '8-bit', 'vitamin string',
+      'hit crew', 'party tyme', 'countdown singers', 'ameritz', 'prosource', 'starlite',
+      'the hit nation', 'ai cover', 'bootleg', 'diss track', 'freestyle beat'
     ];
     if (bannedKeywords.any((b) => combined.contains(b))) return true;
 
@@ -1060,7 +1070,7 @@ class MusicApiService {
   Future<List<Track>> _searchYoutubeMusic(String query) async {
     final List<Track> list = [];
     try {
-      final url = Uri.parse('https://mctify.vercel.app/api/yt/search-multi?q=${Uri.encodeComponent(query)}');
+      final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(query)}');
       final res = await http.get(url).timeout(const Duration(milliseconds: 6000));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -1160,8 +1170,166 @@ class MusicApiService {
     'olivia rodrigo', 'kendrick lamar', 'travis scott', 'sza', 'bts', 'blackpink',
     'niki', 'rich brian', 'bernadya', 'sal priadi', 'hindia', 'mahalini',
     'tulus', 'juicy luicy', 'sheila on 7', 'dewa 19', 'noah', 'tiara andini',
-    'lyodra', 'yura yunita', 'pamungkas', 'feby putri', 'fiersa besari', 'glenn fredly'
+    'lyodra', 'yura yunita', 'pamungkas', 'feby putri', 'fiersa besari', 'glenn fredly',
+    'cheat codes', 'demi lovato', 'martin garrix', 'zedd', 'jonas blue', 'clean bandit',
+    'the chainsmokers', 'david guetta', 'calvin harris', 'alan walker', 'avicii',
+    'marshmello', 'bebe rexha', 'selena gomez', 'troye sivan', 'major lazer', 'dj snake',
+    'kygo', 'james arthur', 'anne-marie', 'camila cabello', 'halsey', 'imagine dragons',
+    'khalid', 'daniel caesar', 'neck deep', 'zayn', 'sia', 'lukas graham',
+    'hailee steinfeld', 'juice wrld', 'benny blanco', 'rizky febian', 'virgoun',
+    'payung teduh', 'fourtwnty', 'jaz', 'hivi', 'armada', 'anji', 'nadin amizah',
+    'isyana sarasvati', 'raisa', 'lauv', 'lany', 'honne', 'joji', 'keshi',
+    'rex orange county', 'bazzi', 'xxxtentacion', 'alec benjamin', 'dean lewis',
+    'childish gambino', 'frank ocean', 'fifth harmony', 'dnce', 'justin timberlake',
+    'panic! at the disco', 'portugal. the man', '5 seconds of summer', 'niall horan',
+    'calum scott', 'gnash', 'twenty one pilots', 'lady gaga', 'alessia cara',
+    'maren morris', 'bastille', 'zara larsson'
   ];
+
+  static const Set<String> _commonTitleSafeWords = {
+    'queen', 'oasis', 'future', 'crush', 'twice', 'paris', 'havana', 'friends', 'wolves',
+    'alone', 'smile', 'punch', 'gummy', 'lucy', 'dean', 'colde', 'nell', 'kotak', 'ungu',
+    'padi', 'wali', 'gigi', 'sore', 'armada', 'seventeen', 'cokelat', 'muria', 'feast',
+    'eclipse', 'treasure', 'kiss', 'star', 'angel', 'monokrom', 'sial', 'ben', 'ran', 'iu',
+    'sia', 'eve', 'ado', 'v', 'sza', 'b.i', 'ost'
+  };
+
+  static String _normalizeImpostorToken(String s) {
+    return s
+        .toLowerCase()
+        .replaceAll(RegExp(r"['’´`]"), '')
+        .replaceAll(RegExp(r'[^a-z0-9\s.&]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static bool _matchesKeyword(String text, String keyword) {
+    final kw = keyword.toLowerCase().trim();
+    final t = text.toLowerCase().trim();
+    if (kw.isEmpty || t.isEmpty) return false;
+    if (kw.length <= 3) {
+      return RegExp('(^|[^a-zA-Z0-9])${RegExp.escape(kw)}([^a-zA-Z0-9]|\$)').hasMatch(t);
+    }
+    return t.contains(kw);
+  }
+
+  static final List<String> _famousArtistTitleBlocklist = () {
+    final set = <String>{};
+    for (final a in _superstarArtists) {
+      final n = _normalizeImpostorToken(a);
+      if (n.length >= 4 && !_commonTitleSafeWords.contains(n)) set.add(n);
+    }
+    for (final c in artistGenreClusters) {
+      for (final k in (c['keywords'] as List<String>? ?? [])) {
+        final n = _normalizeImpostorToken(k);
+        if (n.length >= 4 && !_commonTitleSafeWords.contains(n)) set.add(n);
+      }
+      for (final p in (c['peers'] as List<String>? ?? [])) {
+        final n = _normalizeImpostorToken(p);
+        if (n.length >= 4 && !_commonTitleSafeWords.contains(n)) set.add(n);
+      }
+    }
+    return set.toList();
+  }();
+
+  static bool isImpostorOrSelfTitledTrack(String title, String artist) {
+    if (title.trim().isEmpty || artist.trim().isEmpty) return false;
+    final rawTitle = title
+        .replaceAll(RegExp(r'\s*[\(\[](?:feat|ft|with|prod\.?)[^\)\]]*[\)\]]', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s*(?:feat|ft)\.?\s+.*$', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s*-\s*(?:single|radio edit|remastered.*|acoustic|live|explicit)\s*$', caseSensitive: false), '')
+        .trim();
+
+    final coreTitle = _normalizeImpostorToken(rawTitle);
+    final normArtist = _normalizeImpostorToken(artist);
+    final normPrimaryArtist = _normalizeImpostorToken(
+      artist.split(RegExp(r'[,&x/]|feat\.|ft\.', caseSensitive: false)).first,
+    );
+
+    if (coreTitle.isEmpty || normArtist.isEmpty) return false;
+
+    // 1. Reject self-titled tracks (judul lagu sama persis dengan nama artis)
+    if (coreTitle.length >= 2 && (coreTitle == normArtist || coreTitle == normPrimaryArtist)) {
+      return true;
+    }
+
+    // 2. Reject clout-chasing songs titled after a famous artist but sung by someone else
+    for (final famousName in _famousArtistTitleBlocklist) {
+      if (normArtist.contains(famousName)) continue;
+      if (coreTitle == famousName) return true;
+      if (coreTitle.startsWith('$famousName ') &&
+          RegExp(r'\b(type beat|freestyle|flow|song|vibe|anthem|style|tribute)\b').hasMatch(coreTitle)) {
+        return true;
+      }
+      if (coreTitle.endsWith(' $famousName') &&
+          RegExp(r'\b(like|feat|ft|style|vibe)\b').hasMatch(coreTitle)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool artistMatchesQuery(String trackArtist, String targetArtist, {Track? track, String targetRegion = ''}) {
+    if (track != null && isImpostorOrSelfTitledTrack(track.title, track.artist)) return false;
+    final a = _normalizeImpostorToken(trackArtist);
+    final t = _normalizeImpostorToken(targetArtist);
+    if (a.isEmpty || t.isEmpty) return false;
+    if (a.contains(t) || t.contains(a)) return true;
+
+    final tTokens = t.split(' ').where((w) => w.length >= 3).toList();
+    if (tTokens.isNotEmpty && tTokens.every((w) => a.contains(w))) return true;
+
+    if (_superstarArtists.any((art) => _matchesKeyword(a, art))) {
+      if (targetRegion.isEmpty) return true;
+      final reg = track != null
+          ? detectTrackRegion(track.artist, track.title, track.genre)
+          : detectTrackRegion(trackArtist, '', '');
+      if (reg == targetRegion) return true;
+    }
+    return false;
+  }
+
+  static String detectRandomCategory(Track? track) {
+    if (track == null) return 'ID';
+    final reg = detectTrackRegion(track.artist, track.title, track.genre);
+    if (reg == 'indonesia') return 'ID';
+    return 'INTL';
+  }
+
+  static int getNormalizedPopularityScore(Track track) {
+    if (isImpostorOrSelfTitledTrack(track.title, track.artist)) return 0;
+    final rawPop = track.popularity;
+    if (rawPop > 0 && rawPop <= 100) return rawPop;
+    if (rawPop > 100) {
+      if (rawPop >= 700000) return 90;
+      if (rawPop >= 500000) return 78;
+      if (rawPop >= 300000) return 65;
+      if (rawPop >= 150000) return 54;
+      if (rawPop >= 70000) return 44;
+      return 32;
+    }
+    final artLower = track.artist.toLowerCase();
+    if (_superstarArtists.any((art) => _matchesKeyword(artLower, art))) return 78;
+    for (final c in artistGenreClusters) {
+      final kws = c['keywords'] as List<String>? ?? [];
+      final peers = c['peers'] as List<String>? ?? [];
+      if (kws.any((k) => _matchesKeyword(artLower, k)) || peers.any((p) => _matchesKeyword(artLower, p))) {
+        return 64;
+      }
+    }
+    if (detectTrackRegion(track.artist, track.title, track.genre) == 'indonesia' &&
+        track.artist.length >= 3 &&
+        track.artist.toLowerCase() != 'unknown') {
+      return 45;
+    }
+    return 25;
+  }
+
+  static bool passesRandomPopularityFilter(Track track, {String category = 'ID'}) {
+    if (!isCleanPopularTrack(track)) return false;
+    final minPop = category == 'ID' ? 40 : 50;
+    return getNormalizedPopularityScore(track) >= minPop;
+  }
 
   static int _calculateSearchRelevance(Track track, String rawQuery) {
     final qNorm = _normalizeQuery(rawQuery);
@@ -1245,9 +1413,23 @@ class MusicApiService {
       score += ((track.popularity / 1000) * 0.85).round();
     }
 
-    // 3. Superstar / Global Hitmaker artist bonus
-    if (_superstarArtists.any((art) => tArtist.contains(art))) {
+    // 3. Superstar / Global Hitmaker artist bonus (artist ONLY, never spoofed title)
+    if (_superstarArtists.any((art) => _matchesKeyword(tArtist, art))) {
       score += 450;
+    }
+
+    if (isImpostorOrSelfTitledTrack(track.title, track.artist)) {
+      score -= 3000;
+    }
+
+    final qMatchesKnownArtist = _superstarArtists.any((art) => _normalizeImpostorToken(art) == qNorm) ||
+        _famousArtistTitleBlocklist.contains(qNorm);
+    if (qMatchesKnownArtist) {
+      if (_matchesKeyword(tArtist, qNorm)) {
+        score += 850;
+      } else if (_normalizeImpostorToken(coreTitle) == qNorm) {
+        score -= 1800;
+      }
     }
 
     // 4. Two-way version scoring for search (acoustic, remix, live)
@@ -1696,9 +1878,9 @@ class MusicApiService {
       yt.close();
     }
 
-    // 3. Vercel backend search fallback
+    // 3. Netlify backend search fallback
     try {
-      final url = Uri.parse('https://mctify.vercel.app/api/yt/search?q=${Uri.encodeComponent(clean)}');
+      final url = Uri.parse('$apiBaseUrl/api/yt/search?q=${Uri.encodeComponent(clean)}');
       final res = await http.get(url).timeout(const Duration(seconds: 5));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -1730,10 +1912,10 @@ class MusicApiService {
     final List<Track> list = [];
     final Set<String> seen = {};
 
-    // 1. YouTube Music Full Lyric Indexing Search via Vercel Backend
+    // 1. YouTube Music Full Lyric Indexing Search via Netlify Backend
     final ytMusicFuture = () async {
       try {
-        final url = Uri.parse('https://mctify.vercel.app/api/yt/search-multi?q=${Uri.encodeComponent(clean)}');
+        final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(clean)}');
         final res = await http.get(url).timeout(const Duration(milliseconds: 6000));
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body);
@@ -1880,7 +2062,7 @@ class MusicApiService {
 
     Future<List<Artist>> fetchYtArtists() async {
       try {
-        final url = Uri.parse('https://mctify.vercel.app/api/yt/search-multi?q=${Uri.encodeComponent(query.trim())}');
+        final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(query.trim())}');
         final res = await http.get(url).timeout(const Duration(seconds: 4));
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body);
@@ -1972,7 +2154,7 @@ class MusicApiService {
     if (trimmed.isEmpty) return [];
     try {
       final url = Uri.parse(
-          'https://mctify.vercel.app/api/yt/search-multi?mode=suggest&q=${Uri.encodeComponent(trimmed)}');
+          '$apiBaseUrl/api/yt/search-multi?mode=suggest&q=${Uri.encodeComponent(trimmed)}');
       final res = await http.get(url).timeout(const Duration(seconds: 2));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -2048,10 +2230,16 @@ class MusicApiService {
       'the beatles', 'ac/dc', 'u2', 'muse', 'eminem', 'drake', 'kendrick lamar',
       'travis scott', 'kanye west', 'snoop dogg', 'jay-z', 'juice wrld', 'xxxtentacion',
       'lil nas x', 'cardi b', 'nicky jam', 'alan walker', 'marshmello', 'avicii',
-      'the chainsmokers', 'calvin harris', 'martin garrix', 'dj snake', 'david guetta',
-      'zedd', 'kygo'
+      'major lazer', 'dj snake', 'david guetta', 'zedd', 'kygo', 'cheat codes',
+      'demi lovato', 'clean bandit', 'jonas blue', 'bebe rexha', 'selena gomez',
+      'troye sivan', 'camila cabello', 'halsey', 'imagine dragons', 'james arthur',
+      'anne-marie', 'neck deep', 'zayn', 'sia', 'lukas graham', 'hailee steinfeld',
+      'benny blanco', 'dean lewis', 'fifth harmony', 'dnce', 'justin timberlake',
+      'panic! at the disco', 'portugal. the man', '5 seconds of summer',
+      'niall horan', 'calum scott', 'gnash', 'twenty one pilots', 'alessia cara',
+      'maren morris', 'bastille', 'zara larsson', 'wizkid'
     ];
-    if (westernArtists.any((a) => normArtist.contains(a) || a.contains(normArtist))) {
+    if (westernArtists.any((a) => _matchesKeyword(normArtist, a))) {
       return 'western';
     }
 
@@ -2347,16 +2535,34 @@ class MusicApiService {
   }
 
 
-  // Fetch Live Up-to-Date Charts & New Releases (Deezer Global Chart + iTunes ID/US Top Songs)
+  // Fetch Live Up-to-Date Charts blended with Verified Gen Z 2016-2018 & Indo Hits
   Future<List<Track>> getTrendingTracks() async {
+    final curatedIntl = List<Track>.from(CuratedCatalog.throwback2016To2018Tracks)..shuffle();
+    final curatedIndo = List<Track>.from(CuratedCatalog.genZIndoPopularTracks)..shuffle();
+    final blended = <Track>[];
+    final seenKeys = <String>{};
+
+    void pushIfClean(Track t, {String? strictCat}) {
+      if (!isCleanPopularTrack(t)) return;
+      final cat = strictCat ?? detectRandomCategory(t);
+      if (!passesRandomPopularityFilter(t, category: cat)) return;
+      final k = '${_normalizeQuery(t.title)}___${_normalizeQuery(t.artist)}';
+      if (seenKeys.add(k)) {
+        blended.add(t);
+      }
+    }
+
+    for (var i = 0; i < 8; i++) {
+      if (i < curatedIntl.length) pushIfClean(curatedIntl[i], strictCat: 'INTL');
+      if (i < curatedIndo.length) pushIfClean(curatedIndo[i], strictCat: 'ID');
+    }
+
     try {
       final responses = await Future.wait([
         http.get(Uri.parse('https://api.deezer.com/chart/0/tracks?limit=25')).timeout(const Duration(seconds: 6)),
         http.get(Uri.parse('https://itunes.apple.com/id/rss/topsongs/limit=20/json')).timeout(const Duration(seconds: 6)),
-        http.get(Uri.parse('https://itunes.apple.com/us/rss/topsongs/limit=20/json')).timeout(const Duration(seconds: 6)),
       ]);
 
-      final chartPool = <Track>[];
       if (responses[0].statusCode == 200) {
         final dzJson = jsonDecode(utf8.decode(responses[0].bodyBytes));
         for (final item in (dzJson['data'] as List? ?? [])) {
@@ -2364,7 +2570,7 @@ class MusicApiService {
           final artist = (item['artist']?['name'] ?? '').toString().trim();
           if (title.isEmpty || artist.isEmpty) continue;
           final rawArt = (item['album']?['cover_big'] ?? item['album']?['cover_medium'] ?? defaultArtwork).toString();
-          chartPool.add(Track(
+          pushIfClean(Track(
             id: 'dz_${item['id']}',
             title: title,
             artist: artist,
@@ -2377,9 +2583,8 @@ class MusicApiService {
         }
       }
 
-      for (final res in [responses[1], responses[2]]) {
-        if (res.statusCode != 200) continue;
-        final itJson = jsonDecode(utf8.decode(res.bodyBytes));
+      if (responses[1].statusCode == 200) {
+        final itJson = jsonDecode(utf8.decode(responses[1].bodyBytes));
         final entries = itJson['feed']?['entry'] as List? ?? [];
         for (final entry in entries) {
           final title = (entry['im:name']?['label'] ?? '').toString().trim();
@@ -2389,64 +2594,30 @@ class MusicApiService {
           final rawArt = imgs.isNotEmpty ? (imgs.last['label'] ?? defaultArtwork).toString() : defaultArtwork;
           final highResArt = rawArt.replaceAll(RegExp(r'/\d+x\d+bb\.'), '/1000x1000bb.');
           final rawId = (entry['id']?['attributes']?['im:id'] ?? '${title}_$artist').toString();
-          chartPool.add(Track(
-            id: 'it_chart_$rawId',
-            title: title,
-            artist: artist,
-            album: (entry['im:collection']?['im:name']?['label'] ?? 'Single').toString(),
-            artwork: Track.toHighResArtwork(highResArt),
-            audioUrl: '',
-            duration: 200,
-          ));
+          pushIfClean(
+            Track(
+              id: 'it_chart_$rawId',
+              title: title,
+              artist: artist,
+              album: (entry['im:collection']?['im:name']?['label'] ?? 'Single').toString(),
+              artwork: Track.toHighResArtwork(highResArt),
+              audioUrl: '',
+              duration: 200,
+            ),
+            strictCat: 'ID',
+          );
         }
-      }
-
-      final cleaned = chartPool.where((t) => isCleanPopularTrack(t)).toList();
-      if (cleaned.length >= 6) {
-        final unique = <Track>[];
-        final seen = <String>{};
-        for (final t in cleaned) {
-          final k = '${_normalizeQuery(t.title)}___${_normalizeQuery(t.artist)}';
-          if (!seen.contains(k)) {
-            seen.add(k);
-            unique.add(t);
-          }
-        }
-        return unique.take(24).toList();
       }
     } catch (e) {
       debugPrint('getTrendingTracks live chart note: $e');
     }
 
-    try {
-      final topArtists = [
-        'The Weeknd', 'Bruno Mars', 'Coldplay', 'Taylor Swift', 'Billie Eilish',
-        'Sheila On 7', 'Dewa 19', 'NOAH', 'Mahalini', 'Tulus',
-        'Linkin Park', 'Avenged Sevenfold', 'NewJeans', 'Denny Caknan'
-      ];
-      final shuffled = List<String>.from(topArtists)..shuffle();
-      final results = <Track>[];
-      final seen = <String>{};
-
-      for (final artist in shuffled.take(4)) {
-        final artistTracks = await searchTracks(artist);
-        for (final t in artistTracks) {
-          final key = '${t.title.toLowerCase().trim()}_${t.artist.toLowerCase().trim()}';
-          if (!seen.contains(key)) {
-            seen.add(key);
-            results.add(t);
-            if (results.length >= 20) break;
-          }
-        }
-        if (results.length >= 20) break;
-      }
-
-      if (results.isNotEmpty) {
-        return results;
-      }
-    } catch (e) {
-      debugPrint('getTrendingTracks dynamic fetch note: $e');
+    for (final t in [...curatedIntl, ...curatedIndo]) {
+      if (blended.length >= 24) break;
+      pushIfClean(t);
     }
+
+    if (blended.isNotEmpty) return blended.take(24).toList();
     return officialTopTracks;
   }
 
@@ -2513,6 +2684,7 @@ class MusicApiService {
 
     try {
       final targetRegion = detectTrackRegion(currentTrack.artist, currentTrack.title, currentTrack.genre);
+      final targetCategory = detectRandomCategory(currentTrack);
       final playlistArtists = queue?.map((t) => t.artist).toList();
 
       // 1. Resolve matching peers in same region
@@ -2536,17 +2708,27 @@ class MusicApiService {
 
       final candidates = <Track>[];
 
+      int artistAdded = 0;
       for (final t in artistTracks) {
-        if (!isCleanPopularTrack(t)) continue;
+        if (!passesRandomPopularityFilter(t, category: targetCategory)) continue;
+        if (!artistMatchesQuery(t.artist, currentTrack.artist, track: t, targetRegion: targetRegion)) continue;
+        if (detectRandomCategory(t) != targetCategory) continue;
         final key = '${t.title.toLowerCase().trim()}_${t.artist.toLowerCase().trim()}';
         if (seen.contains(key)) continue;
         seen.add(key);
         candidates.add(t);
+        artistAdded++;
+        if (artistAdded >= 6) break;
       }
 
-      for (final peerTracks in peerResults) {
+      for (int pIdx = 0; pIdx < peerResults.length; pIdx++) {
+        final peerName = selectedPeers[pIdx];
+        final peerTracks = peerResults[pIdx];
+        int peerAdded = 0;
         for (final t in peerTracks) {
-          if (!isCleanPopularTrack(t)) continue;
+          if (!passesRandomPopularityFilter(t, category: targetCategory)) continue;
+          if (!artistMatchesQuery(t.artist, peerName, track: t, targetRegion: targetRegion)) continue;
+          if (detectRandomCategory(t) != targetCategory) continue;
           final region = detectTrackRegion(t.artist, t.title, t.genre);
           if (region != targetRegion) continue; // STRICT REGIONAL ISOLATION!
 
@@ -2554,6 +2736,27 @@ class MusicApiService {
           if (seen.contains(key)) continue;
           seen.add(key);
           candidates.add(t);
+          peerAdded++;
+          if (peerAdded >= 6) break;
+        }
+      }
+
+      // 3. Curated Gen Z Hit Injection (Throwback 2016-2018 Western for Western INTL, Gen Z Indo for ID)
+      if (targetCategory == 'INTL' && targetRegion == 'western') {
+        final curatedWestern = List<Track>.from(CuratedCatalog.throwback2016To2018Tracks)..shuffle();
+        for (final t in curatedWestern.take(12)) {
+          final key = '${t.title.toLowerCase().trim()}_${t.artist.toLowerCase().trim()}';
+          if (seen.add(key)) {
+            candidates.add(t);
+          }
+        }
+      } else if (targetCategory == 'ID') {
+        final curatedIndo = List<Track>.from(CuratedCatalog.genZIndoPopularTracks)..shuffle();
+        for (final t in curatedIndo.take(12)) {
+          final key = '${t.title.toLowerCase().trim()}_${t.artist.toLowerCase().trim()}';
+          if (seen.add(key)) {
+            candidates.add(t);
+          }
         }
       }
 
@@ -2575,12 +2778,16 @@ class MusicApiService {
       }
 
       if (spreadQueue.isNotEmpty) {
-        return spreadQueue.take(15).toList();
+        return spreadQueue.take(20).toList();
       }
     } catch (e) {
       debugPrint('getSmartRecommendations error: $e');
     }
 
-    return pool.isNotEmpty ? pool : officialTopTracks;
+    return pool.isNotEmpty
+        ? pool
+        : (detectRandomCategory(currentTrack) == 'INTL'
+            ? (List<Track>.from(CuratedCatalog.throwback2016To2018Tracks)..shuffle()).take(20).toList()
+            : officialTopTracks);
   }
 }

@@ -99,11 +99,11 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             {/* Android Download Button */}
             <a
               href="/downloads/McMusic-arm64.apk"
-              download="McTify-v1.4.20-arm64.apk"
+              download="McTify-v1.4.21-arm64.apk"
               className="w-full py-3.5 px-4 rounded-xl bg-[#00a3ff] hover:bg-[#2eb4ff] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#00a3ff]/20 active:scale-95 transition-all cursor-pointer no-underline text-center"
             >
               <Smartphone className="w-4 h-4 stroke-[2.5]" />
-              <span>Download McTify Android APK (v1.4.20)</span>
+              <span>Download McTify Android APK (v1.4.21)</span>
             </a>
 
             {/* Quick Android Steps */}
@@ -143,7 +143,7 @@ export default function DownloadAppModal({ isOpen, onClose }) {
               <div className="space-y-2 text-xs text-[#e2e8f0] bg-black/40 p-3 rounded-lg border border-white/5">
                 <div className="flex items-start gap-2">
                   <span className="w-5 h-5 rounded-full bg-[#00a3ff]/20 text-[#00a3ff] font-black flex items-center justify-center flex-shrink-0 text-[11px]">1</span>
-                  <span>Buka website <strong>mctify.vercel.app</strong> menggunakan browser <strong>Safari</strong> di iPhone Anda.</span>
+                  <span>Buka website <strong>mctify.netlify.app</strong> menggunakan browser <strong>Safari</strong> di iPhone Anda.</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="w-5 h-5 rounded-full bg-[#00a3ff]/20 text-[#00a3ff] font-black flex items-center justify-center flex-shrink-0 text-[11px]">2</span>
@@ -209,7 +209,7 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             <span>→</span>
           </a>
           <a
-            href="https://github.com/Bagaskara02/Mctify/releases/tag/v1.4.20"
+            href="https://github.com/Bagaskara02/Mctify/releases/tag/v1.4.21"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#b3b3b3] hover:text-white inline-flex items-center gap-1 text-[11px]"

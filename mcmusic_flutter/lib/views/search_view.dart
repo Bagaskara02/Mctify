@@ -5,6 +5,7 @@ import '../models/artist.dart';
 import '../models/playlist.dart';
 import '../models/track.dart';
 import '../services/audio_player_manager.dart';
+import '../services/curated_catalog.dart';
 import '../services/music_api_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -49,6 +50,13 @@ class _SearchViewState extends State<SearchView> {
   final Set<String> _likedIds = {};
 
   final List<Map<String, dynamic>> _genreCategories = [
+    {
+      'name': 'Throwback 2016 - 2018',
+      'playlistId': CuratedCatalog.throwbackPlaylistId,
+      'query': 'Throwback 2016 2018',
+      'color': const Color(0xFF1D4ED8),
+      'image': 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/9d/56/6f/9d566f55-5253-bed6-5c31-df952dae649d/886446379289.jpg/1000x1000bb.jpg',
+    },
     {
       'name': 'Pop Hits',
       'query': 'Pop Hits Terbaru 2025',
@@ -932,7 +940,22 @@ class _SearchViewState extends State<SearchView> {
             final forceLyrics = (cat['forceLyrics'] as bool?) ?? false;
 
             return GestureDetector(
-              onTap: () => _triggerQuickQuery(query, forceLyrics: forceLyrics),
+              onTap: () {
+                if (cat['playlistId'] == CuratedCatalog.throwbackPlaylistId) {
+                  HapticFeedback.lightImpact();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PlaylistDetailView(
+                        playlist: CuratedCatalog.throwback2016To2018Playlist,
+                        player: widget.player,
+                      ),
+                    ),
+                  );
+                } else {
+                  _triggerQuickQuery(query, forceLyrics: forceLyrics);
+                }
+              },
               child: Container(
                 decoration: BoxDecoration(
                   color: color,

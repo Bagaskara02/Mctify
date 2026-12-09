@@ -590,11 +590,12 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.edit_note_rounded, color: Colors.white70, size: 24),
-                tooltip: 'Edit Playlist',
-                onPressed: _openEditPlaylistDialog,
-              ),
+              if (!_currentPlaylist.isPublicFeatured)
+                IconButton(
+                  icon: const Icon(Icons.edit_note_rounded, color: Colors.white70, size: 24),
+                  tooltip: 'Edit Playlist',
+                  onPressed: _openEditPlaylistDialog,
+                ),
               IconButton(
                 icon: const Icon(Icons.share, color: Colors.white70),
                 tooltip: 'Salin JSON',
@@ -607,11 +608,12 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                   );
                 },
               ),
-              IconButton(
-                icon: const Icon(Icons.add, color: AppTheme.primaryAzure, size: 26),
-                tooltip: 'Tambah Lagu',
-                onPressed: _openAddSongsModal,
-              ),
+              if (!_currentPlaylist.isPublicFeatured)
+                IconButton(
+                  icon: const Icon(Icons.add, color: AppTheme.primaryAzure, size: 26),
+                  tooltip: 'Tambah Lagu',
+                  onPressed: _openAddSongsModal,
+                ),
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
@@ -633,7 +635,7 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                       const SizedBox(height: 20),
                       // Artwork with ambient glow & tap to edit
                       GestureDetector(
-                        onTap: _openEditPlaylistDialog,
+                        onTap: _currentPlaylist.isPublicFeatured ? null : _openEditPlaylistDialog,
                         child: Stack(
                           children: [
                             Container(
@@ -654,25 +656,40 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            Positioned(
-                              bottom: 6,
-                              right: 6,
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white24),
+                            if (!_currentPlaylist.isPublicFeatured)
+                              Positioned(
+                                bottom: 6,
+                                right: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white24),
+                                  ),
+                                  child: const Icon(Icons.edit, size: 14, color: Colors.white),
                                 ),
-                                child: const Icon(Icons.edit, size: 14, color: Colors.white),
                               ),
-                            ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 14),
+                      if (_currentPlaylist.isPublicFeatured)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryAzure.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.primaryAzure.withValues(alpha: 0.45)),
+                          ),
+                          child: const Text(
+                            '🌐 PLAYLIST PUBLIK • BEST WESTERN 2016 - 2018',
+                            style: TextStyle(color: Color(0xFF60A5FA), fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                          ),
+                        ),
                       GestureDetector(
-                        onTap: _openEditPlaylistDialog,
+                        onTap: _currentPlaylist.isPublicFeatured ? null : _openEditPlaylistDialog,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -689,8 +706,10 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const Icon(Icons.edit, size: 16, color: Colors.white54),
+                            if (!_currentPlaylist.isPublicFeatured) ...[
+                              const SizedBox(width: 6),
+                              const Icon(Icons.edit, size: 16, color: Colors.white54),
+                            ],
                           ],
                         ),
                       ),

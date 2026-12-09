@@ -4,6 +4,7 @@ import '../models/audio_quality.dart';
 import '../models/playlist.dart';
 import '../models/track.dart';
 import '../services/audio_player_manager.dart';
+import '../services/curated_catalog.dart';
 import '../services/music_api_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../widgets/optimized_image.dart';
 import '../widgets/shimmer_skeleton.dart';
 import '../widgets/track_action_sheet.dart';
 import 'playlist_detail_view.dart';
+import 'wrapped_view.dart';
 
 class HomeView extends StatefulWidget {
   final AudioPlayerManager player;
@@ -540,14 +542,43 @@ class _HomeViewState extends State<HomeView> {
                                   listenable: widget.player,
                                   builder: (context, _) {
                                     final isLossless = widget.player.audioQuality == AudioQuality.lossless;
-                                    return Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            HapticFeedback.lightImpact();
-                                            AudioQualityModal.show(context, widget.player);
-                                          },
+                                      return Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () {
+                                              HapticFeedback.lightImpact();
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(builder: (_) => WrappedView(player: widget.player)),
+                                              );
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF1B1B28),
+                                                borderRadius: BorderRadius.circular(14),
+                                                border: Border.all(color: const Color(0xFFA1A2F7).withValues(alpha: 0.5)),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: const [
+                                                  Icon(Icons.auto_awesome, size: 12, color: Color(0xFFA1A2F7)),
+                                                  SizedBox(width: 4),
+                                                  Text(
+                                                    '2026 Wrapped',
+                                                    style: TextStyle(color: Color(0xFFA1A2F7), fontSize: 10, fontWeight: FontWeight.w900),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          GestureDetector(
+                                            onTap: () {
+                                              HapticFeedback.lightImpact();
+                                              AudioQualityModal.show(context, widget.player);
+                                            },
                                           child: AnimatedContainer(
                                             duration: const Duration(milliseconds: 220),
                                             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -627,7 +658,15 @@ class _HomeViewState extends State<HomeView> {
                       ),
                     ),
 
-                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+                  // Section 1.5: Public Featured Playlist Spotlight ("Throwback 2016 - 2018")
+                  if (_selectedFilter == 'Semua' || _selectedFilter == 'Musik' || _selectedFilter == 'Mix')
+                    SliverToBoxAdapter(
+                      child: _buildThrowbackSpotlightSection(),
+                    ),
+
+                  const SliverToBoxAdapter(child: SizedBox(height: 18)),
 
                   // Section 2: "Dibuat Untuk Kamu" (Daily Mixes & Release Radar)
                   if (_selectedFilter == 'Semua' || _selectedFilter == 'Mix' || _selectedFilter == 'Musik')
@@ -1405,6 +1444,261 @@ class _HomeViewState extends State<HomeView> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildThrowbackSpotlightSection() {
+    final publicThrowback = _playlists.firstWhere(
+      (p) => p.id == CuratedCatalog.throwbackPlaylistId,
+      orElse: () => CuratedCatalog.throwback2016To2018Playlist,
+    );
+    final previewTracks = publicThrowback.tracks.take(12).toList();
+    final covers = CuratedCatalog.throwbackCollageCovers;
+
+    void openDetail() {
+      HapticFeedback.lightImpact();
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PlaylistDetailView(
+            playlist: publicThrowback,
+            player: widget.player,
+            onPlaylistChanged: _loadHomeData,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: GestureDetector(
+            onTap: openDetail,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF1B2845), Color(0xFF171D2C), Color(0xFF141418)],
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // 2x2 Mosaic Collage Cover
+                      Container(
+                        width: 78,
+                        height: 78,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Expanded(child: OptimizedImage(imageUrl: covers[0], width: 39, height: 39)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[1], width: 39, height: 39)),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Expanded(child: OptimizedImage(imageUrl: covers[2], width: 39, height: 39)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[3], width: 39, height: 39)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryAzure.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppTheme.primaryAzure.withValues(alpha: 0.45)),
+                              ),
+                              child: const Text(
+                                '🌐 PLAYLIST PUBLIK • BEST WESTERN HITS 2016 - 2018',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: Color(0xFF60A5FA), fontSize: 9, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              publicThrowback.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: -0.4),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              publicThrowback.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, height: 1.3),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryAzure,
+                          foregroundColor: Colors.black,
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          elevation: 0,
+                        ),
+                        onPressed: () {
+                          HapticFeedback.mediumImpact();
+                          if (publicThrowback.tracks.isNotEmpty) {
+                            widget.player.playTrack(publicThrowback.tracks.first, publicThrowback.tracks);
+                          }
+                        },
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: const Text('Putar Sekarang', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900)),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        ),
+                        onPressed: () {
+                          HapticFeedback.mediumImpact();
+                          if (publicThrowback.tracks.isNotEmpty) {
+                            final shuffled = List<Track>.from(publicThrowback.tracks)..shuffle();
+                            widget.player.playTrack(shuffled.first, shuffled);
+                          }
+                        },
+                        icon: const Icon(Icons.shuffle_rounded, size: 16, color: Color(0xFF60A5FA)),
+                        label: Text(
+                          'Putar Acak (${publicThrowback.tracks.length} Lagu)',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (previewTracks.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Best Throwback 2016 - 2018 (Western Hits)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: -0.3),
+                      ),
+                      Text(
+                        'Lagu Barat / Inggris paling hits & ikonik era 2016 - 2018',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: openDetail,
+                  child: Text(
+                    'Lihat Semua (${publicThrowback.tracks.length})',
+                    style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11.5, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 168,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: previewTracks.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, idx) {
+                final track = previewTracks[idx];
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    widget.player.playTrack(track, publicThrowback.tracks);
+                  },
+                  onLongPress: () => _showTrackMenu(track),
+                  child: SizedBox(
+                    width: 120,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: OptimizedImage(
+                            imageUrl: track.artwork,
+                            width: 120,
+                            height: 120,
+                            memCacheWidth: 240,
+                            memCacheHeight: 240,
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          track.artist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 
