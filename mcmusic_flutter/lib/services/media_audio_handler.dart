@@ -97,8 +97,8 @@ class MediaAudioHandler extends BaseAudioHandler with SeekHandler {
           _mediaClickCount = 0;
           await skipToPrevious();
         } else {
-          // Wait 320ms to see if another tap occurs
-          _mediaClickTimer = Timer(const Duration(milliseconds: 320), () async {
+          // Wait 220ms to see if another tap occurs
+          _mediaClickTimer = Timer(const Duration(milliseconds: 220), () async {
             final count = _mediaClickCount;
             _mediaClickCount = 0;
             if (count == 1) {

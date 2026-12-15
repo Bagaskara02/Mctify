@@ -92,8 +92,8 @@ class MusicApiService {
     }
   }
 
-  /// Fast stream manifest resolver prioritizing progressive `muxed` (itag 18 MP4+AAC)
-  /// which streams 100% from 0:00 to end without YouTube's 1 MB (~50s) adaptive `audioOnly` 403 cutoff.
+  /// Fast stream manifest resolver prioritizing pure `audioOnly` (~3 MB M4A/AAC/Opus)
+  /// instead of 360p video+audio `muxed` (~20 MB), falling back to `muxed` only if needed.
   /// Races the top 2 YouTube clients in parallel and caches the fastest working client.
   Future<List<AudioStreamInfo>> _getFastAudioStreams(String videoId) async {
     final defaultClients = <YoutubeApiClient>[
@@ -110,7 +110,7 @@ class MusicApiService {
     // Race the first 2 candidates in parallel so the fastest client wins without waiting 5s+ sequentially
     final raceCount = orderedClients.length >= 2 ? 2 : orderedClients.length;
     final raceClients = orderedClients.take(raceCount).toList();
-    List<AudioStreamInfo>? audioOnlyFallback;
+    List<AudioStreamInfo>? muxedFallback;
     YoutubeApiClient? fallbackClient;
 
     final completer = Completer<List<AudioStreamInfo>?>();
@@ -126,15 +126,15 @@ class MusicApiService {
                 requireWatchPage: false,
               )
               .timeout(const Duration(milliseconds: 3500));
-          if (manifest.muxed.isNotEmpty) {
+          if (manifest.audioOnly.isNotEmpty) {
             _lastWorkingYtClient = client;
             if (!completer.isCompleted) {
-              completer.complete(manifest.muxed.toList());
+              completer.complete(manifest.audioOnly.toList());
             }
             return;
           }
-          if (manifest.audioOnly.isNotEmpty && audioOnlyFallback == null) {
-            audioOnlyFallback = manifest.audioOnly.toList();
+          if (manifest.muxed.isNotEmpty && muxedFallback == null) {
+            muxedFallback = manifest.muxed.toList();
             fallbackClient = client;
           }
         } catch (_) {}
@@ -146,12 +146,12 @@ class MusicApiService {
       }));
     }
 
-    final fastMuxed = await completer.future;
-    if (fastMuxed != null && fastMuxed.isNotEmpty) {
-      return fastMuxed;
+    final fastAudioOnly = await completer.future;
+    if (fastAudioOnly != null && fastAudioOnly.isNotEmpty) {
+      return fastAudioOnly;
     }
 
-    // Try any remaining clients sequentially before falling back to audioOnly
+    // Try any remaining clients sequentially before falling back to muxed
     for (final client in orderedClients.skip(raceCount)) {
       try {
         final manifest = await _sharedYt.videos.streamsClient
@@ -161,20 +161,20 @@ class MusicApiService {
               requireWatchPage: false,
             )
             .timeout(const Duration(milliseconds: 3500));
-        if (manifest.muxed.isNotEmpty) {
+        if (manifest.audioOnly.isNotEmpty) {
           _lastWorkingYtClient = client;
-          return manifest.muxed.toList();
+          return manifest.audioOnly.toList();
         }
-        if (manifest.audioOnly.isNotEmpty && audioOnlyFallback == null) {
-          audioOnlyFallback = manifest.audioOnly.toList();
+        if (manifest.muxed.isNotEmpty && muxedFallback == null) {
+          muxedFallback = manifest.muxed.toList();
           fallbackClient = client;
         }
       } catch (_) {}
     }
 
-    if (audioOnlyFallback != null && audioOnlyFallback!.isNotEmpty) {
+    if (muxedFallback != null && muxedFallback!.isNotEmpty) {
       if (fallbackClient != null) _lastWorkingYtClient = fallbackClient;
-      return audioOnlyFallback!;
+      return muxedFallback!;
     }
     return const [];
   }

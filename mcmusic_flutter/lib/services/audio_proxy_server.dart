@@ -36,7 +36,7 @@ class AudioProxyServer {
 
   static final AudioProxyServer instance = AudioProxyServer._();
 
-  static const int chunkSize = 262144; // 256 KB (~16s of 128kbps AAC audio)
+  static const int chunkSize = 131072; // 128 KB (~8s of 128kbps AAC audio for 2x faster startup)
   static const int maxCacheBytes = 24 * 1024 * 1024; // 24 MB bounded RAM LRU
 
   final String _authToken;
@@ -61,11 +61,16 @@ class AudioProxyServer {
   final Map<String, Future<Uint8List>> _inFlightChunks = <String, Future<Uint8List>>{};
 
   int _cachedBytes = 0;
+  int _streamEpoch = 0;
   HttpServer? _server;
   int? _port;
   DateTime? _lastVerifiedAt;
   Future<int>? _startingFuture;
   Future<int>? _verifyingFuture;
+
+  void abortActiveRequests() {
+    _streamEpoch++;
+  }
 
   int? get port => _port;
   bool hasEntry(String key) => _entries.containsKey(key);
@@ -408,10 +413,11 @@ class AudioProxyServer {
       });
 
       int cursor = start;
-      while (cursor <= end && !aborted) {
+      final reqEpoch = _streamEpoch;
+      while (cursor <= end && !aborted && reqEpoch == _streamEpoch) {
         final chunkIndex = cursor ~/ chunkSize;
         final chunkData = await _getChunk(entry, chunkIndex);
-        if (aborted || chunkData.isEmpty) break;
+        if (aborted || reqEpoch != _streamEpoch || chunkData.isEmpty) break;
 
         final chunkStart = chunkIndex * chunkSize;
         final sliceStart = cursor - chunkStart;

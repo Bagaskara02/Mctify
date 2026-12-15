@@ -16,9 +16,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.View
-import android.view.ViewGroup
-import android.webkit.WebView
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -28,7 +25,6 @@ class MainActivity : AudioServiceActivity() {
     private var wifiLock: WifiManager.WifiLock? = null
     private var isAudioPlaying = false
     private var screenOffReceiver: android.content.BroadcastReceiver? = null
-    private val cachedWebViews = java.util.Collections.synchronizedSet(mutableSetOf<java.lang.ref.WeakReference<WebView>>())
 
     // Network Handover Monitor (WiFi <-> Cellular smooth playback transition)
     private var wakelockChannel: MethodChannel? = null
@@ -407,51 +403,6 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    private fun collectWebViews(view: View) {
-        if (view is WebView) {
-            var alreadyCached = false
-            synchronized(cachedWebViews) {
-                for (ref in cachedWebViews) {
-                    if (ref.get() === view) {
-                        alreadyCached = true
-                        break
-                    }
-                }
-                if (!alreadyCached) {
-                    cachedWebViews.add(java.lang.ref.WeakReference(view))
-                }
-            }
-            try {
-                view.settings.mediaPlaybackRequiresUserGesture = false
-            } catch (_: Throwable) {}
-        } else if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                collectWebViews(view.getChildAt(i))
-            }
-        }
-    }
-
-    private fun notifyWebViewsForeground() {
-        try {
-            window.decorView?.let { collectWebViews(it) }
-        } catch (_: Throwable) {}
-        synchronized(cachedWebViews) {
-            val iterator = cachedWebViews.iterator()
-            while (iterator.hasNext()) {
-                val wv = iterator.next().get()
-                if (wv == null) {
-                    iterator.remove()
-                } else {
-                    try {
-                        wv.onResume()
-                        wv.resumeTimers()
-                        wv.dispatchWindowVisibilityChanged(View.VISIBLE)
-                    } catch (_: Throwable) {}
-                }
-            }
-        }
-    }
-
     private fun isWifiConnected(): Boolean {
         try {
             val cm = connectivityManager ?: (getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager) ?: return false
@@ -526,7 +477,6 @@ class MainActivity : AudioServiceActivity() {
             if (!isAudioPlaying) {
                 releasePlaybackLocks()
             }
-            window.decorView?.let { collectWebViews(it) }
         } catch (e: Throwable) {
             e.printStackTrace()
         }

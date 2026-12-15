@@ -427,5 +427,41 @@ void main() {
         expect(port3, port1);
       }, _DirectHttpOverrides());
     });
+
+    test('AudioProxyServer.abortActiveRequests cleanly aborts old epoch without breaking subsequent streams', () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final payload = Uint8List.fromList(List<int>.generate(512, (i) => i % 251));
+        final upstream = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        upstream.listen((HttpRequest req) async {
+          req.response.statusCode = HttpStatus.ok;
+          req.response.headers.contentType = ContentType('audio', 'mp4');
+          req.response.headers.set('Accept-Ranges', 'bytes');
+          req.response.contentLength = payload.length;
+          req.response.add(payload);
+          await req.response.close();
+        });
+
+        final client = HttpClient();
+        const streamKey = 'epoch_abort_test_key';
+        try {
+          AudioProxyServer.instance.abortActiveRequests();
+          final tokenizedUrl = await AudioProxyServer.instance.registerStream(
+            key: streamKey,
+            upstreamUrl: 'http://127.0.0.1:${upstream.port}/audio.m4a',
+            totalBytes: payload.length,
+            contentType: 'audio/mp4',
+          );
+          final req = await client.getUrl(Uri.parse(tokenizedUrl));
+          final res = await req.close();
+          final received = await res.fold<List<int>>([], (acc, chunk) => acc..addAll(chunk));
+          expect(res.statusCode, HttpStatus.ok);
+          expect(Uint8List.fromList(received), payload);
+        } finally {
+          AudioProxyServer.instance.invalidateEntry(streamKey);
+          client.close(force: true);
+          await upstream.close(force: true);
+        }
+      }, _DirectHttpOverrides());
+    });
   });
 }

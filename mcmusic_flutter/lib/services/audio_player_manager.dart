@@ -7,7 +7,6 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart' as ja;
-import 'package:youtube_player_iframe/youtube_player_iframe.dart' as ytp;
 import '../models/track.dart';
 import '../models/audio_quality.dart';
 import 'audio_proxy_server.dart';
@@ -24,11 +23,11 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       handleInterruptions: handleInterruptions,
       audioLoadConfiguration: const ja.AudioLoadConfiguration(
         androidLoadControl: ja.AndroidLoadControl(
-          minBufferDuration: Duration(seconds: 15),
-          maxBufferDuration: Duration(seconds: 30),
-          bufferForPlaybackDuration: Duration(milliseconds: 250),
-          bufferForPlaybackAfterRebufferDuration: Duration(milliseconds: 350),
-          backBufferDuration: Duration(seconds: 60),
+          minBufferDuration: Duration(seconds: 8),
+          maxBufferDuration: Duration(seconds: 20),
+          bufferForPlaybackDuration: Duration(milliseconds: 150),
+          bufferForPlaybackAfterRebufferDuration: Duration(milliseconds: 250),
+          backBufferDuration: Duration(seconds: 20),
         ),
         darwinLoadControl: ja.DarwinLoadControl(
           automaticallyWaitsToMinimizeStalling: false,
@@ -65,7 +64,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   final StorageService _storageService = StorageService();
   final MusicApiService _apiService = MusicApiService();
   final MediaAudioHandler? _mediaHandler;
-  ytp.YoutubePlayerController? _ytController;
 
   Track? _currentTrack;
   String? _activeNativeStreamUrl;
@@ -81,12 +79,10 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   int _currentQueueIndex = -1;
   bool _isShuffle = false;
   bool _isRepeat = false;
-  bool _isUsingYoutubeIframe = false;
   bool _isAppBackgrounded = false;
   bool _isLoadingRecommendations = false;
   bool _hasPrefetchedNextTrack = false;
   Timer? _backgroundWatchdogTimer;
-  Timer? _resumeDebounceTimer;
   Timer? _networkReconnectTimer;
   Timer? _twsReconnectDebounceTimer;
   Timer? _verifyResumeStartedTimer;
@@ -143,11 +139,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> setPlaybackSpeed(double speed) async {
     _playbackSpeed = speed;
     try {
-      if (_isUsingYoutubeIframe && _ytController != null) {
-        _ytController!.setPlaybackRate(speed);
-      } else {
-        await _player.setSpeed(speed);
-      }
+      await _player.setSpeed(speed);
     } catch (e) {
       debugPrint('Error setting playback speed: $e');
     }
@@ -183,7 +175,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   bool get isRepeat => _isRepeat;
   bool get isNetworkOnline => _isNetworkOnline;
   bool get isAppBackgrounded => _isAppBackgrounded;
-  ytp.YoutubePlayerController? get ytController => _ytController;
 
   // Sleep Timer getters
   int? get sleepTimerRemainingSeconds => _sleepTimerRemainingSeconds;
@@ -267,7 +258,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _armStandbyDeckForNextTrack() async {
-    if (_isUsingYoutubeIframe || _isArmingStandbyDeck) return;
+    if (_isArmingStandbyDeck) return;
     final nextTrack = nextTrackInQueue;
     if (nextTrack == null) return;
     await _refreshPairTransitionConfig();
@@ -330,7 +321,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _startLiveDualDeckTransition() async {
     if (_isTransitioning ||
         _isStartingTransition ||
-        _isUsingYoutubeIframe ||
         _isRepeat ||
         _sleepTimerAtTrackEnd) {
       return;
@@ -605,9 +595,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _userRequestedPause = true;
     _isPlaying = false;
     _isPreparingTrack = false;
-    try {
-      _ytController?.pauseVideo();
-    } catch (_) {}
+    AudioProxyServer.instance.abortActiveRequests();
     for (final deck in _decks) {
       try {
         await deck.stop();
@@ -661,24 +649,10 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _networkReconnectTimer = Timer(const Duration(milliseconds: 600), () {
       if (!_userRequestedPause && _currentTrack != null) {
         _acquireNativeLocks();
-        if (_isUsingYoutubeIframe && _ytController != null) {
-          final curVid = _currentTrack?.videoId;
-          if (curVid != null && curVid.isNotEmpty) {
-            final playerState = _ytController?.value.playerState;
-            if (playerState != ytp.PlayerState.playing) {
-              debugPrint('[AudioPlayerManager] Network restored: re-triggering playback at ${_position.inSeconds}s');
-              final posSec = _position.inSeconds.toDouble();
-              _ytController?.seekTo(seconds: posSec, allowSeekAhead: true);
-              _ytController?.playVideo();
-              _injectBackgroundPlaybackScripts();
-            }
-          }
-        } else {
-          if (!_player.playing) {
-            unawaited(_player.play().catchError((e) {
-              debugPrint('[AudioPlayerManager] Network reconnect play() error: $e');
-            }));
-          }
+        if (!_player.playing) {
+          unawaited(_player.play().catchError((e) {
+            debugPrint('[AudioPlayerManager] Network reconnect play() error: $e');
+          }));
         }
       }
     });
@@ -696,19 +670,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  void _scheduleBackgroundResume() {
-    _resumeDebounceTimer?.cancel();
-    _resumeDebounceTimer = Timer(const Duration(milliseconds: 40), () {
-      if (!_userRequestedPause && _currentTrack != null && _isUsingYoutubeIframe) {
-        debugPrint('[AudioPlayerManager] Auto-resume triggering...');
-        _acquireNativeLocks();
-        _setJsUserRequestedPause(false);
-        _injectBackgroundPlaybackScripts();
-        _ytController?.playVideo();
-      }
-    });
-  }
-
   void _startWatchdog() {
     _backgroundWatchdogTimer?.cancel();
     _trackStartTime = DateTime.now().subtract(_position);
@@ -717,78 +678,37 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       // CRITICAL: Strictly guard against ghost auto-resuming when user intentionally paused
       if (_userRequestedPause || !_isPlaying || _isPreparingTrack || _isRecovering) return;
       if (_currentTrack != null && _isNetworkOnline) {
-        if (_isUsingYoutubeIframe && _ytController != null) {
-          final playerState = _ytController?.value.playerState;
-
-          // 1. Resume if unexpectedly paused by OS while screen is off and user DID NOT request pause
-          if (playerState == ytp.PlayerState.paused && !_userRequestedPause && _isPlaying) {
-            debugPrint('[AudioPlayerManager] Watchdog: unexpected pause detected, auto-resuming...');
-            _acquireNativeLocks();
-            _setJsUserRequestedPause(false);
-            _injectBackgroundPlaybackScripts();
-            _ytController?.playVideo();
+        // Native ExoPlayer/AVPlayer check: stuck at 0s detector & recovery
+        if (!_player.playing &&
+            !_userRequestedPause &&
+            _player.processingState == ja.ProcessingState.ready) {
+          debugPrint('[AudioPlayerManager] Watchdog: native player paused unexpectedly while ready, auto-resuming...');
+          _acquireNativeLocks();
+          _player.play();
+        } else if (_isPlaying && !_userRequestedPause && _position == Duration.zero) {
+          final now = DateTime.now();
+          final elapsed = now.difference(_trackStartTime ?? now);
+          if (elapsed.inSeconds >= 4 && _networkRetryCount < 2) {
+            debugPrint('[AudioPlayerManager] Watchdog: stuck at 0:00 for ${elapsed.inSeconds}s, auto-recovering...');
+            _isPreparingTrack = false;
+            _handlePlaybackNetworkError(_currentTrack, 'Stuck at 0:00', _playGeneration);
+          }
+        } else if (_duration > Duration.zero && _duration.inSeconds > 10) {
+          final now = DateTime.now();
+          final elapsed = now.difference(_trackStartTime ?? now);
+          if (elapsed.inSeconds >= _duration.inSeconds + 15 &&
+              _position >= _duration - const Duration(seconds: 5)) {
+            debugPrint('[AudioPlayerManager] Watchdog: native player finished near end. Advancing...');
+            _trackStartTime = DateTime.now();
+            if (_sleepTimerAtTrackEnd) {
+              _triggerSleepTimerStop();
+            } else if (_isRepeat) {
+              seek(Duration.zero);
+              _player.play();
+            } else {
+              next();
+            }
             return;
-          }
-
-          // 2. Safe Wall-clock track completion detector:
-          // CRITICAL: NEVER cut off or advance a song while it is actively playing!
-          if (playerState == ytp.PlayerState.playing) {
-            // Song is actively playing! User is vibing! NEVER interrupt!
-            return;
-          }
-
-          if (_duration > Duration.zero && _duration.inSeconds > 10) {
-            final now = DateTime.now();
-            final elapsed = now.difference(_trackStartTime ?? now);
-            // Must have exceeded full duration AND be stalled near the end
-            if (elapsed.inSeconds >= _duration.inSeconds + 15 &&
-                _position >= _duration - const Duration(seconds: 5)) {
-              debugPrint('[AudioPlayerManager] Watchdog: track finished near end (${elapsed.inSeconds}s / ${_duration.inSeconds}s). Advancing...');
-              _trackStartTime = DateTime.now();
-              if (_sleepTimerAtTrackEnd) {
-                _triggerSleepTimerStop();
-              } else if (_isRepeat) {
-                _ytController?.seekTo(seconds: 0);
-                _ytController?.playVideo();
-              } else {
-                next();
-              }
-              return;
-            }
-          }
-        } else {
-          // Native ExoPlayer/AVPlayer check: stuck at 0s detector & recovery
-          if (!_player.playing &&
-              !_userRequestedPause &&
-              _player.processingState == ja.ProcessingState.ready) {
-            debugPrint('[AudioPlayerManager] Watchdog: native player paused unexpectedly while ready, auto-resuming...');
-            _acquireNativeLocks();
-            _player.play();
-          } else if (_isPlaying && !_userRequestedPause && _position == Duration.zero) {
-            final now = DateTime.now();
-            final elapsed = now.difference(_trackStartTime ?? now);
-            if (elapsed.inSeconds >= 4 && _networkRetryCount < 2) {
-              debugPrint('[AudioPlayerManager] Watchdog: stuck at 0:00 for ${elapsed.inSeconds}s, auto-recovering...');
-              _isPreparingTrack = false;
-              _handlePlaybackNetworkError(_currentTrack, 'Stuck at 0:00', _playGeneration);
-            }
-          } else if (_duration > Duration.zero && _duration.inSeconds > 10) {
-            final now = DateTime.now();
-            final elapsed = now.difference(_trackStartTime ?? now);
-            if (elapsed.inSeconds >= _duration.inSeconds + 15 &&
-                _position >= _duration - const Duration(seconds: 5)) {
-              debugPrint('[AudioPlayerManager] Watchdog: native player finished near end. Advancing...');
-              _trackStartTime = DateTime.now();
-              if (_sleepTimerAtTrackEnd) {
-                _triggerSleepTimerStop();
-              } else if (_isRepeat) {
-                seek(Duration.zero);
-                _player.play();
-              } else {
-                next();
-              }
-              return;
-            }
           }
         }
       }
@@ -798,8 +718,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   void _stopWatchdog() {
     _backgroundWatchdogTimer?.cancel();
     _backgroundWatchdogTimer = null;
-    _resumeDebounceTimer?.cancel();
-    _resumeDebounceTimer = null;
   }
 
   @override
@@ -810,13 +728,8 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       _isAppBackgrounded = true;
       _lastBackgroundTime = DateTime.now();
       _hadExternalAudioWhenBackgrounded = _connectedExternalDeviceIds.isNotEmpty;
-      unawaited(_persistPlaybackSession(force: true));
       if (!_userRequestedPause && _isPlaying) {
         _acquireNativeLocks();
-        if (_isUsingYoutubeIframe) {
-          _injectBackgroundPlaybackScripts();
-          _ytController?.playVideo();
-        }
       }
     } else if (state == AppLifecycleState.resumed) {
       _isAppBackgrounded = false;
@@ -845,9 +758,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       if (!_userRequestedPause && _isPlaying) {
         _acquireNativeLocks();
-        if (_isUsingYoutubeIframe) {
-          _injectBackgroundPlaybackScripts();
-        } else if (!_player.playing && !_resumeInFlight && _currentTrack != null) {
+        if (!_player.playing && !_resumeInFlight && _currentTrack != null) {
           unawaited(resumePlayback(reason: 'lifecycle_resumed_playing'));
         }
       }
@@ -878,227 +789,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  void _setJsUserRequestedPause(bool requested) {
-    try {
-      _ytController?.webViewController.runJavaScript(
-        'window.__userRequestedPause = $requested;'
-      );
-    } catch (_) {}
-  }
-
-  void _setJsLoadingTrack(bool loading) {
-    try {
-      _ytController?.webViewController.runJavaScript(
-        'window.__isLoadingTrack = $loading;'
-      );
-    } catch (_) {}
-  }
-
-  Future<void> _injectBackgroundPlaybackScripts() async {
-    try {
-      final controller = _ytController?.webViewController;
-      if (controller == null) return;
-      await controller.runJavaScript('''
-        (function() {
-          window.__userRequestedPause = ${_userRequestedPause ? 'true' : 'false'};
-
-          // 1. Thermal & Battery optimization: ensure lightweight video decoding
-          try {
-            if (typeof player !== 'undefined' && player && typeof player.setPlaybackQuality === 'function') {
-              player.setPlaybackQuality('small');
-            }
-          } catch(e) {}
-
-          // 2. Spoof visibility properties & block blur/pagehide/visibilitychange pause triggers
-          if (!window.__visibilityPatched) {
-            window.__visibilityPatched = true;
-            try {
-              Object.defineProperty(document, 'hidden', { get: function() { return false; }, configurable: true });
-              Object.defineProperty(document, 'visibilityState', { get: function() { return 'visible'; }, configurable: true });
-              Object.defineProperty(document, 'webkitVisibilityState', { get: function() { return 'visible'; }, configurable: true });
-            } catch(e) {}
-
-            try {
-              Document.prototype.hasFocus = function() { return true; };
-            } catch(e) {}
-
-            window.addEventListener('visibilitychange', function(e) {
-              e.stopImmediatePropagation();
-            }, true);
-            document.addEventListener('visibilitychange', function(e) {
-              e.stopImmediatePropagation();
-            }, true);
-            window.addEventListener('pagehide', function(e) {
-              e.stopImmediatePropagation();
-            }, true);
-            window.addEventListener('blur', function(e) {
-              e.stopImmediatePropagation();
-            }, true);
-          }
-
-          // 3. Intercept HTMLMediaElement.prototype.pause (Zero Jeda on Screen Off / Background!)
-          // If the pause was not explicitly requested by user in McMusic, completely drop the pause call.
-          if (!window.__pausePatched) {
-            window.__pausePatched = true;
-            try {
-              var origPause = HTMLMediaElement.prototype.pause;
-              HTMLMediaElement.prototype.pause = function() {
-                if (window.__userRequestedPause) {
-                  return origPause.apply(this, arguments);
-                }
-                // Dropped unsolicited pause from OS screen off or Chromium visibility change
-                return;
-              };
-            } catch(e) {}
-          }
-
-          // 4. Instant auto-resume on unexpected media pause
-          function protectVideo(v) {
-            if (!v || v.__bgProtected) return;
-            v.__bgProtected = true;
-
-            try {
-              v.removeAttribute('disableRemotePlayback');
-            } catch(e) {}
-
-            v.addEventListener('pause', function(e) {
-              if (v.ended || (v.duration && v.currentTime >= v.duration - 0.5)) return;
-              if (!window.__userRequestedPause && !window.__isLoadingTrack) {
-                e.stopImmediatePropagation();
-                try {
-                  var p = v.play();
-                  if (p && typeof p.catch === 'function') p.catch(function(){});
-                } catch(_) {}
-              }
-            }, true);
-          }
-
-          try {
-            document.querySelectorAll('video').forEach(protectVideo);
-          } catch(e) {}
-
-          if (!window.__videoObserver && window.MutationObserver) {
-            try {
-              window.__videoObserver = new MutationObserver(function() {
-                document.querySelectorAll('video').forEach(protectVideo);
-              });
-              window.__videoObserver.observe(document.documentElement, { childList: true, subtree: true });
-            } catch(e) {}
-          }
-
-          // 4. Auto-recover immediately on network handover (WiFi <-> Cellular)
-          if (!window.__networkHooked) {
-            window.__networkHooked = true;
-            window.addEventListener('online', function() {
-              console.log('[McMusic] WebView online event detected');
-              if (!window.__userRequestedPause) {
-                setTimeout(function() {
-                  try {
-                    if (typeof player !== 'undefined' && player) {
-                      var cur = player.getCurrentTime() || 0;
-                      player.seekTo(cur, true);
-                      player.playVideo();
-                    }
-                  } catch(_) {}
-                }, 400);
-              }
-            });
-          }
-        })();
-      ''');
-    } catch (_) {}
-  }
-
-  void _ensureYoutubeInitialized() {
-    if (_ytController != null) return;
-    try {
-      const params = ytp.YoutubePlayerParams(
-        showControls: false,
-        showFullscreenButton: false,
-        mute: false,
-        enableCaption: false,
-        showVideoAnnotations: false,
-        playsInline: true,
-      );
-
-      _ytController = ytp.YoutubePlayerController(
-        params: params,
-      );
-      _ytController!.initWithParams(params: params);
-
-      _ytController!.listen((value) {
-        if (!_isUsingYoutubeIframe) return;
-
-        // Failsafe recovery if video is unplayable or embed restricted
-        if (value.hasError) {
-          debugPrint('[AudioPlayerManager] YouTube Iframe Error: ${value.error} for "${_currentTrack?.title}"');
-          _handlePlaybackNetworkError(_currentTrack, 'Iframe error: ${value.error}', _playGeneration);
-          return;
-        }
-
-        if (value.playerState == ytp.PlayerState.playing) {
-          _networkRetryCount = 0;
-          _isPlaying = true;
-          _userRequestedPause = false;
-          _setJsLoadingTrack(false);
-          _acquireNativeLocks();
-          _setJsUserRequestedPause(false);
-          _injectBackgroundPlaybackScripts();
-          _startWatchdog();
-        } else if (value.playerState == ytp.PlayerState.paused) {
-          if (_userRequestedPause) {
-            _isPlaying = false;
-          } else if (!_userRequestedPause && _currentTrack != null) {
-            // Unsolicited pause (e.g. OS screen off): resume IMMEDIATELY with 0ms delay!
-            _acquireNativeLocks();
-            _setJsUserRequestedPause(false);
-            _injectBackgroundPlaybackScripts();
-            _ytController?.playVideo();
-          }
-        } else if (value.playerState == ytp.PlayerState.cued) {
-          if (!_userRequestedPause && _currentTrack != null) {
-            _scheduleBackgroundResume();
-          }
-        }
-
-        if (value.metaData.duration > Duration.zero) {
-          _duration = value.metaData.duration;
-        }
-        _syncMediaHandler();
-        notifyListeners();
-
-        if (value.playerState == ytp.PlayerState.ended) {
-          debugPrint('[AudioPlayerManager] YouTube Player: track ended naturally!');
-          if (_sleepTimerAtTrackEnd) {
-            _triggerSleepTimerStop();
-          } else if (_isRepeat) {
-            _ytController!.seekTo(seconds: 0);
-            _ytController!.playVideo();
-          } else {
-            next();
-          }
-        }
-      });
-
-      _ytController!.videoStateStream.listen((state) {
-        if (!_isUsingYoutubeIframe) return;
-        _position = state.position;
-        _syncMediaHandler();
-        notifyListeners();
-
-        // Gapless Pre-fetch: pre-cache next track 25 seconds before current song ends
-        if (_duration.inSeconds > 25 &&
-            state.position.inSeconds >= _duration.inSeconds - 25 &&
-            !_hasPrefetchedNextTrack) {
-          _hasPrefetchedNextTrack = true;
-          _prefetchNextTrackStream();
-        }
-      });
-    } catch (e) {
-      debugPrint('YouTube controller init error: $e');
-    }
-  }
-
   Future<void> _handlePlaybackNetworkError(Track? track, String reason, [int? expectedGen]) async {
     final gen = expectedGen ?? _playGeneration;
     if (track == null || _isRecovering || gen != _playGeneration) return;
@@ -1108,7 +798,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     // If stutter/error happens right at track start (<= 2s), avoid seeking back into byte-0 loop; escalate straight to clean re-resolve!
-    if (!_isUsingYoutubeIframe && _position.inSeconds <= 2) {
+    if (_position.inSeconds <= 2) {
       _networkRetryCount = 0;
       await _handlePlaybackFailure(track, reason, gen);
       return;
@@ -1121,25 +811,14 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       await Future.delayed(const Duration(milliseconds: 900));
 
       if (gen != _playGeneration || _currentTrack?.id != track.id || _userRequestedPause) return;
-      if (!_isUsingYoutubeIframe) {
-        try {
-          await _player.seek(_position);
-          unawaited(_player.play().catchError((e) {
-            debugPrint('[AudioPlayerManager] Network retry play() error: $e');
-          }));
-          return;
-        } catch (_) {}
-      } else {
-        final currentVid = track.videoId;
-        if (currentVid != null && currentVid.isNotEmpty && _ytController != null) {
-          try {
-            _ytController?.seekTo(seconds: _position.inSeconds.toDouble(), allowSeekAhead: true);
-            _ytController?.playVideo();
-            _injectBackgroundPlaybackScripts();
-            return;
-          } catch (_) {}
-        }
-      }
+      try {
+        await _player.seek(_position);
+        await _player.setVolume(1.0);
+        unawaited(_player.play().catchError((e) {
+          debugPrint('[AudioPlayerManager] Network retry play() error: $e');
+        }));
+        return;
+      } catch (_) {}
     }
 
     // 2. Escalate to alternative clean stream resolution
@@ -1177,13 +856,11 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       if (altStream != null && altStream.isNotEmpty && !MusicApiService.isPreviewUrl(altStream)) {
         debugPrint('[AudioPlayerManager] Recovery: alternative native ExoPlayer stream resolved for "${track.title}"');
-        _isUsingYoutubeIframe = false;
         _isPlaying = true;
         _userRequestedPause = false;
         try {
-          _ytController?.pauseVideo();
+          await _player.pause();
         } catch (_) {}
-        await _player.stop();
         if (gen != _playGeneration) {
           _isRecovering = false;
           return;
@@ -1205,6 +882,9 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           _isRecovering = false;
           return;
         }
+        try {
+          await _player.setVolume(1.0);
+        } catch (_) {}
         unawaited(_player.play().catchError((e) {
           debugPrint('[AudioPlayerManager] Recovery play() error: $e');
         }));
@@ -1219,46 +899,8 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
 
-      // 2. Fallback to alternative YouTube video ID if native stream resolution fails
-      final altVideoId = await _apiService.resolveVideoId(
-        track.title,
-        track.artist,
-        track.duration,
-        _failedVideoIds,
-      );
-      if (gen != _playGeneration) {
-        _isRecovering = false;
-        return;
-      }
-
-      if (altVideoId != null && altVideoId.isNotEmpty && !_failedVideoIds.contains(altVideoId)) {
-        _ensureYoutubeInitialized();
-        debugPrint('[AudioPlayerManager] Recovery: alternative videoId resolved ($altVideoId) for "${track.title}"');
-        _currentTrack = track.copyWith(videoId: altVideoId);
-        _isUsingYoutubeIframe = true;
-        _isPlaying = true;
-        _userRequestedPause = false;
-        try {
-          await _player.stop();
-        } catch (_) {}
-        if (gen != _playGeneration) {
-          _isRecovering = false;
-          return;
-        }
-        _isPreparingTrack = false;
-        _ytController?.loadVideoById(videoId: altVideoId);
-        _ytController?.playVideo();
-        _injectBackgroundPlaybackScripts();
-        _acquireNativeLocks();
-        _startWatchdog();
-        _syncMediaHandler();
-        notifyListeners();
-        _isRecovering = false;
-        return;
-      }
-
-      // 3. If all sources failed for this track, advance gracefully ONLY if still active generation
-      debugPrint('[AudioPlayerManager] Recovery: all sources exhausted for "${track.title}". Auto-advancing...');
+      // 2. If all native sources failed for this track, advance gracefully ONLY if still active generation
+      debugPrint('[AudioPlayerManager] Recovery: all native sources exhausted for "${track.title}". Auto-advancing...');
       _isRecovering = false;
       _isPreparingTrack = false;
       if (gen == _playGeneration && _queue.length > 1) {
@@ -1430,35 +1072,33 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       deck.playerStateStream.listen((state) {
         if (deckIdx != _activeDeckIndex) return;
-        if (!_isUsingYoutubeIframe) {
-          // Ignore transient idle/stopped states while a new track is preparing (prevents lockscreen flicker & stutter)
-          if (_isPreparingTrack && state.processingState != ja.ProcessingState.ready && !state.playing) {
+        // Ignore transient idle/stopped states while a new track is preparing (prevents lockscreen flicker & stutter)
+        if (_isPreparingTrack && state.processingState != ja.ProcessingState.ready && !state.playing) {
+          return;
+        }
+        if (state.processingState == ja.ProcessingState.ready && _isPreparingTrack) {
+          _isPreparingTrack = false;
+        }
+        _isPlaying = state.playing || (_isTransitioning && _standbyPlayer.playing);
+        _syncMediaHandler();
+        notifyListeners();
+
+        if (!_isPreparingTrack && !_resumeInFlight && state.processingState == ja.ProcessingState.completed) {
+          if (_isTransitioning) {
+            unawaited(_completeLiveDualDeckTransition(_transitionSessionId));
             return;
           }
-          if (state.processingState == ja.ProcessingState.ready && _isPreparingTrack) {
-            _isPreparingTrack = false;
-          }
-          _isPlaying = state.playing || (_isTransitioning && _standbyPlayer.playing);
-          _syncMediaHandler();
-          notifyListeners();
-
-          if (!_isPreparingTrack && !_resumeInFlight && state.processingState == ja.ProcessingState.completed) {
-            if (_isTransitioning) {
-              unawaited(_completeLiveDualDeckTransition(_transitionSessionId));
-              return;
-            }
-            debugPrint('[AudioPlayerManager] onPlayerComplete: Track finished naturally!');
-            if (_sleepTimerAtTrackEnd) {
-              _triggerSleepTimerStop();
-            } else if (_isRepeat) {
-              unawaited(seek(Duration.zero).then((_) {
-                return _player.play().catchError((e) {
-                  debugPrint('[AudioPlayerManager] Repeat play() error: $e');
-                });
-              }));
-            } else {
-              next();
-            }
+          debugPrint('[AudioPlayerManager] onPlayerComplete: Track finished naturally!');
+          if (_sleepTimerAtTrackEnd) {
+            _triggerSleepTimerStop();
+          } else if (_isRepeat) {
+            unawaited(seek(Duration.zero).then((_) {
+              return _player.play().catchError((e) {
+                debugPrint('[AudioPlayerManager] Repeat play() error: $e');
+              });
+            }));
+          } else {
+            next();
           }
         }
       });
@@ -1467,55 +1107,53 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       int lastMediaSyncMs = -1;
       deck.positionStream.listen((pos) {
         if (deckIdx != _activeDeckIndex) return;
-        if (!_isUsingYoutubeIframe) {
-          if (_isPreparingTrack && pos == Duration.zero && _position > const Duration(seconds: 2)) {
-            return;
+        if (_isPreparingTrack && pos == Duration.zero && _position > const Duration(seconds: 2)) {
+          return;
+        }
+        _position = pos;
+        if ((pos.inMilliseconds - lastNotifiedMs).abs() >= 500 || pos == Duration.zero) {
+          lastNotifiedMs = pos.inMilliseconds;
+          if ((pos.inMilliseconds - lastMediaSyncMs).abs() >= 5000 || pos == Duration.zero) {
+            lastMediaSyncMs = pos.inMilliseconds;
+            _syncMediaHandler();
           }
-          _position = pos;
-          if ((pos.inMilliseconds - lastNotifiedMs).abs() >= 500 || pos == Duration.zero) {
-            lastNotifiedMs = pos.inMilliseconds;
-            if ((pos.inMilliseconds - lastMediaSyncMs).abs() >= 5000 || pos == Duration.zero) {
-              lastMediaSyncMs = pos.inMilliseconds;
-              _syncMediaHandler();
-            }
-            notifyListeners();
-          }
+          notifyListeners();
+        }
 
-          // Gapless Pre-fetch & Standby Deck Arming (35s before track end)
-          if (_duration.inSeconds > 20 &&
-              pos.inSeconds >= max(3, _duration.inSeconds - 35) &&
-              !_hasPrefetchedNextTrack) {
-            _hasPrefetchedNextTrack = true;
-            _prefetchNextTrackStream();
-            unawaited(_armStandbyDeckForNextTrack());
-          }
+        // Gapless Pre-fetch & Standby Deck Arming (35s before track end)
+        if (_duration.inSeconds > 20 &&
+            pos.inSeconds >= max(3, _duration.inSeconds - 35) &&
+            !_hasPrefetchedNextTrack) {
+          _hasPrefetchedNextTrack = true;
+          _prefetchNextTrackStream();
+          unawaited(_armStandbyDeckForNextTrack());
+        }
 
-          // Live Dual-Deck Crossfade Trigger
-          if (!_isTransitioning &&
-              !_isStartingTransition &&
-              !_isRepeat &&
-              !_sleepTimerAtTrackEnd &&
-              _activePairTransitionConfig.enabled &&
-              _duration.inSeconds > 20 &&
-              nextTrackInQueue != null) {
-            final remainingSec = (_duration.inMilliseconds - pos.inMilliseconds) / 1000.0;
-            final triggerSec = (_activePairTransitionConfig.durationSec +
-                    max(0.0, -_activePairTransitionConfig.outroOffsetSec))
-                .clamp(1.2, 32.0);
-            final currentSec = pos.inMilliseconds / 1000.0;
-            final isCuratedPair = StorageService.isAintInLaToCloseToMe(_currentTrack, nextTrackInQueue);
-            final isTrigger = (remainingSec > 0.3 && remainingSec <= triggerSec) ||
-                (isCuratedPair && currentSec >= 152.5 && remainingSec > 0.7);
-            if (isTrigger) {
-              unawaited(_startLiveDualDeckTransition());
-            }
+        // Live Dual-Deck Crossfade Trigger
+        if (!_isTransitioning &&
+            !_isStartingTransition &&
+            !_isRepeat &&
+            !_sleepTimerAtTrackEnd &&
+            _activePairTransitionConfig.enabled &&
+            _duration.inSeconds > 20 &&
+            nextTrackInQueue != null) {
+          final remainingSec = (_duration.inMilliseconds - pos.inMilliseconds) / 1000.0;
+          final triggerSec = (_activePairTransitionConfig.durationSec +
+                  max(0.0, -_activePairTransitionConfig.outroOffsetSec))
+              .clamp(1.2, 32.0);
+          final currentSec = pos.inMilliseconds / 1000.0;
+          final isCuratedPair = StorageService.isAintInLaToCloseToMe(_currentTrack, nextTrackInQueue);
+          final isTrigger = (remainingSec > 0.3 && remainingSec <= triggerSec) ||
+              (isCuratedPair && currentSec >= 152.5 && remainingSec > 0.7);
+          if (isTrigger) {
+            unawaited(_startLiveDualDeckTransition());
           }
         }
       });
 
       deck.durationStream.listen((dur) {
         if (deckIdx != _activeDeckIndex) return;
-        if (!_isUsingYoutubeIframe && dur != null) {
+        if (dur != null) {
           _duration = dur;
           if (_currentTrack != null) {
             _mediaHandler?.updateTrack(_currentTrack!, dur);
@@ -1527,9 +1165,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       deck.bufferedPositionStream.listen((buffered) {
         if (deckIdx != _activeDeckIndex) return;
-        if (!_isUsingYoutubeIframe) {
-          _mediaHandler?.updateBufferedPosition(buffered);
-        }
+        _mediaHandler?.updateBufferedPosition(buffered);
       });
 
       deck.playbackEventStream.listen((event) {
@@ -1538,7 +1174,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         if (deckIdx != _activeDeckIndex) return;
         debugPrint('[AudioPlayerManager] Native ExoPlayer stream error: $err');
         // Drop stale socket/interrupt errors while switching or preparing a different song
-        if (!_isUsingYoutubeIframe && !_isPreparingTrack && !_userRequestedPause && _currentTrack != null) {
+        if (!_isPreparingTrack && !_userRequestedPause && _currentTrack != null) {
           _handlePlaybackNetworkError(_currentTrack, 'Native stream error: $err', _playGeneration);
         }
       });
@@ -1582,12 +1218,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _userRequestedPause = true;
     _stopWatchdog();
     _releaseNativeLocks();
-    if (_isUsingYoutubeIframe) {
-      _setJsUserRequestedPause(true);
-      _ytController?.pauseVideo();
-    } else {
-      _player.pause();
-    }
+    _player.pause();
     _isPlaying = false;
     _syncMediaHandler();
     notifyListeners();
@@ -1778,16 +1409,16 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _networkRetryCount = 0;
     MusicApiService.isPrimaryLoadActive = true;
 
-    // 1. Immediately silence & stop previous song BEFORE network fetch so old audio cannot leak or resume during skip
-    if (_isUsingYoutubeIframe && _ytController != null) {
-      try {
-        _setJsLoadingTrack(true);
-        _setJsUserRequestedPause(true);
-        _ytController?.pauseVideo();
-      } catch (_) {}
+    // 1. Immediately abort old proxy downloads, mute & pause BOTH decks BEFORE network fetch
+    //    so old audio stops instantaneously (<10ms) and NEVER keeps playing while the next song resolves!
+    AudioProxyServer.instance.abortActiveRequests();
+    for (final deck in _decks) {
+      unawaited(deck.setVolume(0.0).catchError((_) {}));
     }
     try {
-      unawaited(_player.stop().catchError((_) {}));
+      await Future.wait(
+        _decks.map((d) => d.pause().catchError((_) {})),
+      ).timeout(const Duration(milliseconds: 250));
     } catch (_) {}
 
     // 2. INSTANT UI & LOCKSCREEN UPDATE (0ms Perceived Latency)
@@ -1866,7 +1497,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           !MusicApiService.isPreviewUrl(track.audioUrl) &&
           !track.audioUrl.contains('googlevideo.com')) {
         debugPrint('[AudioPlayerManager] Playing direct audio stream via Native ExoPlayer');
-        _isUsingYoutubeIframe = false;
         unawaited(AudioSession.instance.then((s) => s.setActive(true)).catchError((_) => false));
         _activeNativeStreamUrl = track.audioUrl;
         final audioSource = ja.AudioSource.uri(
@@ -1882,6 +1512,9 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         );
         if (gen != _playGeneration) return;
         MusicApiService.isPrimaryLoadActive = false;
+        try {
+          await _player.setVolume(1.0);
+        } catch (_) {}
         unawaited(_player.play().catchError((e) {
           debugPrint('[AudioPlayerManager] Direct play() error: $e');
         }));
@@ -1916,7 +1549,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
             directStreamUrl.isNotEmpty &&
             !MusicApiService.isPreviewUrl(directStreamUrl)) {
           debugPrint('[AudioPlayerManager] Playing full song via Native ExoPlayer: "${track.title}" (gen=$gen)');
-          _isUsingYoutubeIframe = false;
           unawaited(AudioSession.instance.then((s) => s.setActive(true)).catchError((_) => false));
           _activeNativeStreamUrl = directStreamUrl;
           final audioSource = ja.AudioSource.uri(
@@ -1932,6 +1564,9 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           );
           if (gen != _playGeneration) return;
           MusicApiService.isPrimaryLoadActive = false;
+          try {
+            await _player.setVolume(1.0);
+          } catch (_) {}
           unawaited(_player.play().catchError((e) {
             debugPrint('[AudioPlayerManager] Native play() error: $e');
           }));
@@ -1953,61 +1588,13 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         }
       } catch (streamErr) {
         if (gen != _playGeneration) return;
-        debugPrint('[AudioPlayerManager] Native ExoPlayer stream resolution error: $streamErr. Falling back to YouTube Engine...');
-      }
-
-      // Step C: Fallback to YouTube Player Engine if native stream resolution fails
-      String? videoId = track.videoId;
-      if (videoId == null || videoId.isEmpty || _failedVideoIds.contains(videoId)) {
-        videoId = await _apiService.resolveVideoId(track.title, track.artist, track.duration, _failedVideoIds);
-        if (gen != _playGeneration) return;
-        if (videoId != null && videoId.isNotEmpty) {
-          track = track.copyWith(videoId: videoId);
-          _currentTrack = track;
-        }
-      }
-
-      if (gen != _playGeneration) return;
-      if (videoId != null && videoId.isNotEmpty) {
-        _ensureYoutubeInitialized();
-      }
-      if (videoId != null && videoId.isNotEmpty && _ytController != null) {
-        MusicApiService.isPrimaryLoadActive = false;
-        debugPrint('[AudioPlayerManager] Playing full song via YouTube Engine fallback: videoId=$videoId (gen=$gen)');
-        _isUsingYoutubeIframe = true;
-        _activeNativeStreamUrl = null;
-        _isPlaying = true;
-        _userRequestedPause = false;
-        _needsStreamRefreshOnResume = false;
-        try {
-          await _player.stop();
-        } catch (_) {}
-        if (gen != _playGeneration) return;
-        _isPreparingTrack = false;
-        _setJsLoadingTrack(true);
-        _ytController!.loadVideoById(
-          videoId: videoId,
-          startSeconds: initialPosition > Duration.zero ? initialPosition.inSeconds.toDouble() : null,
-        );
-        if (_playbackSpeed != 1.0) {
-          try {
-            _ytController!.setPlaybackRate(_playbackSpeed);
-          } catch (_) {}
-        }
-        _setJsUserRequestedPause(false);
-        _injectBackgroundPlaybackScripts();
-        _acquireNativeLocks();
-        _startWatchdog();
-        _syncMediaHandler();
-        notifyListeners();
-        _prefetchNextTrackStream();
-        return;
+        debugPrint('[AudioPlayerManager] Native ExoPlayer stream resolution error: $streamErr');
       }
 
       if (gen != _playGeneration) return;
       MusicApiService.isPrimaryLoadActive = false;
-      // Step D: Resolution could not find stream/videoId — stop loading spinner gracefully
-      debugPrint('[AudioPlayerManager] Could not resolve stream or videoId for "${track.title}". Keeping selection.');
+      // Step C: Resolution could not find native stream — stop loading spinner gracefully
+      debugPrint('[AudioPlayerManager] Could not resolve native stream for "${track.title}". Keeping selection.');
       _isPreparingTrack = false;
       _isPlaying = false;
       _syncMediaHandler();
@@ -2046,23 +1633,14 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _lastPauseTime = DateTime.now();
     _stopWatchdog();
     _releaseNativeLocks();
-    _resumeDebounceTimer?.cancel();
 
-    if (_isUsingYoutubeIframe && _ytController != null) {
-      _setJsUserRequestedPause(true);
-      try {
-        _ytController!.pauseVideo();
-      } catch (_) {}
-    } else {
-      try {
-        await _player.pause().timeout(const Duration(seconds: 3));
-      } catch (_) {}
-    }
+    try {
+      await _player.pause().timeout(const Duration(seconds: 3));
+    } catch (_) {}
 
     _isPlaying = false;
     _syncMediaHandler();
     notifyListeners();
-    unawaited(_persistPlaybackSession(force: true));
   }
 
   Future<void> resumePlayback({String reason = 'user'}) async {
@@ -2095,32 +1673,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         await session.setActive(true);
       } catch (_) {}
       _acquireNativeLocks();
-
-      if (_isUsingYoutubeIframe && _ytController != null) {
-        final pauseRef = _lastPauseTime ?? _lastBackgroundTime;
-        final pausedSeconds = pauseRef != null
-            ? DateTime.now().difference(pauseRef).inSeconds
-            : 0;
-        _lastPauseTime = null;
-        final vid = track.videoId;
-        if (vid != null && vid.isNotEmpty && (_needsStreamRefreshOnResume || pausedSeconds >= 120)) {
-          await _playTrackInternal(track, initialPosition: resumePos, forceFreshStream: true);
-          return;
-        }
-        _needsStreamRefreshOnResume = false;
-        _trackStartTime = DateTime.now().subtract(resumePos);
-        _setJsUserRequestedPause(false);
-        if (resumePos > const Duration(seconds: 1)) {
-          _ytController!.seekTo(seconds: resumePos.inSeconds.toDouble(), allowSeekAhead: true);
-        }
-        _ytController!.playVideo();
-        _isPlaying = true;
-        _injectBackgroundPlaybackScripts();
-        _startWatchdog();
-        _syncMediaHandler();
-        notifyListeners();
-        return;
-      }
 
       final pauseRef = _lastPauseTime ?? _lastBackgroundTime;
       final pausedSeconds = pauseRef != null
@@ -2170,6 +1722,9 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       final int expectedGen = _playGeneration;
       final Duration expectedPos = resumePos;
+      try {
+        await _player.setVolume(1.0);
+      } catch (_) {}
       unawaited(_player.play().catchError((e) {
         debugPrint('[AudioPlayerManager] resumePlayback play() error: $e');
         if (expectedGen == _playGeneration && !_userRequestedPause && _currentTrack != null) {
@@ -2179,7 +1734,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
       _verifyResumeStartedTimer?.cancel();
       _verifyResumeStartedTimer = Timer(const Duration(seconds: 3), () {
-        if (expectedGen != _playGeneration || _userRequestedPause || _isPreparingTrack || _isUsingYoutubeIframe) {
+        if (expectedGen != _playGeneration || _userRequestedPause || _isPreparingTrack) {
           return;
         }
         final bool stuck = !_player.playing || (_position - expectedPos).inMilliseconds.abs() < 200;
@@ -2218,31 +1773,19 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     final wasPlaying = _isPlaying;
     try {
-      if (_isUsingYoutubeIframe && _ytController != null) {
-        _ytController!.seekTo(seconds: pos.inSeconds.toDouble(), allowSeekAhead: true);
-        if (wasPlaying) {
-          _userRequestedPause = false;
-          _setJsUserRequestedPause(false);
-          _ytController!.playVideo();
-          _isPlaying = true;
-          _injectBackgroundPlaybackScripts();
-        }
-      } else {
-        await _player.seek(pos);
-        if (wasPlaying && !_player.playing) {
-          _userRequestedPause = false;
-          unawaited(_player.play().catchError((e) {
-            debugPrint('[AudioPlayerManager] Seek play() error: $e');
-          }));
-          _isPlaying = true;
-        }
+      await _player.seek(pos);
+      if (wasPlaying && !_player.playing) {
+        _userRequestedPause = false;
+        unawaited(_player.play().catchError((e) {
+          debugPrint('[AudioPlayerManager] Seek play() error: $e');
+        }));
+        _isPlaying = true;
       }
     } catch (e) {
       debugPrint('Seek error: $e');
     }
     _syncMediaHandler();
     notifyListeners();
-    unawaited(_persistPlaybackSession(force: true));
   }
 
   Future<void> next() async {
@@ -2631,7 +2174,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _interruptionSub?.cancel();
     _releaseNativeLocks();
     _sleepTimer?.cancel();
-    _ytController?.close();
     for (final deck in _decks) {
       deck.dispose();
     }

@@ -81,14 +81,15 @@ void main() {
       final getsAfterRead = upstreamGets;
       expect(getsAfterRead, lessThanOrEqualTo(2));
 
-      // 3. Rewind back to byte 0 -> 100% RAM cache hit, 0 new upstream requests!
+      // 3. Rewind back to byte 0 within Chunk 0 -> 100% RAM cache hit, 0 new upstream requests!
+      final rewindEnd = AudioProxyServer.chunkSize - 1;
       final reqRewind = await client.getUrl(Uri.parse(proxyUrl));
-      reqRewind.headers.set(HttpHeaders.rangeHeader, 'bytes=0-199999');
+      reqRewind.headers.set(HttpHeaders.rangeHeader, 'bytes=0-$rewindEnd');
       final resRewind = await reqRewind.close();
       final bytesRewind = await resRewind.fold<List<int>>([], (acc, b) => acc..addAll(b));
 
       expect(resRewind.statusCode, HttpStatus.partialContent);
-      expect(bytesRewind, equals(payload.sublist(0, 200000)));
+      expect(bytesRewind, equals(payload.sublist(0, rewindEnd + 1)));
       expect(upstreamGets, equals(getsAfterRead));
 
       // 4. Forward seek near end returns exact 206 byte slice

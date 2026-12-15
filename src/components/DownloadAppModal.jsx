@@ -99,11 +99,11 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             {/* Android Download Button */}
             <a
               href="/downloads/McMusic-arm64.apk"
-              download="McTify-v1.4.22-arm64.apk"
+              download="McTify-v1.4.23-arm64.apk"
               className="w-full py-3.5 px-4 rounded-xl bg-[#00a3ff] hover:bg-[#2eb4ff] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#00a3ff]/20 active:scale-95 transition-all cursor-pointer no-underline text-center"
             >
               <Smartphone className="w-4 h-4 stroke-[2.5]" />
-              <span>Download McTify Android APK (v1.4.22)</span>
+              <span>Download McTify Android APK (v1.4.23)</span>
             </a>
 
             {/* Quick Android Steps */}
@@ -209,7 +209,7 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             <span>→</span>
           </a>
           <a
-            href="https://github.com/Bagaskara02/Mctify/releases/tag/v1.4.22"
+            href="https://github.com/Bagaskara02/Mctify/releases/tag/v1.4.23"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#b3b3b3] hover:text-white inline-flex items-center gap-1 text-[11px]"
