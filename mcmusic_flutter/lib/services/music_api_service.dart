@@ -18,6 +18,8 @@ class MusicApiService {
   static final Map<String, ({String value, DateTime cachedAt})> _streamCache = {};
   static final Map<String, List<Track>> _searchCache = {};
   static YoutubeExplode _sharedYt = YoutubeExplode();
+  static YoutubeApiClient? _lastWorkingYtClient;
+  static bool isPrimaryLoadActive = false;
   final StorageService _storageService = StorageService();
 
   static void resetHttpClients() {
@@ -92,14 +94,65 @@ class MusicApiService {
 
   /// Fast stream manifest resolver prioritizing progressive `muxed` (itag 18 MP4+AAC)
   /// which streams 100% from 0:00 to end without YouTube's 1 MB (~50s) adaptive `audioOnly` 403 cutoff.
+  /// Races the top 2 YouTube clients in parallel and caches the fastest working client.
   Future<List<AudioStreamInfo>> _getFastAudioStreams(String videoId) async {
-    final clients = [
+    final defaultClients = <YoutubeApiClient>[
       YoutubeApiClient.androidSdkless,
-      YoutubeApiClient.tv,
       YoutubeApiClient.androidVr,
+      YoutubeApiClient.tv,
       if (!kIsWeb && Platform.isIOS) YoutubeApiClient.ios,
     ];
-    for (final client in clients) {
+    final orderedClients = <YoutubeApiClient>[
+      ?_lastWorkingYtClient,
+      ...defaultClients.where((c) => c != _lastWorkingYtClient),
+    ];
+
+    // Race the first 2 candidates in parallel so the fastest client wins without waiting 5s+ sequentially
+    final raceCount = orderedClients.length >= 2 ? 2 : orderedClients.length;
+    final raceClients = orderedClients.take(raceCount).toList();
+    List<AudioStreamInfo>? audioOnlyFallback;
+    YoutubeApiClient? fallbackClient;
+
+    final completer = Completer<List<AudioStreamInfo>?>();
+    int pending = raceClients.length;
+
+    for (final client in raceClients) {
+      unawaited(() async {
+        try {
+          final manifest = await _sharedYt.videos.streamsClient
+              .getManifest(
+                videoId,
+                ytClients: [client],
+                requireWatchPage: false,
+              )
+              .timeout(const Duration(milliseconds: 3500));
+          if (manifest.muxed.isNotEmpty) {
+            _lastWorkingYtClient = client;
+            if (!completer.isCompleted) {
+              completer.complete(manifest.muxed.toList());
+            }
+            return;
+          }
+          if (manifest.audioOnly.isNotEmpty && audioOnlyFallback == null) {
+            audioOnlyFallback = manifest.audioOnly.toList();
+            fallbackClient = client;
+          }
+        } catch (_) {}
+      }().whenComplete(() {
+        pending--;
+        if (pending <= 0 && !completer.isCompleted) {
+          completer.complete(null);
+        }
+      }));
+    }
+
+    final fastMuxed = await completer.future;
+    if (fastMuxed != null && fastMuxed.isNotEmpty) {
+      return fastMuxed;
+    }
+
+    // Try any remaining clients sequentially before falling back to audioOnly
+    for (final client in orderedClients.skip(raceCount)) {
       try {
         final manifest = await _sharedYt.videos.streamsClient
             .getManifest(
@@ -107,12 +160,22 @@ class MusicApiService {
               ytClients: [client],
               requireWatchPage: false,
             )
-            .timeout(const Duration(seconds: 5));
-        if (manifest.muxed.isNotEmpty) return manifest.muxed.toList();
-        if (manifest.audioOnly.isNotEmpty) return manifest.audioOnly.toList();
+            .timeout(const Duration(milliseconds: 3500));
+        if (manifest.muxed.isNotEmpty) {
+          _lastWorkingYtClient = client;
+          return manifest.muxed.toList();
+        }
+        if (manifest.audioOnly.isNotEmpty && audioOnlyFallback == null) {
+          audioOnlyFallback = manifest.audioOnly.toList();
+          fallbackClient = client;
+        }
       } catch (_) {}
     }
 
+    if (audioOnlyFallback != null && audioOnlyFallback!.isNotEmpty) {
+      if (fallbackClient != null) _lastWorkingYtClient = fallbackClient;
+      return audioOnlyFallback!;
+    }
     return const [];
   }
 
@@ -242,17 +305,19 @@ class MusicApiService {
     return _validateLiveProxyUrl(_getCacheValue(cleanKey), cleanKey);
   }
 
-  /// Pre-warms top Quick Card / top tracks silently on startup so first Play is instant
+  /// Pre-warms top Quick Card / top tracks silently on startup so first Play is instant.
+  /// Serializes requests and yields immediately if a primary Play/Skip action is in flight.
   Future<void> prewarmTracks(
     List<Track> tracks, {
     AudioQuality quality = AudioQuality.high,
-    int limit = 3,
+    int limit = 1,
   }) async {
-    final subset = tracks.take(limit).toList();
-    await Future.wait(
-      subset.map((t) => prefetchTrackStream(t, quality)),
-      eagerError: false,
-    );
+    final effectiveLimit = (!kIsWeb && Platform.isAndroid) ? (limit > 1 ? 1 : limit) : limit;
+    final subset = tracks.take(effectiveLimit).toList();
+    for (final t in subset) {
+      if (isPrimaryLoadActive) break;
+      await prefetchTrackStream(t, quality);
+    }
   }
 
   /// Silently pre-fetches stream URL + Chunk 0 (~256 KB) into RAM so next song / skip starts at ~0ms

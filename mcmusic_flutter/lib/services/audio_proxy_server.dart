@@ -37,7 +37,7 @@ class AudioProxyServer {
   static final AudioProxyServer instance = AudioProxyServer._();
 
   static const int chunkSize = 262144; // 256 KB (~16s of 128kbps AAC audio)
-  static const int maxCacheBytes = 48 * 1024 * 1024; // 48 MB bounded RAM LRU
+  static const int maxCacheBytes = 24 * 1024 * 1024; // 24 MB bounded RAM LRU
 
   final String _authToken;
   HttpClient _httpClient = _createHttpClient();
@@ -63,6 +63,7 @@ class AudioProxyServer {
   int _cachedBytes = 0;
   HttpServer? _server;
   int? _port;
+  DateTime? _lastVerifiedAt;
   Future<int>? _startingFuture;
   Future<int>? _verifyingFuture;
 
@@ -112,17 +113,20 @@ class AudioProxyServer {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       _server = server;
       _port = server.port;
+      _lastVerifiedAt = DateTime.now();
       server.listen(
         (req) => unawaited(_handleRequest(req)),
         onError: (e) {
           debugPrint('[AudioProxyServer] Server socket error: $e');
           _server = null;
           _port = null;
+          _lastVerifiedAt = null;
         },
         onDone: () {
           debugPrint('[AudioProxyServer] Server socket closed');
           _server = null;
           _port = null;
+          _lastVerifiedAt = null;
         },
       );
       return server.port;
@@ -138,7 +142,14 @@ class AudioProxyServer {
   /// Verifies that the loopback socket is actually responding to HTTP requests.
   /// Both Android Doze and iOS background suspension can tear down background sockets.
   /// Uses a concurrency lock so parallel callers do not spawn duplicate servers.
-  Future<int> verifyOrRestartServer() {
+  Future<int> verifyOrRestartServer({bool forceCheck = false}) {
+    if (!forceCheck &&
+        _port != null &&
+        _server != null &&
+        _lastVerifiedAt != null &&
+        DateTime.now().difference(_lastVerifiedAt!).inSeconds < 20) {
+      return Future.value(_port!);
+    }
     if (_verifyingFuture != null) return _verifyingFuture!;
     _verifyingFuture = () async {
       if (_port != null && _server != null) {
@@ -149,6 +160,7 @@ class AudioProxyServer {
           final res = await req.close().timeout(const Duration(milliseconds: 300));
           await res.drain<void>();
           if (res.statusCode == HttpStatus.ok) {
+            _lastVerifiedAt = DateTime.now();
             return _port!;
           }
         } catch (e) {
@@ -157,6 +169,7 @@ class AudioProxyServer {
           client.close(force: true);
         }
       }
+      _lastVerifiedAt = null;
       resetHttpClient();
       return ensureStarted(forceRestartIfBroken: true);
     }();
@@ -267,6 +280,7 @@ class AudioProxyServer {
     await _server?.close(force: true);
     _server = null;
     _port = null;
+    _lastVerifiedAt = null;
     try {
       _httpClient.close(force: true);
     } catch (_) {}

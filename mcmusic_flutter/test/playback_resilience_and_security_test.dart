@@ -401,5 +401,31 @@ void main() {
       final updated = pls.firstWhere((p) => p.id == 'pl-reorder');
       expect(updated.tracks.map((t) => t.id).toList(), ['t3', 't1', 't2']);
     });
+
+    test('StorageService.clearPlaybackSession removes saved session cleanly', () async {
+      final storage = StorageService();
+      final track = Track(id: 'yt-clean', title: 'Test Song', artist: 'Test Artist', artwork: '');
+      await storage.savePlaybackSession(
+        currentTrack: track,
+        position: const Duration(seconds: 42),
+        queue: [track],
+        queueIndex: 0,
+        isShuffle: false,
+        isRepeat: false,
+      );
+      expect(await storage.loadPlaybackSession(), isNotNull);
+      await storage.clearPlaybackSession();
+      expect(await storage.loadPlaybackSession(), isNull);
+    });
+
+    test('AudioProxyServer.verifyOrRestartServer fast-path returns live port cleanly', () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final port1 = await AudioProxyServer.instance.ensureStarted();
+        final port2 = await AudioProxyServer.instance.verifyOrRestartServer();
+        expect(port2, port1);
+        final port3 = await AudioProxyServer.instance.verifyOrRestartServer(forceCheck: true);
+        expect(port3, port1);
+      }, _DirectHttpOverrides());
+    });
   });
 }

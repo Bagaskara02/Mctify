@@ -8,6 +8,7 @@ class MediaAudioHandler extends BaseAudioHandler with SeekHandler {
   Function()? onSkipToNext;
   Function()? onSkipToPrevious;
   Function(Duration)? onSeekTo;
+  Future<void> Function()? onTaskRemovedCallback;
 
   // TWS & Bluetooth Headset Multi-Tap Detector
   Timer? _mediaClickTimer;
@@ -138,5 +139,13 @@ class MediaAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> seek(Duration position) async {
     onSeekTo?.call(position);
+  }
+
+  @override
+  Future<void> onTaskRemoved() async {
+    try {
+      await onTaskRemovedCallback?.call();
+    } catch (_) {}
+    await stop();
   }
 }

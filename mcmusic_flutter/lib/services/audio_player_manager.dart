@@ -93,7 +93,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _trackStartTime;
   DateTime? _lastPauseTime;
   DateTime? _lastBackgroundTime;
-  DateTime _lastSessionPersistAt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _needsStreamRefreshOnResume = false;
   bool _resumeInFlight = false;
   bool _isInterrupted = false;
@@ -227,6 +226,12 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _cancelLiveTransition({bool resetVolumes = true}) async {
     _transitionSessionId++;
+    if (!_isTransitioning &&
+        !_isStartingTransition &&
+        !_standbyDeckArmed &&
+        _transitionTimer == null) {
+      return;
+    }
     _transitionTimer?.cancel();
     _transitionTimer = null;
     final wasTransitioning = _isTransitioning;
@@ -575,62 +580,50 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _initNativeChannelListeners();
     _initAudioContext();
     _initAudioListeners();
-    _initYoutube();
     _initMediaHandlerCallbacks();
     _loadStoredAudioQuality();
-    unawaited(_restoreLastSession());
+    // Start clean on fresh launch / after Recent Apps removal (no cold-start restore overhead)
+    unawaited(_storageService.clearPlaybackSession());
+    if (!_sessionRestoreCompleter.isCompleted) {
+      _sessionRestoreCompleter.complete();
+    }
     // Pre-warm and apply stored Equalizer preset & DSP effects on startup
     EqualizerService.instance;
   }
 
-  Future<void> _restoreLastSession() async {
-    try {
-      final data = await _storageService.loadPlaybackSession();
-      if (data != null && _currentTrack == null) {
-        final Track track = data['track'] as Track;
-        final List<Track> restoredQueue = List<Track>.from(data['queue'] as List<Track>);
-        final int posMs = data['positionMs'] as int;
-        final int qIdx = restoredQueue.isNotEmpty
-            ? (data['queueIndex'] as int).clamp(0, restoredQueue.length - 1)
-            : 0;
-        _currentTrack = track;
-        _originalQueue = List<Track>.from(restoredQueue);
-        _isShuffle = data['isShuffle'] == true;
-        _isRepeat = data['isRepeat'] == true;
-        _queue = List<Track>.from(restoredQueue);
-        _currentQueueIndex = qIdx;
-        _position = Duration(milliseconds: posMs);
-        _duration = Duration(seconds: track.duration > 0 ? track.duration : 180);
-        _isPlaying = false;
-        _userRequestedPause = true;
-        _needsStreamRefreshOnResume = true;
-        _mediaHandler?.updateTrack(track, _duration);
-        _syncMediaHandler();
-        notifyListeners();
-      }
-    } catch (e) {
-      debugPrint('[AudioPlayerManager] Restore last session note: $e');
-    } finally {
-      if (!_sessionRestoreCompleter.isCompleted) {
-        _sessionRestoreCompleter.complete();
-      }
-    }
+  Future<void> _persistPlaybackSession({bool force = false}) async {
+    // Keep playback session purely in RAM while app stays in Recent Apps so swiping away starts clean
+    return;
   }
 
-  Future<void> _persistPlaybackSession({bool force = false}) async {
-    final track = _currentTrack;
-    if (track == null) return;
-    final now = DateTime.now();
-    if (!force && now.difference(_lastSessionPersistAt).inSeconds < 5) return;
-    _lastSessionPersistAt = now;
-    await _storageService.savePlaybackSession(
-      currentTrack: track,
-      position: _position,
-      queue: _queue,
-      queueIndex: _resolveActiveQueueIndex(),
-      isShuffle: _isShuffle,
-      isRepeat: _isRepeat,
-    );
+  Future<void> _handleTaskRemoved() async {
+    _playGeneration++;
+    _verifyResumeStartedTimer?.cancel();
+    _stopWatchdog();
+    _sleepTimer?.cancel();
+    await _cancelLiveTransition(resetVolumes: false);
+    _userRequestedPause = true;
+    _isPlaying = false;
+    _isPreparingTrack = false;
+    try {
+      _ytController?.pauseVideo();
+    } catch (_) {}
+    for (final deck in _decks) {
+      try {
+        await deck.stop();
+      } catch (_) {}
+    }
+    _currentTrack = null;
+    _queue.clear();
+    _originalQueue.clear();
+    _currentQueueIndex = -1;
+    _position = Duration.zero;
+    _duration = Duration.zero;
+    _activeNativeStreamUrl = null;
+    await _releaseNativeLocks();
+    await _storageService.clearPlaybackSession();
+    _syncMediaHandler();
+    notifyListeners();
   }
 
   void _initNativeChannelListeners() {
@@ -838,7 +831,9 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         }).catchError((_) => false));
       }
 
-      unawaited(AudioProxyServer.instance.verifyOrRestartServer().catchError((_) => 0));
+      if (bgSeconds >= 10) {
+        unawaited(AudioProxyServer.instance.verifyOrRestartServer(forceCheck: true).catchError((_) => 0));
+      }
 
       if (bgSeconds >= 60) {
         AudioProxyServer.instance.resetHttpClient();
@@ -1014,7 +1009,8 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  void _initYoutube() {
+  void _ensureYoutubeInitialized() {
+    if (_ytController != null) return;
     try {
       const params = ytp.YoutubePlayerParams(
         showControls: false,
@@ -1236,6 +1232,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       if (altVideoId != null && altVideoId.isNotEmpty && !_failedVideoIds.contains(altVideoId)) {
+        _ensureYoutubeInitialized();
         debugPrint('[AudioPlayerManager] Recovery: alternative videoId resolved ($altVideoId) for "${track.title}"');
         _currentTrack = track.copyWith(videoId: altVideoId);
         _isUsingYoutubeIframe = true;
@@ -1411,6 +1408,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     handler.onSkipToNext = () => next();
     handler.onSkipToPrevious = () => previous();
     handler.onSeekTo = (pos) => seek(pos);
+    handler.onTaskRemovedCallback = _handleTaskRemoved;
   }
 
   void _syncMediaHandler() {
@@ -1466,6 +1464,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       });
 
       int lastNotifiedMs = -1;
+      int lastMediaSyncMs = -1;
       deck.positionStream.listen((pos) {
         if (deckIdx != _activeDeckIndex) return;
         if (!_isUsingYoutubeIframe) {
@@ -1473,11 +1472,13 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
             return;
           }
           _position = pos;
-          if ((pos.inMilliseconds - lastNotifiedMs).abs() >= 250) {
+          if ((pos.inMilliseconds - lastNotifiedMs).abs() >= 500 || pos == Duration.zero) {
             lastNotifiedMs = pos.inMilliseconds;
-            _syncMediaHandler();
+            if ((pos.inMilliseconds - lastMediaSyncMs).abs() >= 5000 || pos == Duration.zero) {
+              lastMediaSyncMs = pos.inMilliseconds;
+              _syncMediaHandler();
+            }
             notifyListeners();
-            unawaited(_persistPlaybackSession());
           }
 
           // Gapless Pre-fetch & Standby Deck Arming (35s before track end)
@@ -1744,13 +1745,12 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     final currentIndex = _resolveActiveQueueIndex();
     if (currentIndex == -1) return;
 
-    // Pre-fetch next 2 upcoming songs immediately so manual skips (UI/Lockscreen) are instant (<100ms)!
+    // Pre-fetch next upcoming song silently so manual skips are instant
     final targets = <Track>[];
     if (currentIndex + 1 < _queue.length) targets.add(_queue[currentIndex + 1]);
-    if (currentIndex + 2 < _queue.length) targets.add(_queue[currentIndex + 2]);
     if (targets.isEmpty) return;
 
-    _apiService.prewarmTracks(targets, quality: _audioQuality, limit: 2);
+    _apiService.prewarmTracks(targets, quality: _audioQuality, limit: 1);
   }
 
   Future<void> playQueueIndex(int index) async {
@@ -1771,19 +1771,23 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     // Monotonic generation token: cancels any slower in-flight track switch / lockscreen skip immediately!
     final int gen = ++_playGeneration;
     _verifyResumeStartedTimer?.cancel();
+    _stopWatchdog();
     await _cancelLiveTransition();
     _isPreparingTrack = true;
     _isRecovering = false;
     _networkRetryCount = 0;
+    MusicApiService.isPrimaryLoadActive = true;
 
-    // 1. Immediately silence previous song BEFORE network fetch so old audio cannot leak or stutter
+    // 1. Immediately silence & stop previous song BEFORE network fetch so old audio cannot leak or resume during skip
+    if (_isUsingYoutubeIframe && _ytController != null) {
+      try {
+        _setJsLoadingTrack(true);
+        _setJsUserRequestedPause(true);
+        _ytController?.pauseVideo();
+      } catch (_) {}
+    }
     try {
-      _ytController?.pauseVideo();
-    } catch (_) {}
-    try {
-      if (_player.playing) {
-        _player.pause();
-      }
+      unawaited(_player.stop().catchError((_) {}));
     } catch (_) {}
 
     // 2. INSTANT UI & LOCKSCREEN UPDATE (0ms Perceived Latency)
@@ -1834,12 +1838,10 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     _mediaHandler?.updateTrack(track, _duration);
     _syncMediaHandler();
     _acquireNativeLocks();
-    _startWatchdog();
     notifyListeners(); // Synchronous update for UI & Lockscreen!
 
     // Record play & persist resume session asynchronously
     unawaited(_storageService.recordPlay(track));
-    unawaited(_persistPlaybackSession(force: true));
 
     // Coalesce ONLY rapid back-to-back uncached skip taps (< 250ms apart); zero artificial delay on normal/initial Play!
     final hasCachedDirect = !forceFreshStream &&
@@ -1865,11 +1867,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           !track.audioUrl.contains('googlevideo.com')) {
         debugPrint('[AudioPlayerManager] Playing direct audio stream via Native ExoPlayer');
         _isUsingYoutubeIframe = false;
-        try {
-          final session = await AudioSession.instance;
-          await session.configure(const AudioSessionConfiguration.music());
-          await session.setActive(true);
-        } catch (_) {}
+        unawaited(AudioSession.instance.then((s) => s.setActive(true)).catchError((_) => false));
         _activeNativeStreamUrl = track.audioUrl;
         final audioSource = ja.AudioSource.uri(
           Uri.parse(track.audioUrl),
@@ -1883,6 +1881,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           onTimeout: () => throw TimeoutException('[AudioPlayerManager] setAudioSource direct timed out'),
         );
         if (gen != _playGeneration) return;
+        MusicApiService.isPrimaryLoadActive = false;
         unawaited(_player.play().catchError((e) {
           debugPrint('[AudioPlayerManager] Direct play() error: $e');
         }));
@@ -1899,7 +1898,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         _startWatchdog();
         _syncMediaHandler();
         notifyListeners();
-        unawaited(_persistPlaybackSession(force: true));
         _prefetchNextTrackStream();
         return;
       }
@@ -1919,12 +1917,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
             !MusicApiService.isPreviewUrl(directStreamUrl)) {
           debugPrint('[AudioPlayerManager] Playing full song via Native ExoPlayer: "${track.title}" (gen=$gen)');
           _isUsingYoutubeIframe = false;
-          try {
-            final session = await AudioSession.instance;
-            await session.configure(const AudioSessionConfiguration.music());
-            await session.setActive(true);
-          } catch (_) {}
-          await AudioProxyServer.instance.verifyOrRestartServer();
+          unawaited(AudioSession.instance.then((s) => s.setActive(true)).catchError((_) => false));
           _activeNativeStreamUrl = directStreamUrl;
           final audioSource = ja.AudioSource.uri(
             Uri.parse(directStreamUrl),
@@ -1938,6 +1931,7 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
             onTimeout: () => throw TimeoutException('[AudioPlayerManager] setAudioSource native timed out'),
           );
           if (gen != _playGeneration) return;
+          MusicApiService.isPrimaryLoadActive = false;
           unawaited(_player.play().catchError((e) {
             debugPrint('[AudioPlayerManager] Native play() error: $e');
           }));
@@ -1954,7 +1948,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
           _startWatchdog();
           _syncMediaHandler();
           notifyListeners();
-          unawaited(_persistPlaybackSession(force: true));
           _prefetchNextTrackStream();
           return;
         }
@@ -1975,7 +1968,11 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       if (gen != _playGeneration) return;
+      if (videoId != null && videoId.isNotEmpty) {
+        _ensureYoutubeInitialized();
+      }
       if (videoId != null && videoId.isNotEmpty && _ytController != null) {
+        MusicApiService.isPrimaryLoadActive = false;
         debugPrint('[AudioPlayerManager] Playing full song via YouTube Engine fallback: videoId=$videoId (gen=$gen)');
         _isUsingYoutubeIframe = true;
         _activeNativeStreamUrl = null;
@@ -2003,12 +2000,12 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         _startWatchdog();
         _syncMediaHandler();
         notifyListeners();
-        unawaited(_persistPlaybackSession(force: true));
         _prefetchNextTrackStream();
         return;
       }
 
       if (gen != _playGeneration) return;
+      MusicApiService.isPrimaryLoadActive = false;
       // Step D: Resolution could not find stream/videoId — stop loading spinner gracefully
       debugPrint('[AudioPlayerManager] Could not resolve stream or videoId for "${track.title}". Keeping selection.');
       _isPreparingTrack = false;
@@ -2017,10 +2014,15 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
       return;
     } catch (e) {
+      MusicApiService.isPrimaryLoadActive = false;
       if (gen != _playGeneration) return;
       debugPrint('Playback error: $e');
       _isPreparingTrack = false;
       await _handlePlaybackFailure(track, e.toString(), gen);
+    } finally {
+      if (gen == _playGeneration) {
+        MusicApiService.isPrimaryLoadActive = false;
+      }
     }
 
     if (gen == _playGeneration) {

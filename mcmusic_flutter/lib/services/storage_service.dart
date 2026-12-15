@@ -462,6 +462,13 @@ class StorageService {
     }
   }
 
+  Future<void> clearPlaybackSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_keyLastSession);
+    } catch (_) {}
+  }
+
   static const String _keyTransitionSettings = 'mcmusic_transition_settings_v1';
   static const String _keyTransitionPairs = 'mcmusic_transition_pairs_v1';
 
