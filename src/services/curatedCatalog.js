@@ -17,6 +17,7 @@ const normalizeCuratedTrack = (item, defaults = {}) => ({
 export const THROWBACK_2016_2018_INTL_TRACKS = [
   normalizeCuratedTrack({
     id: 'tb_1170699703',
+    videoId: 'teHXsgCy4fA',
     title: 'Closer (feat. Halsey)',
     artist: 'The Chainsmokers',
     album: 'Collage - EP',
@@ -27,6 +28,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1207120448',
+    videoId: 'TAXf09skiNw',
     title: 'Something Just Like This',
     artist: 'The Chainsmokers & Coldplay',
     album: 'Memories...Do Not Open',
@@ -37,6 +39,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1170699706',
+    videoId: 'qMH0Xglh7GA',
     title: "Don't Let Me Down (feat. Daya)",
     artist: 'The Chainsmokers',
     album: 'Collage - EP',
@@ -47,6 +50,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1207120538',
+    videoId: 'Dfiw7EmRTC4',
     title: 'Paris',
     artist: 'The Chainsmokers',
     album: 'Memories...Do Not Open',
@@ -57,6 +61,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1193701392',
+    videoId: 'Svtr-p4mrQ8',
     title: 'Shape of You',
     artist: 'Ed Sheeran',
     album: '÷ (Deluxe)',
@@ -67,6 +72,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1193701400',
+    videoId: 'CShku6Z2MKI',
     title: 'Perfect',
     artist: 'Ed Sheeran',
     album: '÷ (Deluxe)',
@@ -77,6 +83,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1161504043',
+    videoId: 'EK4ousC7SSQ',
     title: "That's What I Like",
     artist: 'Bruno Mars',
     album: '24K Magic',
@@ -87,6 +94,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1161504024',
+    videoId: 'ttlTus58MNA',
     title: '24K Magic',
     artist: 'Bruno Mars',
     album: '24K Magic',
@@ -97,6 +105,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1161504045',
+    videoId: 'Wd1Iz6j4WC0',
     title: 'Versace On The Floor',
     artist: 'Bruno Mars',
     album: '24K Magic',
@@ -107,6 +116,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1293229677',
+    videoId: '2-uJxAtiQgM',
     title: 'Attention',
     artist: 'Charlie Puth',
     album: 'Voicenotes',
@@ -117,6 +127,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1031416185',
+    videoId: 'Q0zJr5l9L9Q',
     title: 'We Don’t Talk Anymore (feat. Selena Gomez)',
     artist: 'Charlie Puth',
     album: 'Nine Track Mind',
@@ -127,6 +138,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1445043157',
+    videoId: 'i-gyZ35074k',
     title: 'Stay',
     artist: 'Zedd & Alessia Cara',
     album: 'Stay - Single',
@@ -137,6 +149,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1444896450',
+    videoId: 'a9iPpyxobzE',
     title: 'The Middle',
     artist: 'Zedd, Maren Morris & Grey',
     album: 'The Middle - Single',
@@ -147,6 +160,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1711849667',
+    videoId: 'mP3cP_Mv9eo',
     title: 'Happier',
     artist: 'Marshmello & Bastille',
     album: 'Happier - Single',
@@ -157,7 +171,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_UgM1RTch8Rw',
-    videoId: 'UgM1RTch8Rw',
+    videoId: 'gTTfVw1U9YA',
     title: 'FRIENDS',
     artist: 'Marshmello, Anne-Marie',
     album: 'FRIENDS',
@@ -168,6 +182,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1268152499',
+    videoId: 'uSsZ-u7rFqQ',
     title: 'Silence (feat. Khalid)',
     artist: 'Marshmello',
     album: 'Silence (feat. Khalid) - Single',
@@ -178,6 +193,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1196294581',
+    videoId: 'qdpXxGPqW-Y',
     title: 'Faded',
     artist: 'Alan Walker',
     album: 'Faded - EP',
@@ -188,6 +204,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440867817',
+    videoId: 'In5QClHiio8',
     title: 'Let Me Love You (feat. Justin Bieber)',
     artist: 'DJ Snake',
     album: 'Encore',
@@ -198,6 +215,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1694794945',
+    videoId: 'RyA7ESH7Kmo',
     title: 'Cold Water (feat. Justin Bieber & MØ)',
     artist: 'Major Lazer',
     album: 'Cold Water (feat. Justin Bieber & MØ) - Single',
@@ -208,6 +226,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440829613',
+    videoId: 'eu6bAOVuxss',
     title: 'Love Yourself',
     artist: 'Justin Bieber',
     album: 'Purpose (Deluxe)',
@@ -218,6 +237,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1364709436',
+    videoId: 'gjmyZ_Nu6MQ',
     title: 'One Kiss',
     artist: 'Calvin Harris, Dua Lipa',
     album: 'One Kiss - Single',
@@ -228,6 +248,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1228742334',
+    videoId: 'yU95w8jfNgE',
     title: 'New Rules',
     artist: 'Dua Lipa',
     album: 'Dua Lipa (Deluxe)',
@@ -238,6 +259,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1228742329',
+    videoId: 'k1xvol1SCx8',
     title: 'IDGAF',
     artist: 'Dua Lipa',
     album: 'Dua Lipa (Deluxe)',
@@ -248,6 +270,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1436738926',
+    videoId: 'sP2yc_TVuzQ',
     title: 'Rockabye (feat. Sean Paul & Anne-Marie)',
     artist: 'Clean Bandit',
     album: 'What Is Love? (Deluxe)',
@@ -258,6 +281,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1436738923',
+    videoId: 'AOROPhrY0Po',
     title: 'Symphony (feat. Zara Larsson)',
     artist: 'Clean Bandit',
     album: 'What Is Love? (Deluxe)',
@@ -268,7 +292,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1218415301',
-    videoId: '8dwSKcSbvAU',
+    videoId: '3ACAeO282Hc',
     title: 'No Promises (feat. Demi Lovato)',
     artist: 'Cheat Codes',
     album: 'No Promises (feat. Demi Lovato) - Single',
@@ -279,6 +303,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1196786344',
+    videoId: 'v3GvWkhsvUs',
     title: 'Scared to Be Lonely',
     artist: 'Martin Garrix & Dua Lipa',
     album: 'Scared To Be Lonely - Single',
@@ -289,6 +314,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1137641426',
+    videoId: 'nmJa9E3rdgk',
     title: 'In the Name of Love',
     artist: 'Martin Garrix & Bebe Rexha',
     album: 'In The Name Of Love - Single',
@@ -299,6 +325,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1444631771',
+    videoId: 'D5drYkLiLI8',
     title: "It Ain't Me",
     artist: 'Kygo & Selena Gomez',
     album: "It Ain't Me - Single",
@@ -309,6 +336,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1445055017',
+    videoId: '3ZJ1PkZt3M8',
     title: 'Wolves',
     artist: 'Selena Gomez & Marshmello',
     album: 'Wolves - Single',
@@ -319,6 +347,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1321217032',
+    videoId: 'BFZz8wHL2a4',
     title: 'Havana (feat. Young Thug)',
     artist: 'Camila Cabello',
     album: 'Camila',
@@ -329,6 +358,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440892573',
+    videoId: 'A2QT8LW0zKI',
     title: "There's Nothing Holdin' Me Back",
     artist: 'Shawn Mendes',
     album: 'Illuminate (Deluxe)',
@@ -339,6 +369,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440904109',
+    videoId: 'eiG_DUXD8YQ',
     title: 'Treat You Better',
     artist: 'Shawn Mendes',
     album: 'Illuminate',
@@ -349,6 +380,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1445949267',
+    videoId: 'qvwKAyMapy8',
     title: 'Sunflower (Spider-Man: Into the Spider-Verse)',
     artist: 'Post Malone & Swae Lee',
     album: 'Spider-Man: Into the Spider-Verse',
@@ -359,6 +391,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1373506170',
+    videoId: 'wAumf1WLoh4',
     title: 'rockstar (feat. 21 Savage)',
     artist: 'Post Malone',
     album: 'beerbongs & bentleys',
@@ -369,6 +402,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440870375',
+    videoId: 'USg8tx56PXA',
     title: 'Starboy (feat. Daft Punk)',
     artist: 'The Weeknd',
     album: 'Starboy',
@@ -379,6 +413,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440872309',
+    videoId: 'qPRNIHxLhmc',
     title: 'I Feel It Coming (feat. Daft Punk)',
     artist: 'The Weeknd',
     album: 'Starboy',
@@ -389,6 +424,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440841384',
+    videoId: 'ki0Ocze98U8',
     title: 'One Dance (feat. Wizkid & Kyla)',
     artist: 'Drake',
     album: 'Views',
@@ -399,6 +435,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1406109863',
+    videoId: 'iNE6PNlwPNg',
     title: "God's Plan",
     artist: 'Drake',
     album: 'Scorpion',
@@ -409,6 +446,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1200868874',
+    videoId: 'bFvQxeMA5bc',
     title: 'Young Dumb & Broke',
     artist: 'Khalid',
     album: 'American Teen',
@@ -419,6 +457,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1369380479',
+    videoId: 'MMfpp0-lnw4',
     title: 'lovely',
     artist: 'Billie Eilish & Khalid',
     album: 'lovely - Single',
@@ -429,6 +468,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1147252591',
+    videoId: 'TSlKMX11KOQ',
     title: "Say You Won't Let Go",
     artist: 'James Arthur',
     album: 'Back from the Edge (Deluxe Edition)',
@@ -439,6 +479,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1411628233',
+    videoId: 'yaI7A0CrFDE',
     title: 'Believer',
     artist: 'Imagine Dragons',
     album: 'Evolve',
@@ -449,6 +490,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1411629089',
+    videoId: 'TlTKnCiR3Us',
     title: 'Thunder',
     artist: 'Imagine Dragons',
     album: 'Evolve',
@@ -459,6 +501,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1053934844',
+    videoId: 'nm5CiwNluKI',
     title: 'Hymn for the Weekend',
     artist: 'Coldplay',
     album: 'A Head Full of Dreams',
@@ -469,6 +512,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1418704730',
+    videoId: 'PRXCbRzTeGA',
     title: '2002',
     artist: 'Anne-Marie',
     album: 'Speak Your Mind (Deluxe)',
@@ -479,6 +523,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1771702162',
+    videoId: 'H9rDfsGC3Zs',
     title: 'I Like Me Better',
     artist: 'LAUV',
     album: 'I met you when I was 18. (the playlist)',
@@ -489,7 +534,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_zNhtz0Lygik',
-    videoId: 'zNhtz0Lygik',
+    videoId: 'j045yEf2cLg',
     title: 'Best Part (feat. H.E.R.)',
     artist: 'Daniel Caesar',
     album: 'Freudian',
@@ -500,6 +545,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1799080775',
+    videoId: 'XcKjBTNyfBw',
     title: 'Get You (feat. Kali Uchis)',
     artist: 'Daniel Caesar',
     album: 'Freudian',
@@ -510,7 +556,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_A3du2DGwtuI',
-    videoId: 'A3du2DGwtuI',
+    videoId: '13v047Ei5Ao',
     title: 'December',
     artist: 'Neck Deep',
     album: "Life's Not Out To Get You",
@@ -521,6 +567,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1531016360',
+    videoId: 'FJ_eRgAMfY0',
     title: 'Dusk Till Dawn (feat. Sia) [Radio Edit]',
     artist: 'ZAYN',
     album: 'Icarus Falls',
@@ -531,6 +578,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1055074640',
+    videoId: 'J1b22l1kFKY',
     title: 'Cheap Thrills',
     artist: 'Sia',
     album: 'This Is Acting',
@@ -541,6 +589,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1444891951',
+    videoId: 'tUUoS_j3wWw',
     title: 'Starving (feat. Zedd)',
     artist: 'Hailee Steinfeld & Grey',
     album: 'Starving (feat. Zedd) - Single',
@@ -551,6 +600,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1081573445',
+    videoId: 'vTMAa6zZ7jY',
     title: '7 Years',
     artist: 'Lukas Graham',
     album: 'Lukas Graham',
@@ -561,7 +611,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_74qn0eJSjpA',
-    videoId: '74qn0eJSjpA',
+    videoId: 'e0eNqAtS-zs',
     title: 'Eastside',
     artist: 'benny blanco, Halsey, Khalid',
     album: 'Eastside',
@@ -572,7 +622,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_hHtv2XMZlKs',
-    videoId: 'hHtv2XMZlKs',
+    videoId: 'onbC6N-QGPc',
     title: 'Lucid Dreams',
     artist: 'Juice WRLD',
     album: 'Goodbye & Good Riddance',
@@ -583,6 +633,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440903307',
+    videoId: '9jdLnFYQh4s',
     title: 'All The Stars',
     artist: 'Kendrick Lamar, SZA',
     album: 'Black Panther: The Album',
@@ -593,7 +644,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_Faq-ODnfIPw',
-    videoId: 'Faq-ODnfIPw',
+    videoId: 'Q4KZaI_jtKs',
     title: 'Into You',
     artist: 'Ariana Grande',
     album: 'Dangerous Woman',
@@ -604,6 +655,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440835649',
+    videoId: 'c-03LZrmMvA',
     title: 'Side To Side (feat. Nicki Minaj)',
     artist: 'Ariana Grande',
     album: 'Dangerous Woman',
@@ -614,6 +666,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1399204228',
+    videoId: 't31xgKtLjwo',
     title: 'no tears left to cry',
     artist: 'Ariana Grande',
     album: 'Sweetener',
@@ -624,6 +677,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1450334169',
+    videoId: 'tX_vx_s6Gr0',
     title: 'thank u, next',
     artist: 'Ariana Grande',
     album: 'thank u, next',
@@ -634,6 +688,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1399203750',
+    videoId: 'm0RMeRET-zQ',
     title: 'God is a woman',
     artist: 'Ariana Grande',
     album: 'Sweetener',
@@ -644,6 +699,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440934255',
+    videoId: '117xdufmtMY',
     title: 'Look What You Made Me Do',
     artist: 'Taylor Swift',
     album: 'reputation',
@@ -654,6 +710,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440934254',
+    videoId: '8SlHml-5R9M',
     title: 'Delicate',
     artist: 'Taylor Swift',
     album: 'reputation',
@@ -664,6 +721,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440880860',
+    videoId: 'J2dqEK7pdBQ',
     title: 'I Don’t Wanna Live Forever (Fifty Shades Darker)',
     artist: 'ZAYN & Taylor Swift',
     album: 'Fifty Shades Darker (Original Motion Picture Soundtrack)',
@@ -674,6 +732,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1087165979',
+    videoId: 'QGxUExapYEs',
     title: 'PILLOWTALK',
     artist: 'ZAYN',
     album: 'Mind Of Mine (Deluxe Edition)',
@@ -684,6 +743,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440872304',
+    videoId: 'RpyN9pFXUCg',
     title: 'Die For You',
     artist: 'The Weeknd',
     album: 'Starboy',
@@ -694,6 +754,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1363308560',
+    videoId: '9X9CcPWR_-U',
     title: 'Call Out My Name',
     artist: 'The Weeknd',
     album: 'My Dear Melancholy,',
@@ -704,6 +765,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1161504065',
+    videoId: 'oFDOsePG8SM',
     title: 'Finesse',
     artist: 'Bruno Mars',
     album: '24K Magic',
@@ -714,6 +776,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1193701436',
+    videoId: '2dzYtCQQOcY',
     title: 'Galway Girl',
     artist: 'Ed Sheeran',
     album: '÷ (Deluxe)',
@@ -724,6 +787,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1193701328',
+    videoId: 'P2Q5VZlVOro',
     title: 'Castle on the Hill',
     artist: 'Ed Sheeran',
     album: '÷ (Deluxe)',
@@ -734,6 +798,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1193701439',
+    videoId: '9fMPtkbKVYk',
     title: 'Happier',
     artist: 'Ed Sheeran',
     album: '÷ (Deluxe)',
@@ -744,6 +809,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1293230534',
+    videoId: 'dZo6bnAP4h4',
     title: 'How Long',
     artist: 'Charlie Puth',
     album: 'Voicenotes',
@@ -754,6 +820,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1293230535',
+    videoId: 'r_o94Qo5wqY',
     title: 'Done For Me (feat. Kehlani)',
     artist: 'Charlie Puth',
     album: 'Voicenotes',
@@ -764,6 +831,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440892706',
+    videoId: 'HkMxTX8voFY',
     title: 'Mercy',
     artist: 'Shawn Mendes',
     album: 'Illuminate (Deluxe)',
@@ -774,6 +842,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1376115725',
+    videoId: 'dq4U2dby8W4',
     title: 'In My Blood',
     artist: 'Shawn Mendes',
     album: 'Shawn Mendes',
@@ -784,6 +853,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1244229849',
+    videoId: '158plNHX4vw',
     title: "I'm the One (feat. Justin Bieber, Quavo, Chance the Rapper & Lil Wayne)",
     artist: 'DJ Khaled',
     album: 'Grateful',
@@ -794,6 +864,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1418026017',
+    videoId: 'BbAHUely8zE',
     title: 'No Brainer (feat. Justin Bieber, Chance the Rapper & Quavo)',
     artist: 'DJ Khaled',
     album: 'No Brainer (feat. Justin Bieber, Chance the Rapper & Quavo) - Single',
@@ -804,6 +875,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440901873',
+    videoId: '0D3kxl3CPw4',
     title: 'Congratulations (feat. Quavo)',
     artist: 'Post Malone',
     album: 'Stoney',
@@ -814,6 +886,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1373506180',
+    videoId: 'DqROgzyDe-o',
     title: 'Better Now',
     artist: 'Post Malone',
     album: 'beerbongs & bentleys',
@@ -824,6 +897,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1373506178',
+    videoId: 'CBRBDxFmR9A',
     title: 'Psycho (feat. Ty Dolla $ign)',
     artist: 'Post Malone',
     album: 'beerbongs & bentleys',
@@ -834,6 +908,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440888830',
+    videoId: 'dSjzVIaRISs',
     title: 'I Fall Apart',
     artist: 'Post Malone',
     album: 'Stoney (Deluxe)',
@@ -844,6 +919,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1406109901',
+    videoId: 'bPh6Z-J5khU',
     title: 'In My Feelings',
     artist: 'Drake',
     album: 'Scorpion',
@@ -854,6 +930,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440892167',
+    videoId: 'onOhGwzy2IQ',
     title: 'Passionfruit',
     artist: 'Drake',
     album: 'More Life',
@@ -864,6 +941,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1406109896',
+    videoId: 'eZooIZ9Pt78',
     title: 'Nice For What',
     artist: 'Drake',
     album: 'Scorpion',
@@ -874,6 +952,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1396141911',
+    videoId: 'It6eumtXHvc',
     title: 'Girls Like You',
     artist: 'Maroon 5',
     album: 'Red Pill Blues (Deluxe)',
@@ -884,6 +963,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1396139970',
+    videoId: 'da3agLR7nUE',
     title: "Don't Wanna Know (feat. Kendrick Lamar)",
     artist: 'Maroon 5',
     album: 'Red Pill Blues (Deluxe)',
@@ -894,6 +974,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1396141904',
+    videoId: 'uag1vS_RNck',
     title: 'What Lovers Do (feat. SZA)',
     artist: 'Maroon 5',
     album: 'Red Pill Blues (Deluxe)',
@@ -904,6 +985,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1381915969',
+    videoId: 'dBmqLkak8CM',
     title: 'Back To You',
     artist: 'Selena Gomez',
     album: '13 Reasons Why (Season 2)',
@@ -914,6 +996,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1108212668',
+    videoId: 'fz1n_S9qffU',
     title: 'This Is What You Came For',
     artist: 'Calvin Harris & Rihanna',
     album: 'This Is What You Came For - Single',
@@ -924,6 +1007,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1050203620',
+    videoId: 'fOSpFf6wTBk',
     title: 'Roses (feat. ROZES)',
     artist: 'The Chainsmokers',
     album: 'Bouquet - EP',
@@ -934,6 +1018,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1170699702',
+    videoId: 'CnLmuU_dLAg',
     title: 'All We Know (feat. Phoebe Ryan)',
     artist: 'The Chainsmokers',
     album: 'Collage - EP',
@@ -944,6 +1029,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1202263655',
+    videoId: 'bPs0xFd4skY',
     title: 'Alone',
     artist: 'Alan Walker',
     album: 'Alone - Single',
@@ -954,6 +1040,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1414300769',
+    videoId: 'sdAOoB5ML0Q',
     title: 'Darkside (feat. Au/Ra & Tomine Harket)',
     artist: 'Alan Walker',
     album: 'Darkside (feat. Au/Ra & Tomine Harket) - Single',
@@ -964,6 +1051,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1437811945',
+    videoId: 'qyvck005pyQ',
     title: 'Perfect Strangers (feat. JP Cooper)',
     artist: 'Jonas Blue',
     album: 'Blue',
@@ -974,6 +1062,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1437811943',
+    videoId: 'ERMRWk1bwqo',
     title: 'Mama (feat. William Singe)',
     artist: 'Jonas Blue',
     album: 'Blue',
@@ -984,6 +1073,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1383852262',
+    videoId: '7kdPFyIA9js',
     title: 'Rise (feat. Jack & Jack)',
     artist: 'Jonas Blue',
     album: 'Rise (feat. Jack & Jack) - Single',
@@ -994,6 +1084,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1436738925',
+    videoId: '1ELDTrpecTU',
     title: 'Solo (feat. Demi Lovato)',
     artist: 'Clean Bandit',
     album: 'What Is Love? (Deluxe)',
@@ -1004,6 +1095,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1445023444',
+    videoId: '1l9B6ksiWdY',
     title: '2U (feat. Justin Bieber)',
     artist: 'David Guetta',
     album: '2U (feat. Justin Bieber) - Single',
@@ -1014,6 +1106,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1238673347',
+    videoId: '8bXPJ60wuZc',
     title: 'There for You',
     artist: 'Martin Garrix & Troye Sivan',
     album: 'There for You - Single',
@@ -1024,6 +1117,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1251713725',
+    videoId: 'Z5j04d92H_w',
     title: 'Meant to Be',
     artist: 'Bebe Rexha & Florida Georgia Line',
     album: 'All Your Fault, Pt. 2 - EP',
@@ -1034,6 +1128,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1369109665',
+    videoId: 'CXNv4_wQjKQ',
     title: 'Youngblood',
     artist: '5 Seconds of Summer',
     album: 'Youngblood',
@@ -1044,6 +1139,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1226034393',
+    videoId: 'fc1xsOr9Zek',
     title: 'Sign of the Times',
     artist: 'Harry Styles',
     album: 'Harry Styles',
@@ -1054,6 +1150,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1444891331',
+    videoId: 'nuS0lTxbL8Q',
     title: 'Slow Hands',
     artist: 'Niall Horan',
     album: 'Slow Hands - Single',
@@ -1064,6 +1161,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1536646948',
+    videoId: 'pmc93sA80HI',
     title: 'Too Good at Goodbyes',
     artist: 'Sam Smith',
     album: 'The Thrill of It All (Special Video Edition)',
@@ -1074,6 +1172,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1544494394',
+    videoId: '76ZMZJguS0g',
     title: 'Send My Love (To Your New Lover)',
     artist: 'Adele',
     album: '25',
@@ -1084,6 +1183,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1428795499',
+    videoId: 'VIxgMSi0wWQ',
     title: 'You Are the Reason',
     artist: 'Calum Scott',
     album: 'Only Human (Deluxe)',
@@ -1094,6 +1194,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1481418646',
+    videoId: 'Leex4LSf6aY',
     title: 'Without Me',
     artist: 'Halsey',
     album: 'Manic',
@@ -1104,6 +1205,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1321217021',
+    videoId: 'yOOiVK31h7g',
     title: 'Never Be the Same',
     artist: 'Camila Cabello',
     album: 'Camila',
@@ -1114,6 +1216,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1200868875',
+    videoId: '97Kn8OrmAnM',
     title: 'Location',
     artist: 'Khalid',
     album: 'American Teen',
@@ -1124,6 +1227,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1438904353',
+    videoId: 'pH9u27hxAVo',
     title: 'Better',
     artist: 'Khalid',
     album: 'Suncity',
@@ -1134,6 +1238,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1440899467',
+    videoId: 'BEcCTlN8c6U',
     title: 'ocean eyes',
     artist: 'Billie Eilish',
     album: 'dont smile at me',
@@ -1144,6 +1249,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1450695872',
+    videoId: '9u1VQoc5x7U',
     title: "when the party's over",
     artist: 'Billie Eilish',
     album: 'WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?',
@@ -1154,6 +1260,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1125281487',
+    videoId: 'nd2-q-WL07w',
     title: 'Heathens',
     artist: 'twenty one pilots',
     album: 'Suicide Squad: The Album',
@@ -1164,6 +1271,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1361152303',
+    videoId: 'GJY8OMJXRAk',
     title: 'High Hopes',
     artist: 'Panic! At the Disco',
     album: 'Pray for the Wicked',
@@ -1174,6 +1282,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1229315050',
+    videoId: 'UQHSK-kgONk',
     title: 'Feel It Still',
     artist: 'Portugal. The Man',
     album: 'Woodstock',
@@ -1184,6 +1293,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1099849073',
+    videoId: '7K3DSiIgkEs',
     title: "i hate u, i love u (feat. Olivia O'Brien)",
     artist: 'gnash',
     album: 'us',
@@ -1194,6 +1304,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1443231420',
+    videoId: 'V91daEbU_8s',
     title: 'Love on the Brain',
     artist: 'Rihanna',
     album: 'ANTI',
@@ -1204,6 +1315,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1239977718',
+    videoId: 'd7ov2knnnmU',
     title: 'The Weekend',
     artist: 'SZA',
     album: 'Ctrl',
@@ -1214,6 +1326,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1434371887',
+    videoId: 'TAmnsObtlCQ',
     title: 'Shallow',
     artist: 'Lady Gaga & Bradley Cooper',
     album: 'A Star Is Born Soundtrack',
@@ -1224,6 +1337,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1435118880',
+    videoId: 'VvVPQmDN5PQ',
     title: 'Be Alright',
     artist: 'Dean Lewis',
     album: 'A Place We Knew',
@@ -1234,6 +1348,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1162482667',
+    videoId: 'cBndvjB00IA',
     title: 'The Greatest',
     artist: 'Sia',
     album: 'This Is Acting (Deluxe Version)',
@@ -1244,7 +1359,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_4De_ERjvuUI',
-    videoId: '4De_ERjvuUI',
+    videoId: 'HutRczJw-AM',
     title: 'SLOW DANCING IN THE DARK',
     artist: 'Joji',
     album: 'BALLADS 1',
@@ -1255,7 +1370,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_MMvlxSupSVE',
-    videoId: 'MMvlxSupSVE',
+    videoId: 'N2pDQiG2k8I',
     title: 'Best Friend',
     artist: 'Rex Orange County',
     album: 'Best Friend',
@@ -1266,7 +1381,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_YE09kUi2q34',
-    videoId: 'YE09kUi2q34',
+    videoId: 'Rbxn1nnMF6w',
     title: 'Loving Is Easy (feat. Benny Sings)',
     artist: 'Rex Orange County',
     album: 'Loving is Easy',
@@ -1277,7 +1392,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_xzsIhN3mf-E',
-    videoId: 'xzsIhN3mf-E',
+    videoId: 'zOeLZ31GCJw',
     title: 'Mine',
     artist: 'Bazzi',
     album: 'COSMIC',
@@ -1288,7 +1403,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_9mahKFNuHqM',
-    videoId: '9mahKFNuHqM',
+    videoId: 'ywoollHx8Ek',
     title: 'goosebumps',
     artist: 'Travis Scott',
     album: 'Birds in the Trap Sing McKnight',
@@ -1299,7 +1414,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_NQbkGDoD7B0',
-    videoId: 'NQbkGDoD7B0',
+    videoId: 'ZwyiZLgiP6w',
     title: 'SICKO MODE',
     artist: 'Travis Scott',
     album: 'ASTROWORLD',
@@ -1310,7 +1425,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_H4RELGc9su8',
-    videoId: 'H4RELGc9su8',
+    videoId: 'bhCfQ8BGow8',
     title: 'HUMBLE.',
     artist: 'Kendrick Lamar',
     album: 'DAMN. COLLECTORS EDITION.',
@@ -1321,7 +1436,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_yQFBKx6eq8s',
-    videoId: 'yQFBKx6eq8s',
+    videoId: 'bUqs_yWvLIo',
     title: 'SAD!',
     artist: 'XXXTENTACION',
     album: '?',
@@ -1332,7 +1447,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_C1D3G2VGQ_8',
-    videoId: 'C1D3G2VGQ_8',
+    videoId: 'H3NAthqLerY',
     title: 'Jocelyn Flores',
     artist: 'XXXTENTACION',
     album: '17',
@@ -1343,7 +1458,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_k49I5m1J6Is',
-    videoId: 'k49I5m1J6Is',
+    videoId: 'RUBl10ZU-iY',
     title: 'Redbone',
     artist: 'Childish Gambino',
     album: '"Awaken, My Love!"',
@@ -1354,7 +1469,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_9cHbvRUALrc',
-    videoId: '9cHbvRUALrc',
+    videoId: '4xZV9WkNHhA',
     title: 'Pink + White',
     artist: 'Frank Ocean',
     album: 'Blonde',
@@ -1365,7 +1480,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_Kcj5-jWxgKs',
-    videoId: 'Kcj5-jWxgKs',
+    videoId: 'IqDeU6RKk1k',
     title: 'Let Me Down Slowly',
     artist: 'Alec Benjamin',
     album: 'Let Me Down Slowly',
@@ -1376,7 +1491,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_z-SrH7XY1lc',
-    videoId: 'z-SrH7XY1lc',
+    videoId: '95HlilRpVFk',
     title: 'ILYSB',
     artist: 'LANY',
     album: 'LANY',
@@ -1420,7 +1535,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_c5l4CGQozWY',
-    videoId: 'c5l4CGQozWY',
+    videoId: '-XqrD6y1N1s',
     title: 'Work from Home (feat. Ty Dolla $ign)',
     artist: 'Fifth Harmony',
     album: '7/27 (Deluxe)',
@@ -1431,7 +1546,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_M4T_k33CI1M',
-    videoId: 'M4T_k33CI1M',
+    videoId: 'TurFcukt3WQ',
     title: 'Cake By The Ocean',
     artist: 'DNCE',
     album: 'DNCE',
@@ -1456,6 +1571,7 @@ export const THROWBACK_2016_2018_INTL_TRACKS = [
 export const THROWBACK_2016_2018_INDO_TRACKS = [
   normalizeCuratedTrack({
     id: 'tb_1137907946',
+    videoId: 'v-sr2H5UXHU',
     title: 'Monokrom',
     artist: 'Tulus',
     album: 'Monokrom',
@@ -1466,7 +1582,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_U3JaukDsceA',
-    videoId: 'U3JaukDsceA',
+    videoId: '_N6vSc_mT6I',
     title: 'Pamit',
     artist: 'Tulus',
     album: 'Monokrom',
@@ -1477,7 +1593,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_UnHPk4yyPVQ',
-    videoId: 'UnHPk4yyPVQ',
+    videoId: 'cF4SGCfq_SE',
     title: 'Kali Kedua',
     artist: 'Raisa',
     album: 'Handmade',
@@ -1488,6 +1604,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1216742158',
+    videoId: '7FfL3CmxryE',
     title: 'Anganku Anganmu',
     artist: 'Raisa & Isyana Sarasvati',
     album: 'Anganku Anganmu - Single',
@@ -1498,6 +1615,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1675044621',
+    videoId: 'FeYyJikOdt4',
     title: 'Kesempurnaan Cinta',
     artist: 'Rizky Febian',
     album: 'Kesempurnaan Cinta - Single',
@@ -1508,6 +1626,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1882725587',
+    videoId: 'SR8QdReXSU0',
     title: 'Surat Cinta Untuk Starla',
     artist: 'Virgoun',
     album: 'Surat Cinta Untuk Starla',
@@ -1518,7 +1637,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_ZNZFJxaE1O4',
-    videoId: 'ZNZFJxaE1O4',
+    videoId: 'lr8josJVFxE',
     title: 'Bukti',
     artist: 'Virgoun',
     album: 'Bukti',
@@ -1529,6 +1648,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1318701282',
+    videoId: '3b66cep6nnQ',
     title: 'Akad',
     artist: 'Payung Teduh',
     album: 'Ruang Tunggu',
@@ -1539,7 +1659,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_IeDt0xG59EQ',
-    videoId: 'IeDt0xG59EQ',
+    videoId: 'wi0VLRVq4n0',
     title: 'Zona Nyaman',
     artist: 'Fourtwnty',
     album: 'Ego & Fungsi Otak',
@@ -1550,7 +1670,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_0vbe_kIAHxI',
-    videoId: '0vbe_kIAHxI',
+    videoId: 'ihB12QjsYfc',
     title: 'Fana Merah Jambu',
     artist: 'Fourtwnty',
     album: 'Lelaku',
@@ -1572,6 +1692,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1537035145',
+    videoId: 'sdurM7OOLm8',
     title: 'Pelangi',
     artist: 'HIVI!',
     album: 'Pelangi - Single',
@@ -1593,7 +1714,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_0kk4sV0qSpQ',
-    videoId: '0kk4sV0qSpQ',
+    videoId: 'jyJSViWvq0E',
     title: 'Dia',
     artist: 'Anji',
     album: 'Dia',
@@ -1604,7 +1725,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_VWuRAOaZghE',
-    videoId: 'VWuRAOaZghE',
+    videoId: 'XTmNQPe1uZc',
     title: 'Film Favorit',
     artist: 'Sheila On 7',
     album: 'Film Favorit',
@@ -1615,7 +1736,7 @@ export const THROWBACK_2016_2018_INDO_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt__VteOuqGDl4',
-    videoId: '_VteOuqGDl4',
+    videoId: 'kvB940cEyVo',
     title: 'Rumpang',
     artist: 'Nadin Amizah',
     album: 'Rumpang',
@@ -1630,6 +1751,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   ...THROWBACK_2016_2018_INDO_TRACKS,
   normalizeCuratedTrack({
     id: 'tb_1612164667',
+    videoId: 'MBYLMQ62254',
     title: 'Hati-Hati di Jalan',
     artist: 'Tulus',
     album: 'Manusia',
@@ -1640,6 +1762,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_853560088',
+    videoId: 'ShC9DdZ0MSw',
     title: 'Cinta Dan Rahasia (feat. Glenn Fredly)',
     artist: 'Yura Yunita',
     album: 'Yura',
@@ -1650,6 +1773,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'tb_1692125490',
+    videoId: '5GL5aAWXE4Q',
     title: 'Satu Bulan',
     artist: 'Bernadya',
     album: 'Terlintas - EP',
@@ -1660,7 +1784,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_hc-8aB0Dkkw',
-    videoId: 'hc-8aB0Dkkw',
+    videoId: 'c9vsFhfVE_k',
     title: 'Untungnya, Hidup Harus Tetap Berjalan',
     artist: 'Bernadya',
     album: 'Sialnya, Hidup Harus Tetap Berjalan',
@@ -1671,7 +1795,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_k1BfsO0mxWQ',
-    videoId: 'k1BfsO0mxWQ',
+    videoId: 'F9kB63EJbms',
     title: 'Dan...',
     artist: 'Sheila On 7',
     album: 'Sheila On 7',
@@ -1682,7 +1806,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_Db4cJuoltKA',
-    videoId: 'Db4cJuoltKA',
+    videoId: 'gMPLlrOml8E',
     title: 'Secukupnya',
     artist: 'Hindia',
     album: 'Secukupnya',
@@ -1693,7 +1817,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt__BJpBN9ZReQ',
-    videoId: '_BJpBN9ZReQ',
+    videoId: 'vGOvhEbeNwE',
     title: 'Evaluasi',
     artist: 'Hindia',
     album: 'Evaluasi',
@@ -1704,7 +1828,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_IR7tYHdYN2Q',
-    videoId: 'IR7tYHdYN2Q',
+    videoId: 'Nt5k9QI19s8',
     title: 'To the Bone',
     artist: 'Pamungkas',
     album: 'Flying Solo',
@@ -1715,7 +1839,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_M4YpWWj_IWs',
-    videoId: 'M4YpWWj_IWs',
+    videoId: 'eWs8xFjOOSw',
     title: 'Lantas',
     artist: 'Juicy Luicy',
     album: 'Sentimental',
@@ -1726,7 +1850,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_X9EDqDWza3M',
-    videoId: 'X9EDqDWza3M',
+    videoId: 'XcQb07nwle4',
     title: 'Sialan',
     artist: 'Juicy Luicy, Adrian Khalif',
     album: 'Nonfiksi',
@@ -1737,7 +1861,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_psmHyNjAjIY',
-    videoId: 'psmHyNjAjIY',
+    videoId: '3Rd_a1RFQ10',
     title: 'Sisa Rasa',
     artist: 'Mahalini',
     album: 'fábula',
@@ -1748,7 +1872,7 @@ export const GENZ_INDO_POPULAR_TRACKS = [
   }),
   normalizeCuratedTrack({
     id: 'yt_Xh93FL06JwQ',
-    videoId: 'Xh93FL06JwQ',
+    videoId: 'itQE_z2mXMo',
     title: 'Bertaut',
     artist: 'Nadin Amizah',
     album: 'Selamat Ulang Tahun',

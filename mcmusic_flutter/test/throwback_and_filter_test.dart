@@ -1,10 +1,14 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mcmusic_flutter/models/audio_quality.dart';
 import 'package:mcmusic_flutter/models/playlist.dart';
 import 'package:mcmusic_flutter/models/track.dart';
 import 'package:mcmusic_flutter/services/curated_catalog.dart';
 import 'package:mcmusic_flutter/services/music_api_service.dart';
 import 'package:mcmusic_flutter/services/storage_service.dart';
+
+class _DirectHttpOverrides extends HttpOverrides {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -113,6 +117,44 @@ void main() {
       expect(throwback.first.name, 'Throwback 2016 - 2018');
       expect(throwback.first.isPublicFeatured, isTrue);
       expect(throwback.first.tracks.length, greaterThanOrEqualTo(135));
+    });
+
+    test('All 141 Throwback 2016-2018 and 28 Gen Z Indo tracks have valid 11-char videoIds', () {
+      expect(CuratedCatalog.throwback2016To2018Tracks.length, 141);
+      expect(CuratedCatalog.genZIndoPopularTracks.length, 28);
+
+      for (final t in [
+        ...CuratedCatalog.throwback2016To2018Tracks,
+        ...CuratedCatalog.genZIndoPopularTracks,
+      ]) {
+        expect(t.videoId, isNotNull, reason: '${t.title} (${t.id}) missing videoId');
+        expect(Track.isValidVideoId(t.videoId!), isTrue,
+            reason: '${t.title} has invalid videoId: ${t.videoId}');
+      }
+    });
+
+    test('Live VISIONOS stream via AudioProxyServer serves bytes=0-131071 and >2.5MB without 403 cutoff', () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        MusicApiService.clearStreamCache();
+        final api = MusicApiService();
+        final proxyUrl = await api.resolveStreamUrlFromVideoId('r7zTKRonHXM', AudioQuality.high, true);
+        expect(proxyUrl, isNotNull);
+        expect(proxyUrl, contains('127.0.0.1'));
+
+        final client = HttpClient();
+        try {
+          for (final range in ['bytes=0-131071', 'bytes=2500000-2631071']) {
+            final req = await client.getUrl(Uri.parse(proxyUrl!));
+            req.headers.set(HttpHeaders.rangeHeader, range);
+            final res = await req.close().timeout(const Duration(seconds: 10));
+            final bytes = await res.fold<List<int>>([], (acc, b) => acc..addAll(b));
+            expect(res.statusCode, HttpStatus.partialContent, reason: 'Failed on $range');
+            expect(bytes.length, 131072, reason: 'Wrong chunk size on $range');
+          }
+        } finally {
+          client.close(force: true);
+        }
+      }, _DirectHttpOverrides());
     });
   });
 }

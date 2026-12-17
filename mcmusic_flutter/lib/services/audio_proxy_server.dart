@@ -10,6 +10,7 @@ class _ProxyStreamEntry {
   String upstreamUrl;
   int totalBytes;
   String contentType;
+  String? userAgent;
   final Future<String?> Function()? refreshUrl;
   Future<String?>? refreshInFlight;
 
@@ -18,6 +19,7 @@ class _ProxyStreamEntry {
     required this.upstreamUrl,
     required this.totalBytes,
     required this.contentType,
+    this.userAgent,
     this.refreshUrl,
   });
 }
@@ -190,6 +192,7 @@ class AudioProxyServer {
     required String upstreamUrl,
     int totalBytes = 0,
     String contentType = 'audio/mp4',
+    String? userAgent,
     Future<String?> Function()? refreshUrl,
   }) async {
     if (!isSafeUpstreamUrl(upstreamUrl)) {
@@ -201,12 +204,14 @@ class AudioProxyServer {
       existing.upstreamUrl = upstreamUrl;
       if (totalBytes > 0) existing.totalBytes = totalBytes;
       if (contentType.isNotEmpty) existing.contentType = contentType;
+      if (userAgent != null && userAgent.isNotEmpty) existing.userAgent = userAgent;
     } else {
       _entries[key] = _ProxyStreamEntry(
         key: key,
         upstreamUrl: upstreamUrl,
         totalBytes: totalBytes,
         contentType: contentType.isNotEmpty ? contentType : 'audio/mp4',
+        userAgent: userAgent,
         refreshUrl: refreshUrl,
       );
     }
@@ -530,6 +535,9 @@ class AudioProxyServer {
     final request = await _httpClient.getUrl(Uri.parse(entry.upstreamUrl)).timeout(const Duration(seconds: 10));
     request.headers.set(HttpHeaders.rangeHeader, 'bytes=$chunkStart-$chunkEnd');
     request.headers.set(HttpHeaders.acceptHeader, '*/*');
+    if (entry.userAgent != null && entry.userAgent!.isNotEmpty) {
+      request.headers.set(HttpHeaders.userAgentHeader, entry.userAgent!);
+    }
 
     final response = await request.close().timeout(const Duration(seconds: 10));
     if ((response.statusCode == 403 || response.statusCode == 410) &&

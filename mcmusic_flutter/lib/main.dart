@@ -10,6 +10,7 @@ import 'services/audio_player_manager.dart';
 import 'services/audio_proxy_server.dart';
 import 'services/equalizer_service.dart';
 import 'services/media_audio_handler.dart';
+import 'services/music_api_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 import 'views/home_view.dart';
@@ -32,10 +33,11 @@ void main() async {
     }
   }
 
-  // Pre-warm local AudioProxyServer socket so initial song play starts immediately
+  // Pre-warm local AudioProxyServer socket & YouTube visitorData so initial play starts cleanly in ~130ms
   if (!kIsWeb) {
     try {
       unawaited(AudioProxyServer.instance.ensureStarted());
+      unawaited(MusicApiService.prewarmVisitorData());
     } catch (_) {}
   }
 

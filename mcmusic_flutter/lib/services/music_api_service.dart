@@ -20,6 +20,11 @@ class MusicApiService {
   static YoutubeExplode _sharedYt = YoutubeExplode();
   static YoutubeApiClient? _lastWorkingYtClient;
   static bool isPrimaryLoadActive = false;
+  static String? _cachedVisitorData;
+  static DateTime? _visitorDataFetchedAt;
+  static Future<String?>? _visitorDataInFlight;
+  static const String visionOsUserAgent =
+      'com.google.ios.youtube/19.29.1 (RealityDevice14,1; U; CPU OS 1_2 like Mac OS X;)';
   final StorageService _storageService = StorageService();
 
   static void resetHttpClients() {
@@ -27,6 +32,188 @@ class MusicApiService {
       _sharedYt.close();
     } catch (_) {}
     _sharedYt = YoutubeExplode();
+  }
+
+  static Future<String?> getVisitorData({bool forceRefresh = false}) async {
+    final now = DateTime.now();
+    if (!forceRefresh &&
+        _cachedVisitorData != null &&
+        _cachedVisitorData!.isNotEmpty &&
+        _visitorDataFetchedAt != null &&
+        now.difference(_visitorDataFetchedAt!).inMinutes < 30) {
+      return _cachedVisitorData;
+    }
+    if (!forceRefresh && _visitorDataInFlight != null) {
+      return _visitorDataInFlight;
+    }
+
+    final future = () async {
+      try {
+        final res = await http.get(
+          Uri.parse('https://www.youtube.com/sw.js_data'),
+          headers: const {'User-Agent': 'Mozilla/5.0'},
+        ).timeout(const Duration(seconds: 5));
+        if (res.statusCode == 200) {
+          final m = RegExp(r'"(Cg[a-zA-Z0-9_%-]+)"').firstMatch(res.body);
+          final vd = m?.group(1);
+          if (vd != null && vd.length > 20) {
+            _cachedVisitorData = vd;
+            _visitorDataFetchedAt = DateTime.now();
+            return vd;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        final res = await http.get(
+          Uri.parse('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+          headers: const {'User-Agent': 'Mozilla/5.0'},
+        ).timeout(const Duration(seconds: 5));
+        if (res.statusCode == 200) {
+          final m = RegExp(r'"visitorData"\s*:\s*"([^"]+)"').firstMatch(res.body);
+          final vd = m?.group(1);
+          if (vd != null && vd.isNotEmpty) {
+            _cachedVisitorData = vd;
+            _visitorDataFetchedAt = DateTime.now();
+            return vd;
+          }
+        }
+      } catch (_) {}
+
+      return _cachedVisitorData;
+    }();
+
+    _visitorDataInFlight = future;
+    try {
+      return await future;
+    } finally {
+      _visitorDataInFlight = null;
+    }
+  }
+
+  static Future<void> prewarmVisitorData() async {
+    try {
+      await getVisitorData();
+    } catch (_) {}
+  }
+
+  Future<({String url, int totalBytes, String contentType, String userAgent})?>
+      resolveVisionOsAudioStream(
+    String videoId,
+    AudioQuality quality, {
+    bool forceRefreshVisitor = false,
+  }) async {
+    try {
+      final vd = await getVisitorData(forceRefresh: forceRefreshVisitor);
+      if (vd == null || vd.isEmpty) return null;
+
+      final res = await http.post(
+        Uri.parse('https://www.youtube.com/youtubei/v1/player?prettyPrint=false'),
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': visionOsUserAgent,
+          'X-Goog-Visitor-Id': vd,
+        },
+        body: jsonEncode({
+          'videoId': videoId,
+          'context': {
+            'client': {
+              'clientName': 'VISIONOS',
+              'clientVersion': '0.1',
+              'deviceMake': 'Apple',
+              'deviceModel': 'RealityDevice14,1',
+              'osName': 'visionOS',
+              'osVersion': '1.2',
+              'visitorData': vd,
+              'hl': 'en',
+              'gl': 'US',
+            }
+          }
+        }),
+      ).timeout(const Duration(seconds: 4));
+
+      if (res.statusCode != 200) {
+        if (!forceRefreshVisitor) {
+          return resolveVisionOsAudioStream(videoId, quality, forceRefreshVisitor: true);
+        }
+        return null;
+      }
+
+      final data = jsonDecode(res.body);
+      final adaptive = (data['streamingData']?['adaptiveFormats'] as List?) ?? const [];
+      final audioFormats = adaptive.whereType<Map>().where((f) {
+        final u = (f['url'] ?? '').toString();
+        final mime = (f['mimeType'] ?? '').toString().toLowerCase();
+        return u.isNotEmpty && mime.startsWith('audio/');
+      }).toList();
+
+      if (audioFormats.isEmpty) {
+        if (!forceRefreshVisitor) {
+          return resolveVisionOsAudioStream(videoId, quality, forceRefreshVisitor: true);
+        }
+        return null;
+      }
+
+      int bitrateOf(Map f) => (f['bitrate'] as num?)?.toInt() ?? 0;
+      audioFormats.sort((a, b) => bitrateOf(a).compareTo(bitrateOf(b)));
+      final mp4Formats = audioFormats
+          .where((f) => (f['mimeType'] ?? '').toString().toLowerCase().contains('mp4'))
+          .toList();
+
+      Map chosen;
+      if (!kIsWeb && Platform.isIOS && mp4Formats.isNotEmpty) {
+        switch (quality) {
+          case AudioQuality.dataSaver:
+            chosen = mp4Formats.first;
+            break;
+          case AudioQuality.standard:
+            chosen = mp4Formats.firstWhere(
+              (f) => bitrateOf(f) <= 145000,
+              orElse: () => mp4Formats.last,
+            );
+            break;
+          case AudioQuality.high:
+          case AudioQuality.lossless:
+            chosen = mp4Formats.last;
+            break;
+        }
+      } else {
+        switch (quality) {
+          case AudioQuality.dataSaver:
+            chosen = audioFormats.first;
+            break;
+          case AudioQuality.standard:
+            chosen = mp4Formats.isNotEmpty
+                ? mp4Formats.firstWhere(
+                    (f) => bitrateOf(f) <= 145000,
+                    orElse: () => mp4Formats.last,
+                  )
+                : audioFormats.first;
+            break;
+          case AudioQuality.high:
+            chosen = mp4Formats.isNotEmpty ? mp4Formats.last : audioFormats.last;
+            break;
+          case AudioQuality.lossless:
+            chosen = audioFormats.last;
+            break;
+        }
+      }
+
+      final streamUrl = chosen['url'].toString();
+      final totalBytes = int.tryParse(chosen['contentLength']?.toString() ?? '') ?? 0;
+      final mime = (chosen['mimeType'] ?? '').toString().toLowerCase();
+      final contentType = mime.contains('webm') ? 'audio/webm' : 'audio/mp4';
+
+      return (
+        url: streamUrl,
+        totalBytes: totalBytes,
+        contentType: contentType,
+        userAgent: visionOsUserAgent,
+      );
+    } catch (e) {
+      debugPrint('resolveVisionOsAudioStream error for $videoId: $e');
+      return null;
+    }
   }
 
   static String? _getCacheValue(String key) {
@@ -264,7 +451,9 @@ class MusicApiService {
     return rawUrl;
   }
 
-  /// Resolves direct, full-length YouTube audio stream from videoId
+  /// Resolves direct, full-length YouTube audio stream from videoId.
+  /// Primary path uses InnerTube VISIONOS (130ms latency, zero 1 MB 403 cutoff);
+  /// falls back to YoutubeExplode only if VISIONOS returns no audio formats.
   Future<String?> resolveStreamUrlFromVideoId(
     String videoId, [
     AudioQuality quality = AudioQuality.high,
@@ -279,6 +468,30 @@ class MusicApiService {
       AudioProxyServer.instance.invalidateEntry('${videoId}_${quality.name}');
     }
     try {
+      final visionStream = await resolveVisionOsAudioStream(
+        videoId,
+        quality,
+      );
+      if (visionStream != null && visionStream.url.isNotEmpty) {
+        final proxyUrl = await AudioProxyServer.instance.registerStream(
+          key: '${videoId}_${quality.name}',
+          upstreamUrl: visionStream.url,
+          totalBytes: visionStream.totalBytes,
+          contentType: visionStream.contentType,
+          userAgent: visionStream.userAgent,
+          refreshUrl: () async {
+            final fresh = await resolveVisionOsAudioStream(
+              videoId,
+              quality,
+              forceRefreshVisitor: true,
+            );
+            return fresh?.url;
+          },
+        );
+        _setCacheValue(cleanKey, proxyUrl);
+        return proxyUrl;
+      }
+
       final allAudio = await _getFastAudioStreams(videoId);
       if (allAudio.isNotEmpty) {
         final chosen = _pickStreamByQuality(allAudio, quality);
@@ -310,9 +523,9 @@ class MusicApiService {
   Future<void> prewarmTracks(
     List<Track> tracks, {
     AudioQuality quality = AudioQuality.high,
-    int limit = 1,
+    int limit = 2,
   }) async {
-    final effectiveLimit = (!kIsWeb && Platform.isAndroid) ? (limit > 1 ? 1 : limit) : limit;
+    final effectiveLimit = (!kIsWeb && Platform.isAndroid) ? (limit > 2 ? 2 : limit) : limit;
     final subset = tracks.take(effectiveLimit).toList();
     for (final t in subset) {
       if (isPrimaryLoadActive) break;
@@ -395,10 +608,11 @@ class MusicApiService {
     final sanitizedTitle = title
         .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
         .replaceAll('◐', '')
+        .replaceAll(RegExp(r'\s*\((?:feat|ft)\.?\s+[^)]+\)', caseSensitive: false), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final firstArtist = artist
-        .split(',')[0]
+        .split(RegExp(r'[,&]|\bfeat\.?|\bft\.?', caseSensitive: false))[0]
         .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
         .trim();
     final cleanKey = 'vid_${sanitizedTitle.toLowerCase()}_${firstArtist.toLowerCase()}';
@@ -407,27 +621,84 @@ class MusicApiService {
       return cachedVid;
     }
 
-    // 1 & 2 RACED IN PARALLEL: Race Vercel Backend (~114ms warm / slow cold start)
-    // directly against in-process YoutubeExplode search (~500ms consistent) so
-    // cold serverless starts NEVER stall song playback!
-    Future<String?> searchViaVercel() async {
+    String? pickBestCandidate(List<MapEntry<String, int>> scored) {
+      if (scored.isEmpty) return null;
+      scored.sort((a, b) => b.value.compareTo(a.value));
+      if (scored.first.value >= 400) return scored.first.key;
+      if (scored.first.value >= 0) return scored.first.key;
+      return null;
+    }
+
+    // 1 & 2 RACED IN PARALLEL DIRECTLY FROM PHONE (~200-500ms, never blocked by cold Netlify search!)
+    Future<String?> searchViaWebRemix() async {
       try {
-        final url = Uri.parse(
-            '$apiBaseUrl/api/yt/search?title=${Uri.encodeComponent(title)}&artist=${Uri.encodeComponent(artist)}&duration=${expectedDuration ?? 0}&q=${Uri.encodeComponent('$title $artist')}');
-        final res = await http.get(url).timeout(const Duration(milliseconds: 6500));
+        final url = Uri.parse('https://music.youtube.com/youtubei/v1/search');
+        final body = jsonEncode({
+          'context': {
+            'client': {
+              'clientName': 'WEB_REMIX',
+              'clientVersion': '1.20240101.01.00',
+              'hl': 'id',
+              'gl': 'ID',
+            }
+          },
+          'query': '$sanitizedTitle $firstArtist',
+        });
+
+        final res = await http.post(
+          url,
+          headers: const {
+            'Content-Type': 'application/json',
+            'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          },
+          body: body,
+        ).timeout(const Duration(milliseconds: 2800));
+
         if (res.statusCode == 200) {
-          final data = jsonDecode(res.body);
-          final vid = data['videoId'] as String?;
-          final retTitle = (data['title'] ?? '').toString();
-          final retArtist = (data['artist'] ?? '').toString();
-          final retDur = (data['duration'] as num?)?.toInt();
-          if (vid != null && vid.isNotEmpty && (excludeVideoIds == null || !excludeVideoIds.contains(vid))) {
-            final score = _scoreCandidate(retTitle, retArtist, sanitizedTitle, firstArtist, retDur, expectedDuration);
-            if (score >= 400) return vid;
+          final decoded = jsonDecode(res.body);
+          final candidates = <Map<String, dynamic>>[];
+          void collectItems(dynamic node) {
+            if (node is Map) {
+              final item = node['musicResponsiveListItemRenderer'];
+              if (item is Map) {
+                final vid = item['playlistItemData']?['videoId']?.toString() ?? '';
+                if (Track.isValidVideoId(vid)) {
+                  final cols = item['flexColumns'] as List? ?? [];
+                  String cTitle = '';
+                  String cArtist = '';
+                  if (cols.isNotEmpty) {
+                    final runs0 = cols[0]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
+                    cTitle = runs0.map((r) => r['text']?.toString() ?? '').join('');
+                  }
+                  if (cols.length > 1) {
+                    final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
+                    cArtist = runs1.map((r) => r['text']?.toString() ?? '').join('');
+                  }
+                  candidates.add({'videoId': vid, 'title': cTitle, 'artist': cArtist});
+                }
+              }
+              for (final v in node.values) {
+                collectItems(v);
+              }
+            } else if (node is List) {
+              for (final el in node) {
+                collectItems(el);
+              }
+            }
           }
+          collectItems(decoded);
+          final scored = <MapEntry<String, int>>[];
+          for (final c in candidates) {
+            final vid = c['videoId'] as String;
+            if (excludeVideoIds != null && excludeVideoIds.contains(vid)) continue;
+            final s = _scoreCandidate(c['title'] as String, c['artist'] as String, sanitizedTitle, firstArtist, null, expectedDuration);
+            scored.add(MapEntry(vid, s));
+          }
+          return pickBestCandidate(scored);
         }
       } catch (e) {
-        debugPrint('resolveVideoId Vercel backend error: $e');
+        debugPrint('resolveVideoId WEB_REMIX error: $e');
       }
       return null;
     }
@@ -436,12 +707,12 @@ class MusicApiService {
       try {
         final searchResults = await _sharedYt.search
             .search('$sanitizedTitle $firstArtist audio')
-            .timeout(const Duration(milliseconds: 3200));
+            .timeout(const Duration(milliseconds: 2800));
         var pool = searchResults.take(8).toList();
         if (pool.isEmpty) {
           final broadResults = await _sharedYt.search
               .search('$sanitizedTitle $firstArtist')
-              .timeout(const Duration(milliseconds: 3000));
+              .timeout(const Duration(milliseconds: 2500));
           pool = broadResults.take(8).toList();
         }
         if (pool.isNotEmpty) {
@@ -452,8 +723,7 @@ class MusicApiService {
               final score = _scoreCandidate(v.title, v.author, sanitizedTitle, firstArtist, dur, expectedDuration);
               return MapEntry(v.id.value, score);
             }).toList();
-            scored.sort((a, b) => b.value.compareTo(a.value));
-            if (scored.first.value >= 400) return scored.first.key;
+            return pickBestCandidate(scored);
           }
         }
       } catch (e) {
@@ -477,7 +747,7 @@ class MusicApiService {
       });
     }
 
-    handleBranch(searchViaVercel());
+    handleBranch(searchViaWebRemix());
     handleBranch(searchViaExplode());
 
     final racedVid = await raceCompleter.future;
@@ -486,7 +756,7 @@ class MusicApiService {
       return racedVid;
     }
 
-    // 2. Fallback: YouTube Music Multi-catalog API
+    // 3. Fallback: YouTube Music Multi-catalog API
     try {
       final multiUrl = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent('$sanitizedTitle $firstArtist')}');
       final multiRes = await http.get(multiUrl).timeout(const Duration(milliseconds: 2800));
@@ -504,95 +774,14 @@ class MusicApiService {
             scored.add(MapEntry(vid, score));
           }
         }
-        if (scored.isNotEmpty) {
-          scored.sort((a, b) => b.value.compareTo(a.value));
-          if (scored.first.value >= 400) {
-            final bestId = scored.first.key;
-            _setCacheValue(cleanKey, bestId);
-            return bestId;
-          }
+        final bestId = pickBestCandidate(scored);
+        if (bestId != null) {
+          _setCacheValue(cleanKey, bestId);
+          return bestId;
         }
       }
     } catch (e) {
       debugPrint('resolveVideoId search-multi error: $e');
-    }
-
-    // 3. Fallback: YouTube Music WEB_REMIX API with strict candidate scoring (NO blind regex grab!)
-    try {
-      final url = Uri.parse('https://music.youtube.com/youtubei/v1/search');
-      final body = jsonEncode({
-        'context': {
-          'client': {
-            'clientName': 'WEB_REMIX',
-            'clientVersion': '1.20240101.01.00',
-            'hl': 'id',
-            'gl': 'ID',
-          }
-        },
-        'query': '$sanitizedTitle $firstArtist',
-      });
-
-      final res = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        },
-        body: body,
-      ).timeout(const Duration(seconds: 5));
-
-      if (res.statusCode == 200) {
-        final decoded = jsonDecode(res.body);
-        final candidates = <Map<String, dynamic>>[];
-        void collectItems(dynamic node) {
-          if (node is Map) {
-            final item = node['musicResponsiveListItemRenderer'];
-            if (item is Map) {
-              final vid = item['playlistItemData']?['videoId']?.toString() ?? '';
-              if (Track.isValidVideoId(vid)) {
-                final cols = item['flexColumns'] as List? ?? [];
-                String cTitle = '';
-                String cArtist = '';
-                if (cols.isNotEmpty) {
-                  final runs0 = cols[0]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
-                  cTitle = runs0.map((r) => r['text']?.toString() ?? '').join('');
-                }
-                if (cols.length > 1) {
-                  final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
-                  cArtist = runs1.map((r) => r['text']?.toString() ?? '').join('');
-                }
-                candidates.add({'videoId': vid, 'title': cTitle, 'artist': cArtist});
-              }
-            }
-            for (final v in node.values) {
-              collectItems(v);
-            }
-          } else if (node is List) {
-            for (final el in node) {
-              collectItems(el);
-            }
-          }
-        }
-        collectItems(decoded);
-        final scored = <MapEntry<String, int>>[];
-        for (final c in candidates) {
-          final vid = c['videoId'] as String;
-          if (excludeVideoIds != null && excludeVideoIds.contains(vid)) continue;
-          final s = _scoreCandidate(c['title'] as String, c['artist'] as String, sanitizedTitle, firstArtist, null, expectedDuration);
-          scored.add(MapEntry(vid, s));
-        }
-        if (scored.isNotEmpty) {
-          scored.sort((a, b) => b.value.compareTo(a.value));
-          if (scored.first.value >= 400) {
-            final bestVid = scored.first.key;
-            _setCacheValue(cleanKey, bestVid);
-            return bestVid;
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('resolveVideoId WEB_REMIX fallback error: $e');
     }
 
     return null;
@@ -742,16 +931,13 @@ class MusicApiService {
     }
 
     if (isLiveRequested) {
-      if (combined.contains('live') || combined.contains('concert') || combined.contains('konser')) {
+      if (RegExp(r'\b(live|concert|konser)\b', caseSensitive: false).hasMatch(combined)) {
         score += 750;
       } else {
         score -= 900;
       }
     } else {
-      if (combined.contains('live') ||
-          combined.contains('concert') ||
-          combined.contains('konser') ||
-          combined.contains('fancam') ||
+      if (RegExp(r'\b(live|concert|konser|fancam)\b', caseSensitive: false).hasMatch(combined) ||
           combined.contains('live at') ||
           combined.contains('world tour') ||
           combined.contains('live session')) {

@@ -1376,12 +1376,13 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     final currentIndex = _resolveActiveQueueIndex();
     if (currentIndex == -1) return;
 
-    // Pre-fetch next upcoming song silently so manual skips are instant
+    // Pre-fetch next 2 upcoming songs sequentially so consecutive manual skips are instant from RAM!
     final targets = <Track>[];
     if (currentIndex + 1 < _queue.length) targets.add(_queue[currentIndex + 1]);
+    if (currentIndex + 2 < _queue.length) targets.add(_queue[currentIndex + 2]);
     if (targets.isEmpty) return;
 
-    _apiService.prewarmTracks(targets, quality: _audioQuality, limit: 1);
+    _apiService.prewarmTracks(targets, quality: _audioQuality, limit: 2);
   }
 
   Future<void> playQueueIndex(int index) async {
@@ -1429,7 +1430,6 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
         _failedVideoIds.remove(track.videoId);
       }
       _apiService.invalidateTrackStream(track, _audioQuality);
-      MusicApiService.resetHttpClients();
       AudioProxyServer.instance.resetHttpClient();
     }
 
@@ -1474,18 +1474,21 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
     // Record play & persist resume session asynchronously
     unawaited(_storageService.recordPlay(track));
 
-    // Coalesce ONLY rapid back-to-back uncached skip taps (< 250ms apart); zero artificial delay on normal/initial Play!
+    // Coalesce ONLY rapid back-to-back uncached skip taps (< 250ms apart); zero delay when already pre-warmed!
+    final cachedProxyUrl = forceFreshStream ? null : _apiService.getCachedStream(track, _audioQuality);
+    final cachedProxyId = cachedProxyUrl != null ? Uri.tryParse(cachedProxyUrl)?.queryParameters['id'] : null;
+    final hasWarmHead = cachedProxyId != null && AudioProxyServer.instance.hasHeadCached(cachedProxyId);
     final hasCachedDirect = !forceFreshStream &&
         ((track.audioUrl.isNotEmpty &&
                 !MusicApiService.isPreviewUrl(track.audioUrl) &&
                 !track.audioUrl.contains('googlevideo.com')) ||
-            _apiService.getCachedStream(track, _audioQuality) != null);
+            cachedProxyUrl != null);
     final now = DateTime.now();
     final isRapidBackToBackSkip = _lastTrackSwitchTime != null &&
         now.difference(_lastTrackSwitchTime!).inMilliseconds < 250;
     _lastTrackSwitchTime = now;
 
-    if (!hasCachedDirect && isRapidBackToBackSkip) {
+    if (!hasCachedDirect && !hasWarmHead && isRapidBackToBackSkip) {
       await Future.delayed(const Duration(milliseconds: 120));
       if (gen != _playGeneration) return;
     }
