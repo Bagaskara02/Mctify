@@ -638,11 +638,12 @@ class MusicApiService {
             'client': {
               'clientName': 'WEB_REMIX',
               'clientVersion': '1.20240101.01.00',
-              'hl': 'id',
-              'gl': 'ID',
+              'hl': 'en',
+              'gl': 'US',
             }
           },
           'query': '$sanitizedTitle $firstArtist',
+          'params': 'EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D',
         });
 
         final res = await http.post(
@@ -675,7 +676,17 @@ class MusicApiService {
                     final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
                     cArtist = runs1.map((r) => r['text']?.toString() ?? '').join('');
                   }
-                  candidates.add({'videoId': vid, 'title': cTitle, 'artist': cArtist});
+                  final mvt = item['overlay']?['musicItemThumbnailOverlayRenderer']
+                      ?['content']?['musicPlayButtonRenderer']
+                      ?['playNavigationEndpoint']?['watchEndpoint']
+                      ?['watchEndpointMusicSupportedConfigs']
+                      ?['watchEndpointMusicConfig']?['musicVideoType']?.toString();
+                  candidates.add({
+                    'videoId': vid,
+                    'title': cTitle,
+                    'artist': cArtist,
+                    'musicVideoType': mvt,
+                  });
                 }
               }
               for (final v in node.values) {
@@ -692,7 +703,13 @@ class MusicApiService {
           for (final c in candidates) {
             final vid = c['videoId'] as String;
             if (excludeVideoIds != null && excludeVideoIds.contains(vid)) continue;
-            final s = _scoreCandidate(c['title'] as String, c['artist'] as String, sanitizedTitle, firstArtist, null, expectedDuration);
+            var s = _scoreCandidate(c['title'] as String, c['artist'] as String, sanitizedTitle, firstArtist, null, expectedDuration);
+            final mvt = c['musicVideoType'] as String?;
+            if (mvt == 'MUSIC_VIDEO_TYPE_ATV') {
+              s += 2000;
+            } else if (mvt != null && mvt.isNotEmpty) {
+              s -= 1200;
+            }
             scored.add(MapEntry(vid, s));
           }
           return pickBestCandidate(scored);
@@ -960,7 +977,8 @@ class MusicApiService {
       'originally performed', 'made popular by', 'in the style of', 'parodi', 'parody', 'mashup',
       'backing track', 'acapella', 'minus one', 'no vocals', 'vocal guide',
       'sing-along', 'sing along', 'type beat', 'free beat', 'rap beat', 'trap beat',
-      'ombre2choc'
+      'ombre2choc', '7clouds', 'bbc radio', 'the voice', 'summer sonic',
+      'honda stage', 'live performance', 'lyric video', 'american music awards', 'biggest weekend'
     ];
     if (!isAcousticRequested && !isSessionRequested) {
       unwanted.addAll(['brooklyn session', 'session']);

@@ -17,7 +17,7 @@ class CuratedCatalog {
   static final List<Track> throwback2016To2018Tracks = [
     Track(
       id: 'tb_1170699703',
-      videoId: 'teHXsgCy4fA',
+      videoId: 'r7zTKRonHXM',
       title: 'Closer (feat. Halsey)',
       artist: 'The Chainsmokers',
       album: 'Collage - EP',
@@ -28,7 +28,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1207120448',
-      videoId: 'TAXf09skiNw',
+      videoId: 'owTWCbq_nSk',
       title: 'Something Just Like This',
       artist: 'The Chainsmokers & Coldplay',
       album: 'Memories...Do Not Open',
@@ -39,7 +39,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1170699706',
-      videoId: 'qMH0Xglh7GA',
+      videoId: 'CpTr4USXjQw',
       title: 'Don\'t Let Me Down (feat. Daya)',
       artist: 'The Chainsmokers',
       album: 'Collage - EP',
@@ -61,7 +61,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1193701392',
-      videoId: 'Svtr-p4mrQ8',
+      videoId: 'xTvyyoF_LZY',
       title: 'Shape of You',
       artist: 'Ed Sheeran',
       album: '÷ (Deluxe)',
@@ -72,7 +72,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1193701400',
-      videoId: 'CShku6Z2MKI',
+      videoId: 'ORrFJ63nlcA',
       title: 'Perfect',
       artist: 'Ed Sheeran',
       album: '÷ (Deluxe)',
@@ -83,7 +83,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1161504043',
-      videoId: 'EK4ousC7SSQ',
+      videoId: 'JucvYrdSIcM',
       title: 'That\'s What I Like',
       artist: 'Bruno Mars',
       album: '24K Magic',
@@ -94,7 +94,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1161504024',
-      videoId: 'ttlTus58MNA',
+      videoId: 'r7-A9NqUjRI',
       title: '24K Magic',
       artist: 'Bruno Mars',
       album: '24K Magic',
@@ -105,7 +105,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1161504045',
-      videoId: 'Wd1Iz6j4WC0',
+      videoId: '84cWrF3m2t0',
       title: 'Versace On The Floor',
       artist: 'Bruno Mars',
       album: '24K Magic',
@@ -116,7 +116,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1293229677',
-      videoId: '2-uJxAtiQgM',
+      videoId: 'vxUBYHz_q1I',
       title: 'Attention',
       artist: 'Charlie Puth',
       album: 'Voicenotes',
@@ -127,7 +127,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1031416185',
-      videoId: 'Q0zJr5l9L9Q',
+      videoId: 'ffqliB42Nh4',
       title: 'We Don’t Talk Anymore (feat. Selena Gomez)',
       artist: 'Charlie Puth',
       album: 'Nine Track Mind',
@@ -138,7 +138,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1445043157',
-      videoId: 'i-gyZ35074k',
+      videoId: 'I6etAHfECXc',
       title: 'Stay',
       artist: 'Zedd & Alessia Cara',
       album: 'Stay - Single',
@@ -149,7 +149,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1444896450',
-      videoId: 'a9iPpyxobzE',
+      videoId: 'rYPQtWOcGmQ',
       title: 'The Middle',
       artist: 'Zedd, Maren Morris & Grey',
       album: 'The Middle - Single',
@@ -160,7 +160,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1711849667',
-      videoId: 'mP3cP_Mv9eo',
+      videoId: 'kfCTO9PPtVo',
       title: 'Happier',
       artist: 'Marshmello & Bastille',
       album: 'Happier - Single',
@@ -171,7 +171,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_UgM1RTch8Rw',
-      videoId: 'gTTfVw1U9YA',
+      videoId: 'UgM1RTch8Rw',
       title: 'FRIENDS',
       artist: 'Marshmello, Anne-Marie',
       album: 'FRIENDS',
@@ -182,7 +182,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1268152499',
-      videoId: 'uSsZ-u7rFqQ',
+      videoId: 'MbT_grBSt38',
       title: 'Silence (feat. Khalid)',
       artist: 'Marshmello',
       album: 'Silence (feat. Khalid) - Single',
@@ -193,7 +193,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1196294581',
-      videoId: 'qdpXxGPqW-Y',
+      videoId: 'pIWaVJPl0-c',
       title: 'Faded',
       artist: 'Alan Walker',
       album: 'Faded - EP',
@@ -204,7 +204,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440867817',
-      videoId: 'In5QClHiio8',
+      videoId: 'rJ0D1GbDq1Q',
       title: 'Let Me Love You (feat. Justin Bieber)',
       artist: 'DJ Snake',
       album: 'Encore',
@@ -215,7 +215,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1694794945',
-      videoId: 'RyA7ESH7Kmo',
+      videoId: 'jEBKFudxGTs',
       title: 'Cold Water (feat. Justin Bieber & MØ)',
       artist: 'Major Lazer',
       album: 'Cold Water (feat. Justin Bieber & MØ) - Single',
@@ -226,7 +226,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440829613',
-      videoId: 'eu6bAOVuxss',
+      videoId: 'GKQ9hfqsMGg',
       title: 'Love Yourself',
       artist: 'Justin Bieber',
       album: 'Purpose (Deluxe)',
@@ -237,7 +237,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1364709436',
-      videoId: 'gjmyZ_Nu6MQ',
+      videoId: 'XWCPbRsMb0Q',
       title: 'One Kiss',
       artist: 'Calvin Harris, Dua Lipa',
       album: 'One Kiss - Single',
@@ -248,7 +248,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1228742334',
-      videoId: 'yU95w8jfNgE',
+      videoId: 'ZqYGW8uXL0I',
       title: 'New Rules',
       artist: 'Dua Lipa',
       album: 'Dua Lipa (Deluxe)',
@@ -259,7 +259,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1228742329',
-      videoId: 'k1xvol1SCx8',
+      videoId: 'GRRU11cFNOQ',
       title: 'IDGAF',
       artist: 'Dua Lipa',
       album: 'Dua Lipa (Deluxe)',
@@ -270,7 +270,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1436738926',
-      videoId: 'sP2yc_TVuzQ',
+      videoId: 'mVw5KiGwqaQ',
       title: 'Rockabye (feat. Sean Paul & Anne-Marie)',
       artist: 'Clean Bandit',
       album: 'What Is Love? (Deluxe)',
@@ -281,7 +281,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1436738923',
-      videoId: 'AOROPhrY0Po',
+      videoId: '-SttFgyRNCI',
       title: 'Symphony (feat. Zara Larsson)',
       artist: 'Clean Bandit',
       album: 'What Is Love? (Deluxe)',
@@ -292,7 +292,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1218415301',
-      videoId: '3ACAeO282Hc',
+      videoId: '8dwSKcSbvAU',
       title: 'No Promises (feat. Demi Lovato)',
       artist: 'Cheat Codes',
       album: 'No Promises (feat. Demi Lovato) - Single',
@@ -303,7 +303,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1196786344',
-      videoId: 'v3GvWkhsvUs',
+      videoId: 'vFFT1iAUNDE',
       title: 'Scared to Be Lonely',
       artist: 'Martin Garrix & Dua Lipa',
       album: 'Scared To Be Lonely - Single',
@@ -314,7 +314,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1137641426',
-      videoId: 'nmJa9E3rdgk',
+      videoId: '4u4d4GWdpo8',
       title: 'In the Name of Love',
       artist: 'Martin Garrix & Bebe Rexha',
       album: 'In The Name Of Love - Single',
@@ -325,7 +325,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1444631771',
-      videoId: 'D5drYkLiLI8',
+      videoId: 'OK848_DSj6k',
       title: 'It Ain\'t Me',
       artist: 'Kygo & Selena Gomez',
       album: 'It Ain\'t Me - Single',
@@ -347,7 +347,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1321217032',
-      videoId: 'BFZz8wHL2a4',
+      videoId: 'mJLDjIWuPXU',
       title: 'Havana (feat. Young Thug)',
       artist: 'Camila Cabello',
       album: 'Camila',
@@ -358,7 +358,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440892573',
-      videoId: 'A2QT8LW0zKI',
+      videoId: 'Ztdc7TcPdAA',
       title: 'There\'s Nothing Holdin\' Me Back',
       artist: 'Shawn Mendes',
       album: 'Illuminate (Deluxe)',
@@ -369,7 +369,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440904109',
-      videoId: 'eiG_DUXD8YQ',
+      videoId: 'qSay_8xzijg',
       title: 'Treat You Better',
       artist: 'Shawn Mendes',
       album: 'Illuminate',
@@ -380,7 +380,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1445949267',
-      videoId: 'qvwKAyMapy8',
+      videoId: 'r7Rn4ryE_w8',
       title: 'Sunflower (Spider-Man: Into the Spider-Verse)',
       artist: 'Post Malone & Swae Lee',
       album: 'Spider-Man: Into the Spider-Verse',
@@ -391,7 +391,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1373506170',
-      videoId: 'wAumf1WLoh4',
+      videoId: 'AaxFIY-cWH0',
       title: 'rockstar (feat. 21 Savage)',
       artist: 'Post Malone',
       album: 'beerbongs & bentleys',
@@ -402,7 +402,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440870375',
-      videoId: 'USg8tx56PXA',
+      videoId: '3_g2un5M350',
       title: 'Starboy (feat. Daft Punk)',
       artist: 'The Weeknd',
       album: 'Starboy',
@@ -424,7 +424,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440841384',
-      videoId: 'ki0Ocze98U8',
+      videoId: '4IbRT6Vfl_U',
       title: 'One Dance (feat. Wizkid & Kyla)',
       artist: 'Drake',
       album: 'Views',
@@ -435,7 +435,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1406109863',
-      videoId: 'iNE6PNlwPNg',
+      videoId: 'FrsOnNxIrg8',
       title: 'God\'s Plan',
       artist: 'Drake',
       album: 'Scorpion',
@@ -446,7 +446,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1200868874',
-      videoId: 'bFvQxeMA5bc',
+      videoId: 'YhK2NwPIdt4',
       title: 'Young Dumb & Broke',
       artist: 'Khalid',
       album: 'American Teen',
@@ -468,7 +468,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1147252591',
-      videoId: 'TSlKMX11KOQ',
+      videoId: 'TUnEJM6W-Fw',
       title: 'Say You Won\'t Let Go',
       artist: 'James Arthur',
       album: 'Back from the Edge (Deluxe Edition)',
@@ -479,7 +479,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1411628233',
-      videoId: 'yaI7A0CrFDE',
+      videoId: 'Kx7B-XvmFtE',
       title: 'Believer',
       artist: 'Imagine Dragons',
       album: 'Evolve',
@@ -490,7 +490,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1411629089',
-      videoId: 'TlTKnCiR3Us',
+      videoId: '9ssQKlLxBdQ',
       title: 'Thunder',
       artist: 'Imagine Dragons',
       album: 'Evolve',
@@ -501,7 +501,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1053934844',
-      videoId: 'nm5CiwNluKI',
+      videoId: 'H3Kzh6RrnMc',
       title: 'Hymn for the Weekend',
       artist: 'Coldplay',
       album: 'A Head Full of Dreams',
@@ -512,7 +512,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1418704730',
-      videoId: 'PRXCbRzTeGA',
+      videoId: 'ee2mcqcGL_c',
       title: '2002',
       artist: 'Anne-Marie',
       album: 'Speak Your Mind (Deluxe)',
@@ -523,7 +523,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1771702162',
-      videoId: 'H9rDfsGC3Zs',
+      videoId: 'MsSIVZlqC9w',
       title: 'I Like Me Better',
       artist: 'LAUV',
       album: 'I met you when I was 18. (the playlist)',
@@ -534,7 +534,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_zNhtz0Lygik',
-      videoId: 'j045yEf2cLg',
+      videoId: 'zNhtz0Lygik',
       title: 'Best Part (feat. H.E.R.)',
       artist: 'Daniel Caesar',
       album: 'Freudian',
@@ -545,7 +545,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1799080775',
-      videoId: 'XcKjBTNyfBw',
+      videoId: 'xyUQKDE57Ag',
       title: 'Get You (feat. Kali Uchis)',
       artist: 'Daniel Caesar',
       album: 'Freudian',
@@ -556,7 +556,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_A3du2DGwtuI',
-      videoId: '13v047Ei5Ao',
+      videoId: 'A3du2DGwtuI',
       title: 'December',
       artist: 'Neck Deep',
       album: 'Life\'s Not Out To Get You',
@@ -567,7 +567,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1531016360',
-      videoId: 'FJ_eRgAMfY0',
+      videoId: 'j-0kLu3O7qU',
       title: 'Dusk Till Dawn (feat. Sia) [Radio Edit]',
       artist: 'ZAYN',
       album: 'Icarus Falls',
@@ -578,7 +578,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1055074640',
-      videoId: 'J1b22l1kFKY',
+      videoId: 'K_idN3P5_yk',
       title: 'Cheap Thrills',
       artist: 'Sia',
       album: 'This Is Acting',
@@ -611,7 +611,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_74qn0eJSjpA',
-      videoId: 'e0eNqAtS-zs',
+      videoId: '74qn0eJSjpA',
       title: 'Eastside',
       artist: 'benny blanco, Halsey, Khalid',
       album: 'Eastside',
@@ -622,7 +622,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_hHtv2XMZlKs',
-      videoId: 'onbC6N-QGPc',
+      videoId: 'hHtv2XMZlKs',
       title: 'Lucid Dreams',
       artist: 'Juice WRLD',
       album: 'Goodbye & Good Riddance',
@@ -644,7 +644,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_Faq-ODnfIPw',
-      videoId: 'Q4KZaI_jtKs',
+      videoId: 'Faq-ODnfIPw',
       title: 'Into You',
       artist: 'Ariana Grande',
       album: 'Dangerous Woman',
@@ -655,7 +655,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440835649',
-      videoId: 'c-03LZrmMvA',
+      videoId: 'psuGCpXaDMU',
       title: 'Side To Side (feat. Nicki Minaj)',
       artist: 'Ariana Grande',
       album: 'Dangerous Woman',
@@ -677,7 +677,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1450334169',
-      videoId: 'tX_vx_s6Gr0',
+      videoId: 'GftZ601-pXs',
       title: 'thank u, next',
       artist: 'Ariana Grande',
       album: 'thank u, next',
@@ -688,7 +688,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1399203750',
-      videoId: 'm0RMeRET-zQ',
+      videoId: 'vpohuhgqf5w',
       title: 'God is a woman',
       artist: 'Ariana Grande',
       album: 'Sweetener',
@@ -710,7 +710,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440934254',
-      videoId: '8SlHml-5R9M',
+      videoId: 'IJnjYpgSfjQ',
       title: 'Delicate',
       artist: 'Taylor Swift',
       album: 'reputation',
@@ -732,7 +732,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1087165979',
-      videoId: 'QGxUExapYEs',
+      videoId: 'fSKtPBRV1gE',
       title: 'PILLOWTALK',
       artist: 'ZAYN',
       album: 'Mind Of Mine (Deluxe Edition)',
@@ -743,7 +743,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440872304',
-      videoId: 'RpyN9pFXUCg',
+      videoId: 'QLCpqdqeoII',
       title: 'Die For You',
       artist: 'The Weeknd',
       album: 'Starboy',
@@ -754,7 +754,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1363308560',
-      videoId: '9X9CcPWR_-U',
+      videoId: 'ZtEtKXhhtS4',
       title: 'Call Out My Name',
       artist: 'The Weeknd',
       album: 'My Dear Melancholy,',
@@ -765,7 +765,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1161504065',
-      videoId: 'oFDOsePG8SM',
+      videoId: '_Iahdahe79s',
       title: 'Finesse',
       artist: 'Bruno Mars',
       album: '24K Magic',
@@ -776,7 +776,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1193701436',
-      videoId: '2dzYtCQQOcY',
+      videoId: 'K0WAS1pyocY',
       title: 'Galway Girl',
       artist: 'Ed Sheeran',
       album: '÷ (Deluxe)',
@@ -787,7 +787,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1193701328',
-      videoId: 'P2Q5VZlVOro',
+      videoId: 'wqlTrBCNRiY',
       title: 'Castle on the Hill',
       artist: 'Ed Sheeran',
       album: '÷ (Deluxe)',
@@ -809,7 +809,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1293230534',
-      videoId: 'dZo6bnAP4h4',
+      videoId: '7gBadWs9Bu8',
       title: 'How Long',
       artist: 'Charlie Puth',
       album: 'Voicenotes',
@@ -820,7 +820,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1293230535',
-      videoId: 'r_o94Qo5wqY',
+      videoId: '3tYajkHNK58',
       title: 'Done For Me (feat. Kehlani)',
       artist: 'Charlie Puth',
       album: 'Voicenotes',
@@ -831,7 +831,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440892706',
-      videoId: 'HkMxTX8voFY',
+      videoId: 'q6Gf9zkxP6g',
       title: 'Mercy',
       artist: 'Shawn Mendes',
       album: 'Illuminate (Deluxe)',
@@ -842,7 +842,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1376115725',
-      videoId: 'dq4U2dby8W4',
+      videoId: 'oKIT0DkO-ac',
       title: 'In My Blood',
       artist: 'Shawn Mendes',
       album: 'Shawn Mendes',
@@ -853,7 +853,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1244229849',
-      videoId: '158plNHX4vw',
+      videoId: 'lG27hv01A2k',
       title: 'I\'m the One (feat. Justin Bieber, Quavo, Chance the Rapper & Lil Wayne)',
       artist: 'DJ Khaled',
       album: 'Grateful',
@@ -864,7 +864,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1418026017',
-      videoId: 'BbAHUely8zE',
+      videoId: 'vfxZhSaDx7c',
       title: 'No Brainer (feat. Justin Bieber, Chance the Rapper & Quavo)',
       artist: 'DJ Khaled',
       album: 'No Brainer (feat. Justin Bieber, Chance the Rapper & Quavo) - Single',
@@ -875,7 +875,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440901873',
-      videoId: '0D3kxl3CPw4',
+      videoId: 'FFhGqNa-Waw',
       title: 'Congratulations (feat. Quavo)',
       artist: 'Post Malone',
       album: 'Stoney',
@@ -886,7 +886,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1373506180',
-      videoId: 'DqROgzyDe-o',
+      videoId: '0tTn95TLIaw',
       title: 'Better Now',
       artist: 'Post Malone',
       album: 'beerbongs & bentleys',
@@ -897,7 +897,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1373506178',
-      videoId: 'CBRBDxFmR9A',
+      videoId: 'd1wy6LWfHAs',
       title: 'Psycho (feat. Ty Dolla \$ign)',
       artist: 'Post Malone',
       album: 'beerbongs & bentleys',
@@ -908,7 +908,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440888830',
-      videoId: 'dSjzVIaRISs',
+      videoId: 'gk0nB9vvYfU',
       title: 'I Fall Apart',
       artist: 'Post Malone',
       album: 'Stoney (Deluxe)',
@@ -919,7 +919,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1406109901',
-      videoId: 'bPh6Z-J5khU',
+      videoId: 'az6m9IE8h4o',
       title: 'In My Feelings',
       artist: 'Drake',
       album: 'Scorpion',
@@ -930,7 +930,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440892167',
-      videoId: 'onOhGwzy2IQ',
+      videoId: 'COz9lDCFHjw',
       title: 'Passionfruit',
       artist: 'Drake',
       album: 'More Life',
@@ -941,7 +941,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1406109896',
-      videoId: 'eZooIZ9Pt78',
+      videoId: 'El2KPBO-_uk',
       title: 'Nice For What',
       artist: 'Drake',
       album: 'Scorpion',
@@ -952,7 +952,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1396141911',
-      videoId: 'It6eumtXHvc',
+      videoId: 'D2mlCmROm2M',
       title: 'Girls Like You',
       artist: 'Maroon 5',
       album: 'Red Pill Blues (Deluxe)',
@@ -963,7 +963,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1396139970',
-      videoId: 'da3agLR7nUE',
+      videoId: 'WaFD7Gs75hQ',
       title: 'Don\'t Wanna Know (feat. Kendrick Lamar)',
       artist: 'Maroon 5',
       album: 'Red Pill Blues (Deluxe)',
@@ -974,7 +974,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1396141904',
-      videoId: 'uag1vS_RNck',
+      videoId: '0siKyXL_h08',
       title: 'What Lovers Do (feat. SZA)',
       artist: 'Maroon 5',
       album: 'Red Pill Blues (Deluxe)',
@@ -985,7 +985,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1381915969',
-      videoId: 'dBmqLkak8CM',
+      videoId: 'miUhh2fKVYE',
       title: 'Back To You',
       artist: 'Selena Gomez',
       album: '13 Reasons Why (Season 2)',
@@ -996,7 +996,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1108212668',
-      videoId: 'fz1n_S9qffU',
+      videoId: 'inCm3ByI17o',
       title: 'This Is What You Came For',
       artist: 'Calvin Harris & Rihanna',
       album: 'This Is What You Came For - Single',
@@ -1007,7 +1007,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1050203620',
-      videoId: 'fOSpFf6wTBk',
+      videoId: 'TfdFUMxRzqU',
       title: 'Roses (feat. ROZES)',
       artist: 'The Chainsmokers',
       album: 'Bouquet - EP',
@@ -1018,7 +1018,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1170699702',
-      videoId: 'CnLmuU_dLAg',
+      videoId: 'Gr6g3-6VQoE',
       title: 'All We Know (feat. Phoebe Ryan)',
       artist: 'The Chainsmokers',
       album: 'Collage - EP',
@@ -1029,7 +1029,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1202263655',
-      videoId: 'bPs0xFd4skY',
+      videoId: 'aZwklvDdaVw',
       title: 'Alone',
       artist: 'Alan Walker',
       album: 'Alone - Single',
@@ -1040,7 +1040,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1414300769',
-      videoId: 'sdAOoB5ML0Q',
+      videoId: 'CXU7Xlf8wTI',
       title: 'Darkside (feat. Au/Ra & Tomine Harket)',
       artist: 'Alan Walker',
       album: 'Darkside (feat. Au/Ra & Tomine Harket) - Single',
@@ -1051,7 +1051,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1437811945',
-      videoId: 'qyvck005pyQ',
+      videoId: '91byJDDV3mU',
       title: 'Perfect Strangers (feat. JP Cooper)',
       artist: 'Jonas Blue',
       album: 'Blue',
@@ -1062,7 +1062,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1437811943',
-      videoId: 'ERMRWk1bwqo',
+      videoId: 'RH-Rco7s8v8',
       title: 'Mama (feat. William Singe)',
       artist: 'Jonas Blue',
       album: 'Blue',
@@ -1073,7 +1073,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1383852262',
-      videoId: '7kdPFyIA9js',
+      videoId: 'lrviWgYgwH0',
       title: 'Rise (feat. Jack & Jack)',
       artist: 'Jonas Blue',
       album: 'Rise (feat. Jack & Jack) - Single',
@@ -1084,7 +1084,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1436738925',
-      videoId: '1ELDTrpecTU',
+      videoId: 'GvdKeZO8IzM',
       title: 'Solo (feat. Demi Lovato)',
       artist: 'Clean Bandit',
       album: 'What Is Love? (Deluxe)',
@@ -1095,7 +1095,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1445023444',
-      videoId: '1l9B6ksiWdY',
+      videoId: 'O5hasoAOVdY',
       title: '2U (feat. Justin Bieber)',
       artist: 'David Guetta',
       album: '2U (feat. Justin Bieber) - Single',
@@ -1106,7 +1106,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1238673347',
-      videoId: '8bXPJ60wuZc',
+      videoId: 'fH1PcHx2kPY',
       title: 'There for You',
       artist: 'Martin Garrix & Troye Sivan',
       album: 'There for You - Single',
@@ -1117,7 +1117,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1251713725',
-      videoId: 'Z5j04d92H_w',
+      videoId: 'cU36WSG-XjI',
       title: 'Meant to Be',
       artist: 'Bebe Rexha & Florida Georgia Line',
       album: 'All Your Fault, Pt. 2 - EP',
@@ -1139,7 +1139,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1226034393',
-      videoId: 'fc1xsOr9Zek',
+      videoId: 'oHVVoe2Vj8s',
       title: 'Sign of the Times',
       artist: 'Harry Styles',
       album: 'Harry Styles',
@@ -1150,7 +1150,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1444891331',
-      videoId: 'nuS0lTxbL8Q',
+      videoId: '5k6OmrHAWxE',
       title: 'Slow Hands',
       artist: 'Niall Horan',
       album: 'Slow Hands - Single',
@@ -1172,7 +1172,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1544494394',
-      videoId: '76ZMZJguS0g',
+      videoId: 'X3Sdg1_-M0c',
       title: 'Send My Love (To Your New Lover)',
       artist: 'Adele',
       album: '25',
@@ -1183,7 +1183,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1428795499',
-      videoId: 'VIxgMSi0wWQ',
+      videoId: '2Kiob5f9A1g',
       title: 'You Are the Reason',
       artist: 'Calum Scott',
       album: 'Only Human (Deluxe)',
@@ -1194,7 +1194,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1481418646',
-      videoId: 'Leex4LSf6aY',
+      videoId: 'Tk7WFyHUr1E',
       title: 'Without Me',
       artist: 'Halsey',
       album: 'Manic',
@@ -1205,7 +1205,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1321217021',
-      videoId: 'yOOiVK31h7g',
+      videoId: 'ImDyCpr9CK4',
       title: 'Never Be the Same',
       artist: 'Camila Cabello',
       album: 'Camila',
@@ -1216,7 +1216,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1200868875',
-      videoId: '97Kn8OrmAnM',
+      videoId: 'Jxcoi0GZVLU',
       title: 'Location',
       artist: 'Khalid',
       album: 'American Teen',
@@ -1227,7 +1227,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1438904353',
-      videoId: 'pH9u27hxAVo',
+      videoId: 'NlkRk_943Y4',
       title: 'Better',
       artist: 'Khalid',
       album: 'Suncity',
@@ -1238,7 +1238,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1440899467',
-      videoId: 'BEcCTlN8c6U',
+      videoId: '3IUqoyTxEU8',
       title: 'ocean eyes',
       artist: 'Billie Eilish',
       album: 'dont smile at me',
@@ -1249,7 +1249,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1450695872',
-      videoId: '9u1VQoc5x7U',
+      videoId: '5DcrRJI_H04',
       title: 'when the party\'s over',
       artist: 'Billie Eilish',
       album: 'WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?',
@@ -1260,7 +1260,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1125281487',
-      videoId: 'nd2-q-WL07w',
+      videoId: 'oLeROuCMwj8',
       title: 'Heathens',
       artist: 'twenty one pilots',
       album: 'Suicide Squad: The Album',
@@ -1282,7 +1282,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1229315050',
-      videoId: 'UQHSK-kgONk',
+      videoId: 'OPKTk5vUtDY',
       title: 'Feel It Still',
       artist: 'Portugal. The Man',
       album: 'Woodstock',
@@ -1293,7 +1293,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1099849073',
-      videoId: '7K3DSiIgkEs',
+      videoId: 'G3UeoZechSg',
       title: 'i hate u, i love u (feat. Olivia O\'Brien)',
       artist: 'gnash',
       album: 'us',
@@ -1304,7 +1304,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1443231420',
-      videoId: 'V91daEbU_8s',
+      videoId: 'QMP-o8WXSPM',
       title: 'Love on the Brain',
       artist: 'Rihanna',
       album: 'ANTI',
@@ -1315,7 +1315,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1239977718',
-      videoId: 'd7ov2knnnmU',
+      videoId: 'gAX8Xan7BDw',
       title: 'The Weekend',
       artist: 'SZA',
       album: 'Ctrl',
@@ -1326,7 +1326,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1434371887',
-      videoId: 'TAmnsObtlCQ',
+      videoId: 'DPXHMBKY39M',
       title: 'Shallow',
       artist: 'Lady Gaga & Bradley Cooper',
       album: 'A Star Is Born Soundtrack',
@@ -1337,7 +1337,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1435118880',
-      videoId: 'VvVPQmDN5PQ',
+      videoId: 'td8ofu69z0E',
       title: 'Be Alright',
       artist: 'Dean Lewis',
       album: 'A Place We Knew',
@@ -1348,7 +1348,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1162482667',
-      videoId: 'cBndvjB00IA',
+      videoId: 't4z2NghfBvQ',
       title: 'The Greatest',
       artist: 'Sia',
       album: 'This Is Acting (Deluxe Version)',
@@ -1359,7 +1359,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_4De_ERjvuUI',
-      videoId: 'HutRczJw-AM',
+      videoId: 'GJkuTz58Ccg',
       title: 'SLOW DANCING IN THE DARK',
       artist: 'Joji',
       album: 'BALLADS 1',
@@ -1370,7 +1370,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_MMvlxSupSVE',
-      videoId: 'N2pDQiG2k8I',
+      videoId: 'MMvlxSupSVE',
       title: 'Best Friend',
       artist: 'Rex Orange County',
       album: 'Best Friend',
@@ -1381,7 +1381,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_YE09kUi2q34',
-      videoId: 'Rbxn1nnMF6w',
+      videoId: 'YE09kUi2q34',
       title: 'Loving Is Easy (feat. Benny Sings)',
       artist: 'Rex Orange County',
       album: 'Loving is Easy',
@@ -1392,7 +1392,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_xzsIhN3mf-E',
-      videoId: 'zOeLZ31GCJw',
+      videoId: 'xzsIhN3mf-E',
       title: 'Mine',
       artist: 'Bazzi',
       album: 'COSMIC',
@@ -1403,7 +1403,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_9mahKFNuHqM',
-      videoId: 'ywoollHx8Ek',
+      videoId: '9mahKFNuHqM',
       title: 'goosebumps',
       artist: 'Travis Scott',
       album: 'Birds in the Trap Sing McKnight',
@@ -1414,7 +1414,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_NQbkGDoD7B0',
-      videoId: 'ZwyiZLgiP6w',
+      videoId: 'NQbkGDoD7B0',
       title: 'SICKO MODE',
       artist: 'Travis Scott',
       album: 'ASTROWORLD',
@@ -1425,7 +1425,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_H4RELGc9su8',
-      videoId: 'bhCfQ8BGow8',
+      videoId: 'H4RELGc9su8',
       title: 'HUMBLE.',
       artist: 'Kendrick Lamar',
       album: 'DAMN. COLLECTORS EDITION.',
@@ -1436,7 +1436,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_yQFBKx6eq8s',
-      videoId: 'bUqs_yWvLIo',
+      videoId: 'yQFBKx6eq8s',
       title: 'SAD!',
       artist: 'XXXTENTACION',
       album: '?',
@@ -1447,7 +1447,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_C1D3G2VGQ_8',
-      videoId: 'H3NAthqLerY',
+      videoId: 'C1D3G2VGQ_8',
       title: 'Jocelyn Flores',
       artist: 'XXXTENTACION',
       album: '17',
@@ -1458,7 +1458,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_k49I5m1J6Is',
-      videoId: 'RUBl10ZU-iY',
+      videoId: 'k49I5m1J6Is',
       title: 'Redbone',
       artist: 'Childish Gambino',
       album: '"Awaken, My Love!"',
@@ -1469,7 +1469,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_9cHbvRUALrc',
-      videoId: '4xZV9WkNHhA',
+      videoId: '9cHbvRUALrc',
       title: 'Pink + White',
       artist: 'Frank Ocean',
       album: 'Blonde',
@@ -1480,7 +1480,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_Kcj5-jWxgKs',
-      videoId: 'IqDeU6RKk1k',
+      videoId: 'Kcj5-jWxgKs',
       title: 'Let Me Down Slowly',
       artist: 'Alec Benjamin',
       album: 'Let Me Down Slowly',
@@ -1491,7 +1491,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_z-SrH7XY1lc',
-      videoId: '95HlilRpVFk',
+      videoId: 'z-SrH7XY1lc',
       title: 'ILYSB',
       artist: 'LANY',
       album: 'LANY',
@@ -1524,7 +1524,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_xMNZFgknH2M',
-      videoId: 'xMNZFgknH2M',
+      videoId: 'SI2S8njM_wY',
       title: 'Location Unknown ◐ [Brooklyn Session] (feat. BEKA)',
       artist: 'HONNE',
       album: 'Love Me / Love Me Not (Sessions)',
@@ -1535,7 +1535,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_c5l4CGQozWY',
-      videoId: '-XqrD6y1N1s',
+      videoId: 'c5l4CGQozWY',
       title: 'Work from Home (feat. Ty Dolla \$ign)',
       artist: 'Fifth Harmony',
       album: '7/27 (Deluxe)',
@@ -1546,7 +1546,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_M4T_k33CI1M',
-      videoId: 'TurFcukt3WQ',
+      videoId: 'M4T_k33CI1M',
       title: 'Cake By The Ocean',
       artist: 'DNCE',
       album: 'DNCE',
@@ -1557,7 +1557,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_6p3E7OMw52g',
-      videoId: '6p3E7OMw52g',
+      videoId: 't95Ni9F9kio',
       title: 'CAN\'T STOP THE FEELING! (from DreamWorks Animation\'s "TROLLS")',
       artist: 'Justin Timberlake',
       album: 'CAN\'T STOP THE FEELING! (from DreamWorks Animation\'s "TROLLS")',
@@ -1571,7 +1571,7 @@ class CuratedCatalog {
   static final List<Track> genZIndoPopularTracks = [
     Track(
       id: 'tb_1137907946',
-      videoId: 'v-sr2H5UXHU',
+      videoId: '1RrF6Ee_io0',
       title: 'Monokrom',
       artist: 'Tulus',
       album: 'Monokrom',
@@ -1582,7 +1582,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_U3JaukDsceA',
-      videoId: '_N6vSc_mT6I',
+      videoId: 'U3JaukDsceA',
       title: 'Pamit',
       artist: 'Tulus',
       album: 'Monokrom',
@@ -1593,7 +1593,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_UnHPk4yyPVQ',
-      videoId: 'cF4SGCfq_SE',
+      videoId: 'UnHPk4yyPVQ',
       title: 'Kali Kedua',
       artist: 'Raisa',
       album: 'Handmade',
@@ -1615,7 +1615,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1675044621',
-      videoId: 'FeYyJikOdt4',
+      videoId: 'ZcQSIKyDghY',
       title: 'Kesempurnaan Cinta',
       artist: 'Rizky Febian',
       album: 'Kesempurnaan Cinta - Single',
@@ -1626,7 +1626,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1882725587',
-      videoId: 'SR8QdReXSU0',
+      videoId: 'sduws1B_BB4',
       title: 'Surat Cinta Untuk Starla',
       artist: 'Virgoun',
       album: 'Surat Cinta Untuk Starla',
@@ -1637,7 +1637,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_ZNZFJxaE1O4',
-      videoId: 'lr8josJVFxE',
+      videoId: 'ZNZFJxaE1O4',
       title: 'Bukti',
       artist: 'Virgoun',
       album: 'Bukti',
@@ -1648,7 +1648,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1318701282',
-      videoId: '3b66cep6nnQ',
+      videoId: 'BRPaF-O-3rE',
       title: 'Akad',
       artist: 'Payung Teduh',
       album: 'Ruang Tunggu',
@@ -1659,7 +1659,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_IeDt0xG59EQ',
-      videoId: 'wi0VLRVq4n0',
+      videoId: 'IeDt0xG59EQ',
       title: 'Zona Nyaman',
       artist: 'Fourtwnty',
       album: 'Ego & Fungsi Otak',
@@ -1670,7 +1670,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_0vbe_kIAHxI',
-      videoId: 'ihB12QjsYfc',
+      videoId: '0vbe_kIAHxI',
       title: 'Fana Merah Jambu',
       artist: 'Fourtwnty',
       album: 'Lelaku',
@@ -1692,7 +1692,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1537035145',
-      videoId: 'sdurM7OOLm8',
+      videoId: 'Y9UzdUrPd6Y',
       title: 'Pelangi',
       artist: 'HIVI!',
       album: 'Pelangi - Single',
@@ -1714,7 +1714,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_0kk4sV0qSpQ',
-      videoId: 'jyJSViWvq0E',
+      videoId: '0kk4sV0qSpQ',
       title: 'Dia',
       artist: 'Anji',
       album: 'Dia',
@@ -1725,7 +1725,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_VWuRAOaZghE',
-      videoId: 'XTmNQPe1uZc',
+      videoId: 'VWuRAOaZghE',
       title: 'Film Favorit',
       artist: 'Sheila On 7',
       album: 'Film Favorit',
@@ -1736,7 +1736,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt__VteOuqGDl4',
-      videoId: 'kvB940cEyVo',
+      videoId: '_VteOuqGDl4',
       title: 'Rumpang',
       artist: 'Nadin Amizah',
       album: 'Rumpang',
@@ -1747,7 +1747,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1612164667',
-      videoId: 'MBYLMQ62254',
+      videoId: 'E7kHvjvU6JY',
       title: 'Hati-Hati di Jalan',
       artist: 'Tulus',
       album: 'Manusia',
@@ -1758,7 +1758,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_853560088',
-      videoId: 'ShC9DdZ0MSw',
+      videoId: '2tlStoirI0Q',
       title: 'Cinta Dan Rahasia (feat. Glenn Fredly)',
       artist: 'Yura Yunita',
       album: 'Yura',
@@ -1769,7 +1769,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'tb_1692125490',
-      videoId: '5GL5aAWXE4Q',
+      videoId: 'z-XHpftdXEE',
       title: 'Satu Bulan',
       artist: 'Bernadya',
       album: 'Terlintas - EP',
@@ -1780,7 +1780,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_hc-8aB0Dkkw',
-      videoId: 'c9vsFhfVE_k',
+      videoId: 'hc-8aB0Dkkw',
       title: 'Untungnya, Hidup Harus Tetap Berjalan',
       artist: 'Bernadya',
       album: 'Sialnya, Hidup Harus Tetap Berjalan',
@@ -1791,7 +1791,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_k1BfsO0mxWQ',
-      videoId: 'F9kB63EJbms',
+      videoId: 'k1BfsO0mxWQ',
       title: 'Dan...',
       artist: 'Sheila On 7',
       album: 'Sheila On 7',
@@ -1802,7 +1802,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_Db4cJuoltKA',
-      videoId: 'gMPLlrOml8E',
+      videoId: 'Db4cJuoltKA',
       title: 'Secukupnya',
       artist: 'Hindia',
       album: 'Secukupnya',
@@ -1813,7 +1813,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt__BJpBN9ZReQ',
-      videoId: 'vGOvhEbeNwE',
+      videoId: '_BJpBN9ZReQ',
       title: 'Evaluasi',
       artist: 'Hindia',
       album: 'Evaluasi',
@@ -1824,7 +1824,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_IR7tYHdYN2Q',
-      videoId: 'Nt5k9QI19s8',
+      videoId: 'IR7tYHdYN2Q',
       title: 'To the Bone',
       artist: 'Pamungkas',
       album: 'Flying Solo',
@@ -1835,7 +1835,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_M4YpWWj_IWs',
-      videoId: 'eWs8xFjOOSw',
+      videoId: 'M4YpWWj_IWs',
       title: 'Lantas',
       artist: 'Juicy Luicy',
       album: 'Sentimental',
@@ -1846,7 +1846,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_X9EDqDWza3M',
-      videoId: 'XcQb07nwle4',
+      videoId: 'X9EDqDWza3M',
       title: 'Sialan',
       artist: 'Juicy Luicy, Adrian Khalif',
       album: 'Nonfiksi',
@@ -1857,7 +1857,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_psmHyNjAjIY',
-      videoId: '3Rd_a1RFQ10',
+      videoId: 'psmHyNjAjIY',
       title: 'Sisa Rasa',
       artist: 'Mahalini',
       album: 'fábula',
@@ -1868,7 +1868,7 @@ class CuratedCatalog {
     ),
     Track(
       id: 'yt_Xh93FL06JwQ',
-      videoId: 'itQE_z2mXMo',
+      videoId: 'Xh93FL06JwQ',
       title: 'Bertaut',
       artist: 'Nadin Amizah',
       album: 'Selamat Ulang Tahun',

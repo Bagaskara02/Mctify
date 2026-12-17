@@ -119,9 +119,21 @@ void main() {
       expect(throwback.first.tracks.length, greaterThanOrEqualTo(135));
     });
 
-    test('All 141 Throwback 2016-2018 and 28 Gen Z Indo tracks have valid 11-char videoIds', () {
+    test('All 141 Throwback 2016-2018 and 28 Gen Z Indo tracks have valid 11-char official studio videoIds', () {
       expect(CuratedCatalog.throwback2016To2018Tracks.length, 141);
       expect(CuratedCatalog.genZIndoPopularTracks.length, 28);
+
+      const bannedLiveOrLyricsIds = {
+        'a9iPpyxobzE',
+        'teHXsgCy4fA',
+        'TAXf09skiNw',
+        'Svtr-p4mrQ8',
+        '2-uJxAtiQgM',
+        'i-gyZ35074k',
+        'mP3cP_Mv9eo',
+        'ttlTus58MNA',
+        'USg8tx56PXA',
+      };
 
       for (final t in [
         ...CuratedCatalog.throwback2016To2018Tracks,
@@ -130,7 +142,14 @@ void main() {
         expect(t.videoId, isNotNull, reason: '${t.title} (${t.id}) missing videoId');
         expect(Track.isValidVideoId(t.videoId!), isTrue,
             reason: '${t.title} has invalid videoId: ${t.videoId}');
+        expect(bannedLiveOrLyricsIds.contains(t.videoId), isFalse,
+            reason: '${t.title} still uses banned live/lyrics videoId: ${t.videoId}');
       }
+
+      final theMiddle = CuratedCatalog.throwback2016To2018Tracks.firstWhere(
+        (t) => t.title.toLowerCase() == 'the middle',
+      );
+      expect(theMiddle.videoId, 'rYPQtWOcGmQ');
     });
 
     test('Live VISIONOS stream via AudioProxyServer serves bytes=0-131071 and >2.5MB without 403 cutoff', () async {
