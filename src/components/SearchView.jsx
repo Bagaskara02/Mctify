@@ -116,7 +116,7 @@ export default function SearchView({
       name: 'Dance & EDM',
       query: 'Electronic Dance Calvin Harris',
       bg: '#0077C2',
-      image: 'https://images.unsplash.com/photo-1571266028243-d220c6a22db2?auto=format&fit=crop&q=80&w=240',
+      image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=240',
     },
     {
       name: 'Rilis Terbaru',
@@ -363,7 +363,7 @@ export default function SearchView({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:px-8 py-5 space-y-6 select-none bg-[#121212] text-white pb-32 md:pb-16">
+    <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6 select-none bg-[#121212] text-white pb-36 md:pb-16">
       {/* Filter Tabs Row (Spotify Desktop Search Spec) */}
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 no-scrollbar">
         <div className="flex items-center gap-2">
@@ -453,12 +453,12 @@ export default function SearchView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                 {recentSearches.slice(0, 6).map((item, idx) => (
                   <div
                     key={`${item.query}-${idx}`}
                     onClick={() => triggerQuickQuery(item.query)}
-                    className="group relative p-3.5 rounded-lg bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer"
+                    className="ui-card-fluid group relative p-3.5 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer"
                   >
                     <button
                       onClick={(e) => {
@@ -467,7 +467,7 @@ export default function SearchView({
                           storageService.removeRecentSearch(item.query, item.type)
                         );
                       }}
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 hover:bg-black text-white/80 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                      className="touch-visible absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 hover:bg-black text-white/80 hover:text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
                       title="Hapus dari riwayat"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -523,7 +523,7 @@ export default function SearchView({
               Jelajahi semua
             </h2>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4">
               {browseCategories.map((cat) => (
                 <div
                   key={cat.name}
@@ -535,15 +535,19 @@ export default function SearchView({
                     }
                   }}
                   style={{ backgroundColor: cat.bg }}
-                  className="relative h-28 sm:h-36 rounded-lg p-4 overflow-hidden cursor-pointer shadow-lg hover:brightness-110 transition-all group"
+                  className="ui-card-fluid relative h-28 sm:h-32 xl:h-36 rounded-xl p-3.5 sm:p-4 overflow-hidden cursor-pointer shadow-lg hover:brightness-110 group"
                 >
-                  <h3 className="font-black text-base sm:text-xl text-white tracking-tight max-w-[68%] leading-tight">
+                  <h3 className="relative z-10 font-black text-sm sm:text-base xl:text-lg text-white tracking-tight max-w-[64%] leading-tight break-words">
                     {cat.name}
                   </h3>
                   <img
                     src={cat.image}
                     alt={cat.name}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-md object-cover absolute -right-3 -bottom-2 rotate-[25deg] shadow-2xl group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = DEFAULT_ARTWORK;
+                    }}
+                    className="w-16 h-16 sm:w-20 sm:h-20 xl:w-22 xl:h-22 rounded-md object-cover absolute -right-3 -bottom-2 rotate-[25deg] shadow-2xl group-hover:scale-105 transition-transform duration-300 pointer-events-none"
                   />
                 </div>
               ))}
@@ -570,10 +574,10 @@ export default function SearchView({
           {/* TAB: SEMUA (Spotify Authentic Top Result + Songs + Artists + Albums) */}
           {activeTab === 'Semua' && (songs.length > 0 || artists.length > 0) && (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6">
                 {/* Left 5 Cols: Top Result Hero Card (Artist OR Track) */}
                 {(topSong || topArtist) && (
-                  <div className="lg:col-span-5 space-y-3">
+                  <div className="md:col-span-5 space-y-3">
                     <h2 className="text-xl font-black text-white tracking-tight">Hasil Teratas</h2>
                     {promoteArtistTopResult ? (
                       <div
@@ -680,7 +684,7 @@ export default function SearchView({
                 )}
 
                 {/* Right 7 Cols: Top 4 Songs */}
-                <div className={`${topSong || topArtist ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-3`}>
+                <div className={`${topSong || topArtist ? 'md:col-span-7' : 'md:col-span-12'} space-y-3`}>
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-black text-white tracking-tight">Lagu</h2>
                     {songs.length > 4 && (
@@ -754,13 +758,13 @@ export default function SearchView({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-3 text-xs text-[#b3b3b3] flex-shrink-0">
+                          <div className="flex items-center gap-2 sm:gap-3 text-xs text-[#b3b3b3] flex-shrink-0">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onToggleLike(t);
                               }}
-                              className={`p-1.5 rounded-full transition-transform active:scale-90 ${
+                              className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-transform active:scale-90 ${
                                 isLiked ? 'text-[#3B82F6]' : 'text-[#b3b3b3] hover:text-white'
                               }`}
                             >
@@ -776,7 +780,7 @@ export default function SearchView({
                                 e.stopPropagation();
                                 onTrackContextMenu?.(e, t);
                               }}
-                              className="p-1 text-[#b3b3b3] hover:text-white"
+                              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#b3b3b3] hover:text-white"
                             >
                               <MoreHorizontal className="w-4 h-4" />
                             </button>
@@ -801,7 +805,7 @@ export default function SearchView({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                     {artists.slice(0, 6).map((art) => (
                       <div
                         key={art.id}
@@ -809,7 +813,7 @@ export default function SearchView({
                           recordArtistHistory(art);
                           onOpenArtist?.(art);
                         }}
-                        className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer flex flex-col items-center text-center"
+                        className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col items-center text-center"
                       >
                         <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden mb-3 bg-[#282828] shadow-lg">
                           <img
@@ -849,12 +853,12 @@ export default function SearchView({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                     {albums.slice(0, 6).map((alb) => (
                       <div
                         key={alb.id}
                         onClick={() => openAlbumPlaylist(alb)}
-                        className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer flex flex-col justify-between"
+                        className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                       >
                         <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                           <img
@@ -1016,7 +1020,7 @@ export default function SearchView({
                 Artis ({artists.length})
               </h2>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                 {artists.map((art) => (
                   <div
                     key={art.id}
@@ -1024,7 +1028,7 @@ export default function SearchView({
                       recordArtistHistory(art);
                       onOpenArtist?.(art);
                     }}
-                    className="group p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer flex flex-col items-center text-center"
+                    className="ui-card-fluid group p-3.5 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col items-center text-center"
                   >
                     <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden mb-3 bg-[#282828] shadow-lg">
                       <img
@@ -1059,12 +1063,12 @@ export default function SearchView({
                 Album & Single ({albums.length})
               </h2>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                 {albums.map((alb) => (
                   <div
                     key={alb.id}
                     onClick={() => openAlbumPlaylist(alb)}
-                    className="group p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer flex flex-col justify-between"
+                    className="ui-card-fluid group p-3.5 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                   >
                     <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                       <img
@@ -1112,7 +1116,7 @@ export default function SearchView({
                 Playlist ({matchingPlaylists.length + (songs.length > 0 ? 1 : 0)})
               </h2>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                 {songs.length > 0 && (
                   <div
                     onClick={() => {
@@ -1131,7 +1135,7 @@ export default function SearchView({
                         onPlayTrack(songs[0], songs);
                       }
                     }}
-                    className="group p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer flex flex-col justify-between"
+                    className="ui-card-fluid group p-3.5 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                   >
                     <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                       <img
@@ -1162,7 +1166,7 @@ export default function SearchView({
                   <div
                     key={pl.id}
                     onClick={() => onSelectPlaylist?.(pl.id)}
-                    className="group p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer flex flex-col justify-between"
+                    className="ui-card-fluid group p-3.5 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                   >
                     <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                       <img

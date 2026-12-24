@@ -67,11 +67,11 @@ export default function QueueDrawer({
     <>
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[88] animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[88] animate-fade-backdrop"
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 w-full sm:w-96 bg-[#121212] border-l border-[#282828] z-[90] flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 select-none">
+      <div className="fixed inset-y-0 right-0 w-[min(100vw,400px)] bg-[#121212]/95 backdrop-blur-2xl border-l border-white/10 z-[90] flex flex-col shadow-2xl animate-drawer-in-right select-none safe-pt safe-pb">
       {/* Header */}
       <div className="p-4 border-b border-[#242424] flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -83,6 +83,8 @@ export default function QueueDrawer({
 
         <button
           onClick={onClose}
+          title="Tutup"
+          aria-label="Tutup Daftar Antrean"
           className="p-1.5 rounded-full hover:bg-[#282828] text-[#b3b3b3] hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />

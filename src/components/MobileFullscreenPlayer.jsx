@@ -156,10 +156,10 @@ export default function MobileFullscreenPlayer({
       style={{
         background: `linear-gradient(180deg, ${palette.primary} 0%, ${palette.secondary} 54%, #09090b 100%)`,
       }}
-      className="fixed inset-0 z-50 text-white flex flex-col overflow-y-auto no-scrollbar p-6 select-none animate-in fade-in slide-in-from-bottom duration-300 transition-colors duration-700"
+      className="fixed inset-0 z-50 text-white flex flex-col overflow-y-auto no-scrollbar p-5 sm:p-8 safe-pt safe-pb select-none animate-view-fade-in transition-colors duration-700"
     >
       {/* Top Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
         <button
           onClick={onClose}
           className="p-2 rounded-full hover:bg-white/10 text-white/80 active:scale-95 transition-transform"
@@ -171,7 +171,7 @@ export default function MobileFullscreenPlayer({
           <p className="text-[10px] font-bold tracking-widest uppercase text-white/70">
             Sedang Memutar
           </p>
-          <p className="text-xs font-semibold text-white truncate max-w-[200px]">
+          <p className="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-[340px]">
             {currentTrack.album || 'Koleksi Musik'}
           </p>
         </div>
@@ -187,25 +187,30 @@ export default function MobileFullscreenPlayer({
         </button>
       </div>
 
-      {/* Big Cover Art with Play/Pause Scale Bounce */}
-      <div className="my-auto flex justify-center py-4">
-        <div
-          onClick={onOpenLyrics}
-          className={`relative aspect-square w-full max-w-[320px] rounded-2xl shadow-2xl overflow-hidden bg-[#242424] cursor-pointer transition-transform duration-300 ${
-            isPlaying ? 'scale-100' : 'scale-[0.93]'
-          }`}
-        >
-          <img
-            src={currentTrack.artwork || DEFAULT_ARTWORK}
-            alt={currentTrack.title}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_ARTWORK;
-            }}
-            className="w-full h-full object-cover"
-          />
+      {/* Responsive Split: Stacked on Phones, 2-Column on iPads/Tablets */}
+      <div className="my-auto w-full max-w-5xl mx-auto flex flex-col md:grid md:grid-cols-12 md:gap-10 md:items-center py-4 md:py-6">
+        {/* Left Column (5 cols on tablet): Big Cover Art with Play/Pause Scale Bounce */}
+        <div className="md:col-span-5 flex justify-center py-4 md:py-0">
+          <div
+            onClick={onOpenLyrics}
+            className={`relative aspect-square w-full max-w-[320px] md:max-w-[390px] rounded-2xl shadow-2xl overflow-hidden bg-[#242424] cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isPlaying ? 'scale-100' : 'scale-[0.93]'
+            }`}
+          >
+            <img
+              src={currentTrack.artwork || DEFAULT_ARTWORK}
+              alt={currentTrack.title}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = DEFAULT_ARTWORK;
+              }}
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
-      </div>
+
+        {/* Right Column (7 cols on tablet): Info, Scrubber, Transport, Utilities & Lyrics Card */}
+        <div className="md:col-span-7 flex flex-col min-w-0">
 
       {/* Track Info & Like */}
       <div className="flex items-center justify-between mb-4">
@@ -455,6 +460,8 @@ export default function MobileFullscreenPlayer({
             )}
           </div>
         )}
+      </div>
+        </div>
       </div>
     </div>
   );

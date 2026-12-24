@@ -4,6 +4,7 @@ import '../models/audio_quality.dart';
 import '../services/audio_player_manager.dart';
 import '../theme/app_theme.dart';
 import '../utils/artwork_palette.dart';
+import '../utils/responsive_layout.dart';
 import 'audio_quality_modal.dart';
 import 'fullscreen_player.dart';
 import 'optimized_image.dart';
@@ -51,6 +52,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
 
     _syncPalette(track.artwork, track.title);
 
+    final isTablet = ResponsiveLayout.isTablet(context);
     final progress = widget.player.duration.inSeconds > 0
         ? (widget.player.position.inSeconds / widget.player.duration.inSeconds).clamp(0.0, 1.0)
         : 0.0;
@@ -119,8 +121,8 @@ class _MiniPlayerState extends State<MiniPlayer> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 450),
         curve: Curves.easeOutCubic,
-        margin: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-        height: 58,
+        margin: EdgeInsets.fromLTRB(isTablet ? 16 : 8, 0, isTablet ? 16 : 8, 4),
+        height: isTablet ? 64 : 58,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -299,12 +301,24 @@ class _MiniPlayerState extends State<MiniPlayer> {
                   ),
                   const SizedBox(width: 4),
 
+                  // Tablet quick Skip Previous control
+                  if (isTablet)
+                    IconButton(
+                      icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 26),
+                      padding: const EdgeInsets.all(4),
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        widget.player.previous();
+                      },
+                    ),
+
                   // Play / Pause Icon Button
                   IconButton(
                     icon: Icon(
                       widget.player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                       color: Colors.white,
-                      size: 30,
+                      size: isTablet ? 32 : 30,
                     ),
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(),
@@ -313,6 +327,18 @@ class _MiniPlayerState extends State<MiniPlayer> {
                       widget.player.togglePlayPause();
                     },
                   ),
+
+                  // Tablet quick Skip Next control
+                  if (isTablet)
+                    IconButton(
+                      icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 26),
+                      padding: const EdgeInsets.all(4),
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        widget.player.next();
+                      },
+                    ),
                 ],
               ),
             ),

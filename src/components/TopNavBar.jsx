@@ -55,22 +55,22 @@ export default function TopNavBar({
   }, []);
 
   return (
-    <header className="h-16 bg-black px-3 sm:px-6 flex items-center justify-between gap-3 select-none z-30">
+    <header className="min-h-[56px] sm:min-h-[64px] safe-pt bg-black px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 select-none z-30 flex-shrink-0">
       {/* Left: Brand Logo + History Back/Forward (Spotify Desktop & Monochrome exact match) */}
-      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+      <div className="flex items-center gap-2 flex-shrink-0">
         <div
           onClick={() => setCurrentView('discover')}
           className="flex items-center gap-2 cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-full bg-[#3B82F6] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-full bg-[#3B82F6] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
             <Music className="w-5 h-5 text-black stroke-[2.5]" />
           </div>
-          <span className="font-black text-lg tracking-tight text-white hidden sm:inline-block">
+          <span className="font-black text-lg tracking-tight text-white hidden lg:inline-block">
             McTify
           </span>
         </div>
 
-        <div className="hidden lg:flex items-center gap-1 ml-2">
+        <div className="hidden md:flex items-center gap-1 ml-1">
           <button
             onClick={onGoBack}
             disabled={!canGoBack}
@@ -91,10 +91,10 @@ export default function TopNavBar({
       </div>
 
       {/* Center: Home Circular Button + Capsule Search Bar with Spotlight Ctrl+K & History Popover */}
-      <div className="flex items-center gap-2 flex-1 max-w-2xl mx-auto">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-2xl mx-auto">
         <button
           onClick={() => setCurrentView('discover')}
-          className={`w-11 h-11 rounded-full flex items-center justify-center transition-all flex-shrink-0 hover:scale-105 active:scale-95 ${
+          className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all flex-shrink-0 hover:scale-105 active:scale-95 ${
             currentView === 'discover'
               ? 'bg-[#282828] text-white ring-1 ring-white/15'
               : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#282828]'
@@ -105,8 +105,8 @@ export default function TopNavBar({
         </button>
 
         {/* Search Capsule */}
-        <div ref={searchWrapRef} className="relative flex-1 group">
-          <Search className="w-5 h-5 text-[#b3b3b3] group-hover:text-white transition-colors absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div ref={searchWrapRef} className="relative flex-1 min-w-0 group">
+          <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[#b3b3b3] group-hover:text-white transition-colors absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery || ''}
@@ -132,8 +132,8 @@ export default function TopNavBar({
                 if (currentView !== 'search') setCurrentView('search');
               }
             }}
-            placeholder="Apa yang ingin kamu putar atau cari penggalan lirik?"
-            className="w-full h-11 pl-12 pr-28 rounded-full bg-[#1f1f1f] hover:bg-[#282828] focus:bg-[#282828] border border-transparent focus:border-white/80 text-sm text-white placeholder-[#a7a7a7] focus:outline-none transition-all cursor-text"
+            placeholder="Cari lagu, artis, atau lirik..."
+            className="w-full h-10 sm:h-11 pl-10 sm:pl-12 pr-11 sm:pr-24 rounded-full bg-[#1f1f1f] hover:bg-[#282828] focus:bg-[#282828] border border-transparent focus:border-white/80 text-xs sm:text-sm text-white placeholder-[#a7a7a7] focus:outline-none transition-all cursor-text"
           />
 
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -231,33 +231,36 @@ export default function TopNavBar({
         </div>
       </div>
 
-      {/* Right: Quick Actions & Download App */}
-      <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+      {/* Right: Quick Actions & Download App (compact icon-first on iPad portrait) */}
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
         <button
           onClick={onCreatePlaylist}
-          className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#242424] hover:bg-[#2e2e2e] text-white text-xs font-bold transition-all active:scale-95"
+          className="hidden md:flex items-center gap-1.5 p-2.5 lg:px-3.5 lg:py-1.5 rounded-full bg-[#242424] hover:bg-[#2e2e2e] text-white text-xs font-bold transition-all active:scale-95"
           title="Buat Playlist Baru"
+          aria-label="Buat Playlist Baru"
         >
           <Plus className="w-4 h-4 text-[#3B82F6]" />
-          <span>Buat</span>
+          <span className="hidden lg:inline">Buat</span>
         </button>
 
         <button
           onClick={onOpenImportYouTube}
-          className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#242424] hover:bg-[#2e2e2e] text-white text-xs font-bold transition-all active:scale-95"
+          className="hidden sm:flex items-center gap-1.5 p-2.5 lg:px-3.5 lg:py-1.5 rounded-full bg-[#242424] hover:bg-[#2e2e2e] text-white text-xs font-bold transition-all active:scale-95"
           title="Import Lagu dari YouTube"
+          aria-label="Import Lagu dari YouTube"
         >
           <YoutubeIcon className="w-3.5 h-3.5 fill-[#ff4e4e]" />
-          <span>Import YouTube</span>
+          <span className="hidden lg:inline">Import YouTube</span>
         </button>
 
         <button
           onClick={onOpenDownloadApp}
-          className="px-4 py-2 rounded-full bg-white hover:bg-[#e8e8e8] text-black text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all hover:scale-105 active:scale-95"
+          className="p-2.5 lg:px-4 lg:py-2 rounded-full bg-white hover:bg-[#e8e8e8] text-black text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all hover:scale-105 active:scale-95"
           title="Download Aplikasi Mobile"
+          aria-label="Download Aplikasi Mobile"
         >
           <Download className="w-4 h-4 stroke-[2.5]" />
-          <span>Download App</span>
+          <span className="hidden lg:inline">Download App</span>
         </button>
       </div>
     </header>

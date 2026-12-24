@@ -226,7 +226,7 @@ export default function PlaylistView({
         style={{
           background: `linear-gradient(180deg, ${bannerColor} 0%, #161616 78%, #121212 100%)`,
         }}
-        className="p-4 sm:p-8 flex flex-col sm:flex-row items-center sm:items-end gap-5 sm:gap-8 pb-6 border-b border-white/[0.04] transition-colors duration-700"
+        className="p-4 sm:p-6 lg:p-8 flex flex-col sm:flex-row items-center sm:items-end gap-5 lg:gap-8 pb-6 border-b border-white/[0.04] transition-colors duration-700"
       >
         <div 
           onClick={() => {
@@ -266,7 +266,7 @@ export default function PlaylistView({
                 e.currentTarget.src = DEFAULT_ARTWORK;
               }
             }}
-            className="w-40 h-40 sm:w-52 sm:h-52 rounded-md object-cover shadow-2xl flex-shrink-0 bg-[#282828]"
+            className="w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-md object-cover shadow-2xl flex-shrink-0 bg-[#282828] transition-all duration-300"
           />
           {isEditable && (
             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/cover:opacity-100 transition-opacity flex flex-col items-center justify-center rounded-md gap-1 text-white">
@@ -301,7 +301,7 @@ export default function PlaylistView({
                   setIsEditModalOpen(true);
                 }
               }}
-              className={`text-white text-2xl sm:text-5xl font-black tracking-tight truncate leading-tight ${
+              className={`text-white text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight truncate leading-tight ${
                 isEditable ? 'hover:underline cursor-pointer' : ''
               }`}
             >
@@ -574,14 +574,14 @@ export default function PlaylistView({
                     e.preventDefault();
                     onTrackContextMenu?.(e, t);
                   }}
-                  className={`group relative flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-150 ${
+                  className={`group relative flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-200 ${
                     isBeingDragged
                       ? 'opacity-35 scale-[0.99] bg-[#222] border border-dashed border-white/20'
                       : isDragOver
                       ? 'bg-[#3B82F6]/15 border-t-2 border-[#3B82F6]'
                       : isCurrent
                       ? 'bg-[#242424] text-white'
-                      : 'hover:bg-[#1a1a1a] text-neutral-300'
+                      : 'hover:bg-[#1e1e22] active:scale-[0.995] text-neutral-300'
                   }`}
                 >
                   {/* Left: Grip, Rank/Equalizer, Art, Title, Artist */}
@@ -670,7 +670,7 @@ export default function PlaylistView({
                       className={`p-1.5 rounded-full transition-all ${
                         isLiked 
                           ? '!opacity-100 text-[#3B82F6]' 
-                          : 'opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white'
+                          : 'touch-visible opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white'
                       }`}
                       title="Sukai"
                     >
@@ -683,7 +683,7 @@ export default function PlaylistView({
                         onPlayTrack(t, processedTracks);
                         onOpenLyrics();
                       }}
-                      className="p-1.5 rounded-full opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-[#3B82F6] transition-all"
+                      className="hidden sm:inline-flex p-1.5 rounded-full opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-[#3B82F6] transition-all"
                       title="Lirik Karaoke"
                     >
                       <Mic2 className="w-3.5 h-3.5" />
@@ -698,7 +698,7 @@ export default function PlaylistView({
                         e.stopPropagation();
                         onTrackContextMenu?.(e, t);
                       }}
-                      className="p-1.5 rounded-full opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white transition-all"
+                      className="touch-visible p-1.5 rounded-full opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white transition-all"
                       title="Opsi Lainnya"
                     >
                       <MoreHorizontal className="w-3.5 h-3.5" />

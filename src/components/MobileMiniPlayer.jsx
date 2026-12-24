@@ -65,7 +65,7 @@ export default function MobileMiniPlayer({
       style={{
         background: `linear-gradient(135deg, ${tint}f2 0%, #14161be8 100%)`,
       }}
-      className="md:hidden fixed bottom-[56px] left-2 right-2 h-14 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl flex items-center justify-between px-2.5 z-40 select-none cursor-pointer group active:scale-[0.99] transition-all duration-500 overflow-hidden"
+      className="md:hidden fixed bottom-[calc(62px+env(safe-area-inset-bottom,0px))] left-2 right-2 h-14 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl flex items-center justify-between px-2.5 z-40 select-none cursor-pointer group active:scale-[0.985] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden"
     >
       {/* Bottom hairline progress bar indicator */}
       <div className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-white/15 rounded-full overflow-hidden">

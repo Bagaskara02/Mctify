@@ -85,7 +85,14 @@ export default function RightSidebarNowPlaying({
     : lines.slice(0, 3);
 
   return (
-    <aside className="hidden xl:flex w-80 lg:w-96 flex-col bg-[#121212] rounded-lg select-none overflow-hidden relative shadow-none text-white h-full min-h-0">
+    <>
+      {/* Backdrop for slide-over drawer mode on tablets / iPad (< xl) */}
+      <div
+        className="fixed inset-0 bg-black/55 backdrop-blur-xs z-[84] xl:hidden animate-fade-backdrop"
+        onClick={onClose}
+      />
+
+      <aside className="fixed inset-y-0 right-0 w-[min(92vw,380px)] z-[85] bg-[#121212]/95 backdrop-blur-2xl border-l border-white/10 shadow-2xl animate-drawer-in-right xl:static xl:z-auto xl:flex xl:w-80 2xl:w-96 xl:bg-[#121212] xl:border-l-0 xl:rounded-lg xl:shadow-none xl:animate-none flex flex-col select-none overflow-hidden text-white h-full min-h-0 flex-shrink-0 safe-pt safe-pb">
       {/* Top Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.04]">
         <h3 className="font-bold text-sm text-white truncate max-w-[220px]" title={currentTrack.album || currentTrack.title}>
@@ -236,5 +243,6 @@ export default function RightSidebarNowPlaying({
         </div>
       </div>
     </aside>
+    </>
   );
 }

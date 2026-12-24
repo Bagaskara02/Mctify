@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/audio_quality.dart';
@@ -9,6 +10,7 @@ import '../services/lyrics_service.dart';
 import '../services/music_api_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/artwork_palette.dart';
+import '../utils/responsive_layout.dart';
 import '../views/artist_view.dart';
 import '../views/car_mode_view.dart';
 import '../views/equalizer_view.dart';
@@ -544,56 +546,34 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                     ),
                   ),
 
-                  // Scrollable Body for Album Art, Controls, Lyrics Card
+                  // Responsive Body: 2-column side-by-side on iPad landscape / wide tablets,
+                  // centered max-width column on iPad portrait, full width on phones.
                   Expanded(
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (notification) {
-                        if (notification is ScrollUpdateNotification) {
-                          if (notification.metrics.pixels <= 0 && (notification.scrollDelta ?? 0) < -2) {
-                            if (_dragAnimController.isAnimating) _dragAnimController.stop();
-                            setState(() {
-                              _sheetDragOffset = (_sheetDragOffset - (notification.scrollDelta ?? 0)).clamp(0.0, 500.0);
-                            });
-                          }
-                        } else if (notification is ScrollEndNotification) {
-                          if (_sheetDragOffset > 0.0) {
-                            _onDragEnd(DragEndDetails(primaryVelocity: 0.0));
-                          }
-                        }
-                        return false;
-                      },
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 10),
+                    child: Builder(
+                      builder: (context) {
+                        final size = MediaQuery.sizeOf(context);
+                        final isTablet = ResponsiveLayout.isTablet(context);
+                        final useSideBySide = ResponsiveLayout.useSideBySidePlayer(size);
 
-                              // Main Square Album Artwork with Play/Pause Scale Bounce & Tap to Lyrics (and vertical drag to dismiss)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 26),
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      HapticFeedback.lightImpact();
-                                      LyricsView.open(context, track: track, player: widget.player);
-                                    },
-                                    onLongPress: () {
-                                      HapticFeedback.mediumImpact();
-                                      _showMoreOptionsModal(context);
-                                    },
-                                    onVerticalDragUpdate: _onDragUpdate,
-                                    onVerticalDragEnd: _onDragEnd,
-                                    child: AnimatedScale(
+                        final artworkWidget = GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            LyricsView.open(context, track: track, player: widget.player);
+                          },
+                          onLongPress: () {
+                            HapticFeedback.mediumImpact();
+                            _showMoreOptionsModal(context);
+                          },
+                          onVerticalDragUpdate: _onDragUpdate,
+                          onVerticalDragEnd: _onDragEnd,
+                          child: AnimatedScale(
                             scale: widget.player.isPlaying ? 1.0 : 0.92,
                             duration: const Duration(milliseconds: 340),
                             curve: Curves.easeOutBack,
                             child: Container(
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.55),
@@ -606,10 +586,10 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                               child: Hero(
                                 tag: 'current_artwork_${track.id}',
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(14),
                                   child: OptimizedImage(
                                     imageUrl: track.artwork,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(14),
                                     memCacheWidth: 700,
                                     memCacheHeight: 700,
                                   ),
@@ -617,13 +597,10 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
+                        );
 
-                    const SizedBox(height: 22),
-
-                    // Track Title, Clickable Artist, Audio Quality Badge & Like Circle
+                        final infoAndControls = <Widget>[
+                          // Track Title, Clickable Artist, Audio Quality Badge & Like Circle
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Row(
@@ -1129,17 +1106,113 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                         ),
                       ),
                     ),
-                  ],
-                ),
+                        ];
+
+                        if (useSideBySide) {
+                          final artSize = math.min(390.0, size.height * 0.56);
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1120),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      flex: 5,
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: artSize,
+                                          height: artSize,
+                                          child: artworkWidget,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 24),
+                                    Expanded(
+                                      flex: 6,
+                                      child: SingleChildScrollView(
+                                        physics: const BouncingScrollPhysics(),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 12),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: infoAndControls,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        final portraitArtMax = isTablet
+                            ? math.min(360.0, size.height * 0.38)
+                            : double.infinity;
+
+                        return NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            if (notification is ScrollUpdateNotification) {
+                              if (notification.metrics.pixels <= 0 &&
+                                  (notification.scrollDelta ?? 0) < -2) {
+                                if (_dragAnimController.isAnimating) {
+                                  _dragAnimController.stop();
+                                }
+                                setState(() {
+                                  _sheetDragOffset =
+                                      (_sheetDragOffset - (notification.scrollDelta ?? 0))
+                                          .clamp(0.0, 500.0);
+                                });
+                              }
+                            } else if (notification is ScrollEndNotification) {
+                              if (_sheetDragOffset > 0.0) {
+                                _onDragEnd(DragEndDetails(primaryVelocity: 0.0));
+                              }
+                            }
+                            return false;
+                          },
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: isTablet ? 560 : double.infinity,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 24),
+                                  child: Column(
+                                    children: [
+                                      const SizedBox(height: 10),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 26),
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(maxWidth: portraitArtMax),
+                                          child: AspectRatio(
+                                            aspectRatio: 1,
+                                            child: artworkWidget,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 22),
+                                      ...infoAndControls,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  ),
-),
-);
+        );
       },
     );
   }

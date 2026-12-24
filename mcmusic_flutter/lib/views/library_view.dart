@@ -6,8 +6,10 @@ import '../services/audio_player_manager.dart';
 import '../services/playlist_importer_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/import_youtube_dialog.dart';
 import '../widgets/optimized_image.dart';
+import '../widgets/tactile_scale_tap.dart';
 import 'playlist_detail_view.dart';
 
 class LibraryView extends StatefulWidget {
@@ -426,116 +428,128 @@ class _LibraryViewState extends State<LibraryView> {
               ),
             ),
 
-            // Main List / Grid
+            // Main List / Grid (Responsive multi-column on iPads & tablets)
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryAzure))
-                  : _isGridView
-                      ? GridView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 150),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 16,
-                            childAspectRatio: 0.78,
-                          ),
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                final likedPl = Playlist(
-                                  id: 'liked-songs',
-                                  name: 'Lagu yang Disukai',
-                                  description: '${_likedTracks.length} lagu favoritmu',
-                                  cover: _likedTracks.isNotEmpty
-                                      ? _likedTracks.first.artwork
-                                      : 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&q=80&w=400',
-                                  tracks: _likedTracks,
-                                );
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => PlaylistDetailView(
-                                      playlist: likedPl,
-                                      player: widget.player,
-                                      onPlaylistChanged: _loadLibrary,
+                  : Builder(
+                      builder: (context) {
+                        final width = MediaQuery.sizeOf(context).width;
+                        final hPad = ResponsiveLayout.horizontalPadding(width);
+                        final cols = ResponsiveLayout.cardGridColumns(width);
+                        final showGrid = _isGridView || width >= ResponsiveLayout.wideTabletBreakpoint;
+
+                        return showGrid
+                            ? Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 1200),
+                                  child: GridView(
+                                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 150),
+                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      crossAxisSpacing: 16,
+                                      mainAxisSpacing: 18,
+                                      childAspectRatio: 0.78,
                                     ),
-                                  ),
-                                );
-                              },
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AspectRatio(
-                                    aspectRatio: 1,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [Color(0xFF450AF5), Color(0xFF8E8EE5)],
+                                    children: [
+                                      TactileScaleTap(
+                                        onTap: () {
+                                          final likedPl = Playlist(
+                                            id: 'liked-songs',
+                                            name: 'Lagu yang Disukai',
+                                            description: '${_likedTracks.length} lagu favoritmu',
+                                            cover: _likedTracks.isNotEmpty
+                                                ? _likedTracks.first.artwork
+                                                : 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&q=80&w=400',
+                                            tracks: _likedTracks,
+                                          );
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => PlaylistDetailView(
+                                                playlist: likedPl,
+                                                player: widget.player,
+                                                onPlaylistChanged: _loadLibrary,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            AspectRatio(
+                                              aspectRatio: 1,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  gradient: const LinearGradient(
+                                                    begin: Alignment.topLeft,
+                                                    end: Alignment.bottomRight,
+                                                    colors: [Color(0xFF450AF5), Color(0xFF8E8EE5)],
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(10),
+                                                ),
+                                                child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 46),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            const Text(
+                                              'Lagu yang Disukai',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                            ),
+                                            Text(
+                                              'Playlist • ${_likedTracks.length} lagu',
+                                              style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
+                                            ),
+                                          ],
                                         ),
-                                        borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 46),
-                                    ),
+                                      ..._playlists.map((pl) {
+                                        return TactileScaleTap(
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => PlaylistDetailView(
+                                                  playlist: pl,
+                                                  player: widget.player,
+                                                  onPlaylistChanged: _loadLibrary,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          onLongPress: () => _showPlaylistMenu(pl),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              AspectRatio(
+                                                aspectRatio: 1,
+                                                child: _buildPlaylistArtwork(pl, 240),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                pl.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                              ),
+                                              Text(
+                                                pl.isPublicFeatured
+                                                    ? 'Playlist Publik • ${pl.tracks.length} lagu'
+                                                    : 'Playlist • ${pl.tracks.length} lagu',
+                                                style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                    ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    'Lagu yang Disukai',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                                  ),
-                                  Text(
-                                    'Playlist • ${_likedTracks.length} lagu',
-                                    style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ..._playlists.map((pl) {
-                              return GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => PlaylistDetailView(
-                                        playlist: pl,
-                                        player: widget.player,
-                                        onPlaylistChanged: _loadLibrary,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                onLongPress: () => _showPlaylistMenu(pl),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    AspectRatio(
-                                      aspectRatio: 1,
-                                      child: _buildPlaylistArtwork(pl, 200),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      pl.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                                    ),
-                                    Text(
-                                      pl.isPublicFeatured
-                                          ? 'Playlist Publik • ${pl.tracks.length} lagu'
-                                          : 'Playlist • ${pl.tracks.length} lagu',
-                                      style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
-                                    ),
-                                  ],
                                 ),
-                              );
-                            }),
-                          ],
-                        )
-                      : ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 150),
+                              )
+                            : ListView(
+                                padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 150),
                           children: [
                             // Pinned: "Lagu yang Disukai" Card
                             InkWell(
@@ -674,6 +688,8 @@ class _LibraryViewState extends State<LibraryView> {
                           );
                         }),
                       ],
+                    );
+                      },
                     ),
             ),
               ],

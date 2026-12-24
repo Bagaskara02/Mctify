@@ -320,16 +320,68 @@
   scrollbar-width: none;
 }
 
-/* Spring & Physics Curves ala Spotify / Apple Music */
+/* Spring & Physics Curves ala Spotify / Apple Music / iPadOS */
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Smooth momentum touch scrolling for iPad & tablets */
+.overflow-y-auto,
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Safe-area helpers for iPadOS / iOS PWA & notched devices */
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-px {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* Tactile button active bounce feedback */
 button:active:not(:disabled) {
-  transform: scale(0.97);
-  transition: transform 0.08s ease-out;
+  transform: scale(0.965);
+  transition: transform 0.1s var(--ease-fluid);
+}
+
+/* Fluid Card Interaction — lifts smoothly on hover devices, presses tactilely on touch */
+.ui-card-fluid {
+  transition: transform 280ms var(--ease-fluid), background-color 240ms ease, box-shadow 280ms var(--ease-fluid), border-color 240ms ease;
+  will-change: transform;
+}
+.ui-card-fluid:active {
+  transform: scale(0.975);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-card-fluid:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65);
+  }
+  .ui-card-fluid:active {
+    transform: translateY(-1px) scale(0.985);
+  }
+}
+
+/* Fluid Pill / Chip Interaction */
+.ui-pill-fluid {
+  transition: transform 220ms var(--ease-spring), background-color 200ms ease, color 200ms ease, box-shadow 220ms ease, border-color 200ms ease;
+}
+.ui-pill-fluid:active {
+  transform: scale(0.94);
+}
+
+/* Keep secondary actions tappable on touch-only tablets (iPad / Android tablets) */
+@media (hover: none) {
+  .touch-visible {
+    opacity: 0.9 !important;
+  }
 }
 
 /* Glassmorphism Surface */
@@ -339,20 +391,65 @@ button:active:not(:disabled) {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
-/* Smooth View Fade-In */
-@keyframes viewFadeIn {
+/* Smooth View Fade + Slide Entrance */
+@keyframes viewFadeSlideIn {
   from {
-    opacity: 0.75;
-    transform: translateY(3px);
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .animate-view-fade-in {
-  animation: viewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: viewFadeSlideIn 0.32s var(--ease-fluid) forwards;
+}
+
+/* Fluid Slide-Over Drawer & Backdrop Animations (Right Sidebar / Queue on iPad) */
+@keyframes drawerInRight {
+  from {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in-right {
+  animation: drawerInRight 0.3s var(--ease-fluid) forwards;
+}
+
+@keyframes fadeBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-backdrop {
+  animation: fadeBackdrop 0.22s ease-out forwards;
+}
+
+/* Soft Fade Up for Floating Popovers */
+@keyframes popoverUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-up {
+  animation: popoverUp 0.2s var(--ease-fluid) forwards;
 }
 
 /* Skeleton Shimmer Wave */
@@ -365,7 +462,8 @@ button:active:not(:disabled) {
   }
 }
 
-.skeleton-shimmer {
+.skeleton-shimmer,
+.skeleton-box {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.03) 25%,
@@ -373,5 +471,20 @@ button:active:not(:disabled) {
     rgba(255, 255, 255, 0.03) 63%
   );
   background-size: 400% 100%;
+  border-radius: 0.5rem;
   animation: shimmerWave 1.6s ease-in-out infinite;
+}
+
+/* Respect Reduced Motion Accessibility Preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-fade-in,
+  .animate-drawer-in-right,
+  .animate-fade-backdrop,
+  .animate-popover-up,
+  .ui-card-fluid,
+  .ui-pill-fluid {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
 }

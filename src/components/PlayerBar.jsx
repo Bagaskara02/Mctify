@@ -20,7 +20,9 @@ import {
   Gauge,
   Moon,
   Share2,
-  Wand2
+  Wand2,
+  SlidersHorizontal,
+  Maximize2
 } from 'lucide-react';
 import { DEFAULT_ARTWORK, cleanTrackTitle } from '../services/musicApi';
 import { extractPaletteFromImage } from '../utils/colorExtractor';
@@ -59,6 +61,7 @@ export default function PlayerBar({
   onToggleLyrics,
   onToggleQueue,
   onToggleRightSidebar,
+  onOpenFullscreen,
   onToggleEqualizer,
   onToggleAudioQuality,
   onOpenTransitionModal,
@@ -69,6 +72,7 @@ export default function PlayerBar({
 }) {
   const progressBarRef = useRef(null);
   const volumeBarRef = useRef(null);
+  const toolsWrapRef = useRef(null);
 
   // Scrubber drag & hover state
   const [isScrubbing, setIsScrubbing] = useState(false);
@@ -88,6 +92,7 @@ export default function PlayerBar({
   const [isVolumeHovered, setIsVolumeHovered] = useState(false);
   const [currentQuality, setCurrentQuality] = useState(() => audioQualityService.getQuality());
   const [ambientHex, setAmbientHex] = useState('#3b82f6');
+  const [isToolsPopoverOpen, setIsToolsPopoverOpen] = useState(false);
 
   useEffect(() => {
     if (!currentTrack?.artwork) return;
@@ -107,6 +112,27 @@ export default function PlayerBar({
       setCurrentQuality(qId);
     });
   }, []);
+
+  // Dismiss tablet tools popover when clicking/tapping anywhere outside (including above footer backdrop-filter)
+  useEffect(() => {
+    if (!isToolsPopoverOpen) return;
+    const handleOutside = (e) => {
+      if (toolsWrapRef.current && !toolsWrapRef.current.contains(e.target)) {
+        setIsToolsPopoverOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setIsToolsPopoverOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [isToolsPopoverOpen]);
 
   const formatTime = (seconds) => {
     if (!seconds || isNaN(seconds) || seconds < 0) return '0:00';
@@ -187,8 +213,8 @@ export default function PlayerBar({
 
   return (
     <footer
-      className={`h-20 bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 select-none z-40 relative text-white shadow-[0_-8px_30px_rgba(0,0,0,0.6)] ${
-        isNetlifyHost ? 'md:pr-44 lg:pr-48' : ''
+      className={`min-h-[82px] lg:min-h-[88px] safe-pb bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 lg:px-5 flex items-center justify-between gap-2 lg:gap-4 select-none z-40 relative text-white shadow-[0_-8px_30px_rgba(0,0,0,0.6)] ${
+        isNetlifyHost ? 'md:pr-36 lg:pr-44' : ''
       }`}
     >
       {/* Dynamic Artwork-Matched Ambient Glow */}
@@ -201,13 +227,13 @@ export default function PlayerBar({
         />
       )}
       {/* Left Column: Track Info */}
-      <div className="flex items-center gap-2 sm:gap-3 w-[22%] sm:w-[24%] min-w-0 max-w-[260px] lg:max-w-[300px] shrink-0">
+      <div className="flex items-center gap-2 lg:gap-3 w-[26%] min-w-[148px] max-w-[260px] lg:w-[28%] xl:w-[30%] xl:max-w-[320px] shrink-0 relative z-10">
         {currentTrack ? (
           <>
             <div 
-              className="relative group cursor-pointer flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-md overflow-hidden bg-[#242424] shadow-md" 
-              onClick={onToggleLyrics}
-              title="Buka Lirik Karaoke"
+              className="relative group cursor-pointer flex-shrink-0 w-12 h-12 lg:w-14 lg:h-14 rounded-md overflow-hidden bg-[#242424] shadow-md" 
+              onClick={() => (onOpenFullscreen ? onOpenFullscreen() : onToggleLyrics())}
+              title="Buka Tampilan Penuh"
             >
               <img
                 src={(currentTrack.artwork && currentTrack.artwork.replace(/hq(hq)?720\.jpg/gi, 'hqdefault.jpg')) || (currentTrack.videoId ? `https://i.ytimg.com/vi/${currentTrack.videoId}/hqdefault.jpg` : DEFAULT_ARTWORK)}
@@ -289,9 +315,9 @@ export default function PlayerBar({
       </div>
 
       {/* Center Column: Controls & Timeline */}
-      <div className="flex flex-col items-center gap-1 sm:gap-1.5 flex-1 max-w-xl min-w-0 px-2 sm:px-4 select-none">
+      <div className="flex flex-col items-center gap-1 sm:gap-1.5 flex-1 min-w-[200px] max-w-[540px] px-1 sm:px-3 select-none relative z-10">
         {/* Playback Buttons */}
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-5 lg:gap-6">
           <button
             onClick={onToggleShuffle}
             className={`p-1.5 transition-colors ${
@@ -421,8 +447,8 @@ export default function PlayerBar({
         </div>
       </div>
 
-      {/* Right Column: Tools & Volume */}
-      <div className="flex items-center justify-end gap-0.5 sm:gap-1 md:gap-1.5 w-auto min-w-0 shrink-0">
+      {/* Right Column: Tools & Volume (adaptive tablet popover on md–lg, inline on xl+) */}
+      <div className="flex items-center justify-end gap-0.5 sm:gap-1 lg:gap-1.5 w-auto min-w-0 shrink-0 relative z-10">
         {/* Playback Speed Cycle Button */}
         <button
           onClick={() => {
@@ -460,7 +486,7 @@ export default function PlayerBar({
         {/* Beautiful Lyrics Trigger */}
         <button
           onClick={onToggleLyrics}
-          className={`p-1.5 sm:p-2 rounded-full transition-all active:scale-95 shrink-0 ${
+          className={`p-2 rounded-full transition-all active:scale-95 shrink-0 ${
             isLyricsOpen
               ? 'text-[#3B82F6]'
               : 'text-[#b3b3b3] hover:text-white'
@@ -470,10 +496,10 @@ export default function PlayerBar({
           <Mic2 className="w-4 h-4" />
         </button>
 
-        {/* Audio Quality Trigger */}
+        {/* Audio Quality Trigger (inline on xl+) */}
         <button
           onClick={onToggleAudioQuality}
-          className={`hidden sm:flex p-1.5 sm:p-2 rounded-full transition-all active:scale-95 items-center gap-1 shrink-0 ${
+          className={`hidden xl:flex p-2 rounded-full transition-all active:scale-95 items-center gap-1 shrink-0 ${
             isAudioQualityOpen
               ? 'text-[#3B82F6]'
               : currentQuality === 'lossless'
@@ -484,16 +510,16 @@ export default function PlayerBar({
         >
           <Gauge className="w-4 h-4" />
           {currentQuality === 'lossless' && (
-            <span className="hidden xl:inline text-[9px] font-black px-1 py-0.2 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
+            <span className="text-[9px] font-black px-1 py-0.2 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
               FLAC
             </span>
           )}
         </button>
 
-        {/* Equalizer Trigger */}
+        {/* Equalizer Trigger (inline on xl+) */}
         <button
           onClick={onToggleEqualizer}
-          className={`hidden sm:block p-1.5 sm:p-2 rounded-full transition-all active:scale-95 shrink-0 ${
+          className={`hidden xl:block p-2 rounded-full transition-all active:scale-95 shrink-0 ${
             isEqualizerOpen
               ? 'text-[#3B82F6]'
               : 'text-[#b3b3b3] hover:text-white'
@@ -503,10 +529,10 @@ export default function PlayerBar({
           <Sliders className="w-4 h-4" />
         </button>
 
-        {/* Spotify Transition Songs Trigger (Edit transition Beta) */}
+        {/* Spotify Transition Songs Trigger (inline on xl+) */}
         <button
           onClick={onOpenTransitionModal}
-          className={`hidden sm:flex items-center gap-1 p-1.5 sm:p-2 rounded-full transition-all active:scale-95 relative shrink-0 ${
+          className={`hidden xl:flex items-center gap-1 p-2 rounded-full transition-all active:scale-95 relative shrink-0 ${
             liveTransitionState?.active
               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5'
               : isTransitionModalOpen
@@ -525,11 +551,11 @@ export default function PlayerBar({
           )}
         </button>
 
-        {/* Dengarkan Bareng / Share Live URL Trigger */}
+        {/* Dengarkan Bareng / Share Live URL Trigger (inline on xl+) */}
         <button
           onClick={onShareTrack}
           disabled={!currentTrack}
-          className="hidden lg:block p-2 rounded-full transition-all active:scale-95 text-[#b3b3b3] hover:text-[#3B82F6] disabled:opacity-30 disabled:pointer-events-none"
+          className="hidden xl:block p-2 rounded-full transition-all active:scale-95 text-[#b3b3b3] hover:text-[#3B82F6] disabled:opacity-30 disabled:pointer-events-none"
           title="Dengarkan Bareng (Salin Tautan Musik Live)"
         >
           <Share2 className="w-4 h-4" />
@@ -538,7 +564,7 @@ export default function PlayerBar({
         {/* Queue Drawer Trigger */}
         <button
           onClick={onToggleQueue}
-          className={`p-1.5 sm:p-2 rounded-full transition-all active:scale-95 shrink-0 ${
+          className={`p-2 rounded-full transition-all active:scale-95 shrink-0 ${
             isQueueOpen
               ? 'text-[#3B82F6]'
               : 'text-[#b3b3b3] hover:text-white'
@@ -548,10 +574,10 @@ export default function PlayerBar({
           <ListMusic className="w-4 h-4" />
         </button>
 
-        {/* Now Playing Right Sidebar Toggle */}
+        {/* Now Playing Right Sidebar Toggle (available on md+ tablets as slide-over drawer!) */}
         <button
           onClick={onToggleRightSidebar}
-          className={`hidden xl:block p-2 rounded-full transition-all active:scale-95 ${
+          className={`p-2 rounded-full transition-all active:scale-95 shrink-0 ${
             isRightSidebarOpen
               ? 'text-[#3B82F6]'
               : 'text-[#b3b3b3] hover:text-white'
@@ -561,8 +587,100 @@ export default function PlayerBar({
           <PanelRight className="w-4 h-4" />
         </button>
 
+        {/* Tablet Compact Audio Tools Popover (md to xl) */}
+        <div ref={toolsWrapRef} className="relative xl:hidden">
+          <button
+            onClick={() => setIsToolsPopoverOpen((prev) => !prev)}
+            className={`p-2 rounded-full transition-all active:scale-95 shrink-0 relative ${
+              isToolsPopoverOpen || liveTransitionState?.active || isSleepTimerActive
+                ? 'text-[#3B82F6] bg-white/10'
+                : 'text-[#b3b3b3] hover:text-white'
+            }`}
+            title="Alat Audio Lainnya (Kualitas, EQ, Transisi, Timer)"
+            aria-label="Alat Audio Lainnya"
+            aria-expanded={isToolsPopoverOpen}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            {(liveTransitionState?.active || isSleepTimerActive || currentQuality === 'lossless') && (
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" />
+            )}
+          </button>
+
+          {isToolsPopoverOpen && (
+            <div className="absolute bottom-12 right-0 w-56 bg-[#18191e]/95 backdrop-blur-2xl border border-white/12 rounded-2xl shadow-2xl p-2 z-50 space-y-1 animate-popover-up">
+                <button
+                  onClick={() => { setIsToolsPopoverOpen(false); onToggleAudioQuality(); }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Gauge className={`w-4 h-4 ${currentQuality === 'lossless' ? 'text-amber-400' : 'text-[#3B82F6]'}`} />
+                    Kualitas Audio
+                  </span>
+                  <span className="text-[10px] font-bold text-white/60 uppercase">
+                    {currentQuality === 'lossless' ? 'FLAC' : currentQuality}
+                  </span>
+                </button>
+                <button
+                  onClick={() => { setIsToolsPopoverOpen(false); onToggleEqualizer(); }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                >
+                  <Sliders className="w-4 h-4 text-[#3B82F6]" />
+                  <span>Equalizer &amp; Efek</span>
+                </button>
+                <button
+                  onClick={() => { setIsToolsPopoverOpen(false); onOpenTransitionModal(); }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Wand2 className="w-4 h-4 text-emerald-400" />
+                    Edit Transition
+                  </span>
+                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">BETA</span>
+                </button>
+                <button
+                  onClick={() => { setIsToolsPopoverOpen(false); onOpenSleepTimer(); }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Moon className="w-4 h-4 text-[#a78bfa]" />
+                    Sleep Timer
+                  </span>
+                  {isSleepTimerActive && <span className="text-[10px] text-[#3B82F6] font-bold">Aktif</span>}
+                </button>
+                <button
+                  onClick={() => {
+                    const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+                    const curIdx = speeds.indexOf(playbackRate);
+                    onPlaybackRateChange?.(speeds[(curIdx === -1 ? 1 : curIdx + 1) % speeds.length]);
+                  }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                >
+                  <span>Kecepatan Putar</span>
+                  <span className="text-[11px] font-black text-[#3B82F6]">{playbackRate}x</span>
+                </button>
+                {onOpenFullscreen && (
+                  <button
+                    onClick={() => { setIsToolsPopoverOpen(false); onOpenFullscreen(); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                  >
+                    <Maximize2 className="w-4 h-4 text-white/80" />
+                    <span>Layar Penuh</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => { setIsToolsPopoverOpen(false); onShareTrack?.(); }}
+                  disabled={!currentTrack}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-colors disabled:opacity-40"
+                >
+                  <Share2 className="w-4 h-4 text-white/80" />
+                  <span>Bagikan Tautan</span>
+                </button>
+              </div>
+          )}
+        </div>
+
         {/* Spotify Native Custom Volume Control */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
           <button
             onClick={onToggleMute}
             className="text-[#b3b3b3] hover:text-white transition-colors p-1"
@@ -585,7 +703,7 @@ export default function PlayerBar({
             onPointerUp={handleVolumePointerUp}
             onMouseEnter={() => setIsVolumeHovered(true)}
             onMouseLeave={() => setIsVolumeHovered(false)}
-            className="w-14 sm:w-16 xl:w-20 h-4 flex items-center cursor-pointer group select-none touch-none"
+            className="w-14 lg:w-16 xl:w-20 h-4 flex items-center cursor-pointer group select-none touch-none"
             title={`Volume ${currentVolumePercent}%`}
           >
             <div className="w-full h-1 group-hover:h-1.5 bg-[#4d4d4d] rounded-full transition-all relative">

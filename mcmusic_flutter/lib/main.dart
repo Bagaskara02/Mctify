@@ -13,12 +13,14 @@ import 'services/media_audio_handler.dart';
 import 'services/music_api_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
+import 'utils/responsive_layout.dart';
 import 'views/home_view.dart';
 import 'views/library_view.dart';
 import 'views/search_view.dart';
 import 'views/import_playlist_view.dart';
 import 'widgets/mini_player.dart';
 import 'widgets/floating_bubble_player.dart';
+import 'widgets/tactile_scale_tap.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -87,23 +89,50 @@ class MainNavigationScreen extends StatefulWidget {
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen>
+    with SingleTickerProviderStateMixin {
   late final AudioPlayerManager _player;
   final StorageService _storage = StorageService();
 
   int _currentIndex = 0;
   bool _isLiked = false;
   bool _isBubbleActive = false;
+  bool? _userRailExpanded;
   String? _lastCheckedTrackId;
+
+  late final AnimationController _tabAnimController;
+  late final Animation<double> _tabFadeAnim;
+  late final Animation<Offset> _tabSlideAnim;
 
   @override
   void initState() {
     super.initState();
     _player = AudioPlayerManager(mediaHandler: widget.mediaHandler);
     _player.addListener(_onPlayerStateChanged);
+    _tabAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+      value: 1.0,
+    );
+    _tabFadeAnim = Tween<double>(begin: 0.86, end: 1.0).animate(
+      CurvedAnimation(parent: _tabAnimController, curve: Curves.easeOutCubic),
+    );
+    _tabSlideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.015),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _tabAnimController, curve: Curves.easeOutCubic),
+    );
     // Cold start pre-warm: ensure persisted equalizer settings are restored immediately
     EqualizerService.instance;
     _checkBatteryOptimizations();
+  }
+
+  void _selectTab(int index) {
+    if (_currentIndex == index) return;
+    HapticFeedback.selectionClick();
+    setState(() => _currentIndex = index);
+    _tabAnimController.forward(from: 0.0);
   }
 
   Future<void> _checkBatteryOptimizations() async {
@@ -139,13 +168,166 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   void dispose() {
+    _tabAnimController.dispose();
     _player.removeListener(_onPlayerStateChanged);
     _player.dispose();
     super.dispose();
   }
 
+  Widget _buildTabletSideRail({
+    required bool isExpanded,
+    required VoidCallback onToggleExpand,
+  }) {
+    final navItems = [
+      (Icons.home_outlined, Icons.home_filled, 'Beranda'),
+      (Icons.search_rounded, Icons.search_rounded, 'Cari'),
+      (Icons.library_music_outlined, Icons.library_music_rounded, 'Koleksi'),
+      (Icons.swap_horizontal_circle_outlined, Icons.swap_horizontal_circle_rounded, 'Impor'),
+    ];
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      width: isExpanded ? 228 : 82,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1015),
+        border: Border(
+          right: BorderSide(color: Colors.white.withValues(alpha: 0.07), width: 1),
+        ),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: isExpanded ? 12 : 10, vertical: 14),
+          child: Column(
+            crossAxisAlignment:
+                isExpanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [
+              // Brand + Expand/Collapse toggle
+              Row(
+                mainAxisAlignment:
+                    isExpanded ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                children: [
+                  if (isExpanded)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.primaryAzure,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Text(
+                              'M',
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Text(
+                          'McTify',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  IconButton(
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      onToggleExpand();
+                    },
+                    tooltip: isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar',
+                    icon: Icon(
+                      isExpanded ? Icons.menu_open_rounded : Icons.menu_rounded,
+                      color: Colors.white70,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // Rail Navigation Items
+              ...List.generate(navItems.length, (idx) {
+                final isSelected = _currentIndex == idx;
+                final (unselectedIcon, selectedIcon, label) = navItems[idx];
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: TactileScaleTap(
+                    onTap: () => _selectTab(idx),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      width: double.infinity,
+                      height: 48,
+                      padding: EdgeInsets.symmetric(horizontal: isExpanded ? 14 : 0),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppTheme.primaryAzure.withValues(alpha: 0.16)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppTheme.primaryAzure.withValues(alpha: 0.35)
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment:
+                            isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isSelected ? selectedIcon : unselectedIcon,
+                            color: isSelected ? AppTheme.primaryAzure : AppTheme.textMuted,
+                            size: 23,
+                          ),
+                          if (isExpanded) ...[
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : AppTheme.textMuted,
+                                  fontSize: 14,
+                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              const Spacer(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveLayout.isTablet(context);
+    final isWideTablet = ResponsiveLayout.isWideTablet(context);
+    final isRailExpanded = _userRailExpanded ?? isWideTablet;
+
     final pages = [
       HomeView(player: _player),
       SearchView(player: _player),
@@ -153,41 +335,109 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ImportPlaylistView(
         player: _player,
         onPlaylistImported: () {
-          setState(() {
-            _currentIndex = 2; // Auto-switch to Library (Koleksi) so imported playlist is visible immediately!
-          });
+          _selectTab(2); // Auto-switch to Library (Koleksi) so imported playlist is visible immediately!
         },
       ),
     ];
 
+    final mainStack = Stack(
+      children: [
+        // Smooth Fade + Micro-Slide Tab Container (preserves scroll/state in IndexedStack)
+        FadeTransition(
+          opacity: _tabFadeAnim,
+          child: SlideTransition(
+            position: _tabSlideAnim,
+            child: IndexedStack(
+              index: _currentIndex,
+              children: pages,
+            ),
+          ),
+        ),
+
+        // Spotify-style Draggable Floating Bubble Player Overlay
+        ListenableBuilder(
+          listenable: _player,
+          builder: (context, _) {
+            if (!_isBubbleActive || _player.currentTrack == null) {
+              return const SizedBox.shrink();
+            }
+
+            return FloatingBubblePlayer(
+              player: _player,
+              isLiked: _isLiked,
+              onToggleLike: _toggleLike,
+              onClose: () => setState(() => _isBubbleActive = false),
+            );
+          },
+        ),
+
+        // Sleek Docked Tablet MiniPlayer floating cleanly at the bottom center
+        if (isTablet)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ListenableBuilder(
+              listenable: _player,
+              builder: (context, _) {
+                if (_player.currentTrack == null) return const SizedBox.shrink();
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.0),
+                        Colors.black.withValues(alpha: 0.78),
+                      ],
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 960),
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: MiniPlayer(
+                            player: _player,
+                            isLiked: _isLiked,
+                            onToggleLike: _toggleLike,
+                            onToggleBubble: () {
+                              setState(() => _isBubbleActive = !_isBubbleActive);
+                            },
+                            isBubbleActive: _isBubbleActive,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+
+    if (isTablet) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF121212),
+        body: Row(
+          children: [
+            _buildTabletSideRail(
+              isExpanded: isRailExpanded,
+              onToggleExpand: () =>
+                  setState(() => _userRailExpanded = !isRailExpanded),
+            ),
+            Expanded(child: mainStack),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       extendBody: true,
-      body: Stack(
-        children: [
-          // Current Tab View
-          IndexedStack(
-            index: _currentIndex,
-            children: pages,
-          ),
-
-          // Spotify-style Draggable Floating Bubble Player Overlay
-          ListenableBuilder(
-            listenable: _player,
-            builder: (context, _) {
-              if (!_isBubbleActive || _player.currentTrack == null) {
-                return const SizedBox.shrink();
-              }
-
-              return FloatingBubblePlayer(
-                player: _player,
-                isLiked: _isLiked,
-                onToggleLike: _toggleLike,
-                onClose: () => setState(() => _isBubbleActive = false),
-              );
-            },
-          ),
-        ],
-      ),
+      body: mainStack,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -229,10 +479,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               else
                 BottomNavigationBar(
                 currentIndex: _currentIndex,
-                onTap: (index) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _currentIndex = index);
-                },
+                onTap: _selectTab,
                 type: BottomNavigationBarType.fixed,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
@@ -404,10 +651,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
                           return Expanded(
                             child: GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setState(() => _currentIndex = idx);
-                              },
+                              onTap: () => _selectTab(idx),
                               behavior: HitTestBehavior.opaque,
                               child: Center(
                                 child: AnimatedScale(

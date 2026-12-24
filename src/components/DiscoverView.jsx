@@ -198,15 +198,15 @@ export default function DiscoverView({
       />
 
       {/* Sticky Filter Pills Header */}
-      <div className="sticky top-0 z-20 px-4 sm:px-8 py-3 bg-[#121212]/80 backdrop-blur-md flex items-center justify-between gap-2 border-b border-white/[0.04]">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-3 bg-[#121212]/80 backdrop-blur-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-white/[0.04]">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 pr-1">
           {['Semua', 'Musik', 'Mix & Radio', 'Trending'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+              className={`ui-pill-fluid px-3 xl:px-3.5 py-1.5 rounded-full text-[11px] xl:text-xs font-bold whitespace-nowrap flex-shrink-0 ${
                 activeTab === tab
-                  ? 'bg-white text-black'
+                  ? 'bg-white text-black shadow-sm'
                   : 'bg-[#242424] hover:bg-[#2e2e2e] text-white'
               }`}
             >
@@ -215,36 +215,37 @@ export default function DiscoverView({
           ))}
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           {onOpenWrapped && (
             <button
               onClick={onOpenWrapped}
-              className="px-3 py-1.5 rounded-full bg-[#1B1B1B] hover:bg-[#262638] text-[#A1A2F7] border border-[#A1A2F7]/45 font-bold text-[11px] flex items-center gap-1.5 transition-all active:scale-95"
+              className="ui-pill-fluid px-2.5 xl:px-3 py-1.5 rounded-full bg-[#1B1B1B] hover:bg-[#262638] text-[#A1A2F7] border border-[#A1A2F7]/45 font-bold text-[11px] flex items-center gap-1 whitespace-nowrap"
               title="Buka McTify 2026 Wrapped"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>2026 Wrapped</span>
+              <Sparkles className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="hidden xl:inline">2026 Wrapped</span>
+              <span className="xl:hidden">Wrapped</span>
             </button>
           )}
           {onOpenAudioQuality && (
             <button
               onClick={onOpenAudioQuality}
-              className={`px-3 py-1.5 rounded-full font-black text-[11px] flex items-center gap-1.5 transition-all active:scale-95 border ${
+              className={`ui-pill-fluid px-2.5 xl:px-3 py-1.5 rounded-full font-black text-[11px] flex items-center gap-1 border whitespace-nowrap ${
                 currentQuality === 'lossless'
                   ? 'bg-gradient-to-r from-amber-400 to-yellow-400 text-black border-amber-300 shadow-md shadow-amber-500/20'
                   : 'bg-white/10 hover:bg-white/20 text-white border-white/10'
               }`}
               title="Pengaturan Kualitas Audio & Lossless"
             >
-              <Disc3 className="w-3.5 h-3.5" />
-              <span>{currentQuality === 'lossless' ? 'LOSSLESS' : audioQualityService.getQualityDetails(currentQuality).bitrate}</span>
+              <Disc3 className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>{currentQuality === 'lossless' ? 'FLAC' : audioQualityService.getQualityDetails(currentQuality).bitrate}</span>
             </button>
           )}
           {onRefreshFeed && (
             <button
               onClick={onRefreshFeed}
               disabled={isLoadingFeed}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95 disabled:opacity-50"
+              className="ui-pill-fluid p-2 rounded-full bg-white/10 hover:bg-white/20 text-white disabled:opacity-50"
               title="Segarkan Rekomendasi"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isLoadingFeed ? 'animate-spin text-[#3B82F6]' : ''}`} />
@@ -252,15 +253,17 @@ export default function DiscoverView({
           )}
           <button
             onClick={onOpenImportModal}
-            className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="ui-pill-fluid px-2.5 xl:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] xl:text-xs flex items-center gap-1.5 whitespace-nowrap"
+            title="Impor Playlist"
           >
-            <ListPlus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Impor Playlist</span>
+            <ListPlus className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0" />
+            <span className="hidden xl:inline">Impor Playlist</span>
+            <span className="hidden sm:inline xl:hidden">Impor</span>
           </button>
         </div>
       </div>
 
-      <div className="relative z-10 px-4 sm:px-8 pb-32 md:pb-16 space-y-8 pt-4">
+      <div className="relative z-10 px-4 sm:px-6 lg:px-8 pb-36 md:pb-16 space-y-8 pt-4">
         {/* Skeleton Shimmer Loader while loading */}
         {isInitialLoading && (
           <div className="space-y-8">
@@ -296,13 +299,13 @@ export default function DiscoverView({
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
               {/* Slot #1: Lagu yang Disukai Shortcut */}
               <div
                 onClick={() => onSelectLiked?.()}
                 onMouseEnter={() => setAmbientHex('#450af5')}
                 onMouseLeave={() => setHoveredArtwork(null)}
-                className="group relative flex items-center h-14 sm:h-16 bg-[#1f222a]/90 hover:bg-[#2a2e38] border border-white/[0.08] rounded-lg overflow-hidden cursor-pointer transition-all duration-200 select-none shadow-sm"
+                className="ui-card-fluid group relative flex items-center h-15 sm:h-16 bg-[#1f222a]/90 hover:bg-[#2a2e38] border border-white/[0.08] rounded-lg overflow-hidden cursor-pointer select-none shadow-sm"
               >
                 <div className="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 bg-gradient-to-br from-[#450af5] to-[#8e8ee5] flex items-center justify-center shadow-md">
                   <Heart className="w-6 h-6 text-white fill-white" />
@@ -357,7 +360,7 @@ export default function DiscoverView({
                       e.preventDefault();
                       onTrackContextMenu?.(e, t);
                     }}
-                    className={`group relative flex items-center h-14 sm:h-16 rounded-lg overflow-hidden cursor-pointer transition-all duration-200 select-none shadow-sm border ${
+                    className={`ui-card-fluid group relative flex items-center h-15 sm:h-16 rounded-lg overflow-hidden cursor-pointer select-none shadow-sm border ${
                       isCurrent
                         ? 'bg-[#3B82F6]/20 border-[#3B82F6]/50'
                         : 'bg-[#1f222a]/90 hover:bg-[#2a2e38] border-white/[0.08]'
@@ -412,9 +415,9 @@ export default function DiscoverView({
               onClick={() => onSelectPlaylist?.(publicThrowback.id)}
               onMouseEnter={() => setAmbientHex('#2563EB')}
               onMouseLeave={() => setHoveredArtwork(null)}
-              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1b2845] via-[#171d2c] to-[#141418] hover:from-[#21335b] hover:via-[#1b2236] border border-white/10 p-4 sm:p-6 cursor-pointer transition-all duration-300 shadow-2xl"
+              className="ui-card-fluid group relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1b2845] via-[#171d2c] to-[#141418] hover:from-[#21335b] hover:via-[#1b2236] border border-white/10 p-4 sm:p-6 cursor-pointer shadow-2xl"
             >
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
+              <div className="flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6">
                 {/* 2x2 Album Mosaic Cover */}
                 <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 flex-shrink-0 shadow-2xl border border-white/10 bg-[#181818]">
                   {collageCovers.slice(0, 4).map((cov, idx) => (
@@ -503,7 +506,7 @@ export default function DiscoverView({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-7 gap-3 sm:gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
                   {throwbackPreviewTracks.map((t) => {
                     const isCurrent = currentTrack?.id === t.id;
                     return (
@@ -520,7 +523,7 @@ export default function DiscoverView({
                           e.preventDefault();
                           onTrackContextMenu?.(e, t);
                         }}
-                        className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer relative flex flex-col justify-between"
+                        className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer relative flex flex-col justify-between"
                       >
                         <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                           <img
@@ -575,12 +578,12 @@ export default function DiscoverView({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {dailyMixes.map((mix) => (
                 <div
                   key={mix.id}
                   onClick={() => onOpenVirtualPlaylist ? onOpenVirtualPlaylist(mix) : onPlayTrack(mix.tracks[0], mix.tracks)}
-                  className="group p-3 sm:p-4 rounded-lg bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer flex flex-col justify-between"
+                  className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                 >
                   <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-lg">
                     <img
@@ -637,12 +640,12 @@ export default function DiscoverView({
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
               Artis Populer Untukmu
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
               {featuredArtists.map((art) => (
                 <div
                   key={art.name}
                   onClick={() => onOpenArtist?.({ name: art.name, artwork: art.artwork })}
-                  className="group p-3 sm:p-4 rounded-lg bg-[#181818] hover:bg-[#282828] transition-colors cursor-pointer text-center flex flex-col items-center"
+                  className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer text-center flex flex-col items-center"
                 >
                   <div className="relative aspect-square w-full rounded-full overflow-hidden mb-3 shadow-lg bg-[#242424]">
                     <img
@@ -675,7 +678,7 @@ export default function DiscoverView({
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
               {playlists.map((pl) => (
                 <div
                   key={pl.id}
@@ -684,7 +687,7 @@ export default function DiscoverView({
                     e.preventDefault();
                     onPlaylistContextMenu?.(e, pl);
                   }}
-                  className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer flex flex-col justify-between"
+                  className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                 >
                   <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                     <img
@@ -736,7 +739,7 @@ export default function DiscoverView({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-7 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
               {section.tracks?.map((t) => {
                 const isCurrent = currentTrack?.id === t.id;
                 const isLiked = likedTrackIds.has(t.id);
@@ -757,7 +760,7 @@ export default function DiscoverView({
                       e.preventDefault();
                       onTrackContextMenu?.(e, t);
                     }}
-                    className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer relative flex flex-col justify-between"
+                    className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer relative flex flex-col justify-between"
                   >
                     <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                       <img

@@ -9,10 +9,12 @@ import '../services/curated_catalog.dart';
 import '../services/music_api_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/artist_card.dart';
 import '../widgets/import_youtube_dialog.dart';
 import '../widgets/optimized_image.dart';
 import '../widgets/shimmer_skeleton.dart';
+import '../widgets/tactile_scale_tap.dart';
 import '../widgets/track_action_sheet.dart';
 import 'artist_view.dart';
 import 'playlist_detail_view.dart';
@@ -924,8 +926,8 @@ class _SearchViewState extends State<SearchView> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: ResponsiveLayout.genreGridColumns(MediaQuery.sizeOf(context).width),
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
             childAspectRatio: 1.75,
@@ -939,7 +941,7 @@ class _SearchViewState extends State<SearchView> {
             final img = cat['image'] as String;
             final forceLyrics = (cat['forceLyrics'] as bool?) ?? false;
 
-            return GestureDetector(
+            return TactileScaleTap(
               onTap: () {
                 if (cat['playlistId'] == CuratedCatalog.throwbackPlaylistId) {
                   HapticFeedback.lightImpact();
@@ -1059,10 +1061,12 @@ class _SearchViewState extends State<SearchView> {
     }
 
     if (_selectedTab == 'Artis') {
+      final width = MediaQuery.sizeOf(context).width;
+      final hPad = ResponsiveLayout.horizontalPadding(width);
       return GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 160),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 160),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: ResponsiveLayout.cardGridColumns(width),
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
           childAspectRatio: 0.88,
@@ -1080,10 +1084,12 @@ class _SearchViewState extends State<SearchView> {
 
     if (_selectedTab == 'Album') {
       final albums = _buildAlbumGroups();
+      final width = MediaQuery.sizeOf(context).width;
+      final hPad = ResponsiveLayout.horizontalPadding(width);
       return GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 160),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 160),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: ResponsiveLayout.cardGridColumns(width),
           crossAxisSpacing: 14,
           mainAxisSpacing: 16,
           childAspectRatio: 0.78,
@@ -1091,7 +1097,7 @@ class _SearchViewState extends State<SearchView> {
         itemCount: albums.length,
         itemBuilder: (context, index) {
           final album = albums[index];
-          return GestureDetector(
+          return TactileScaleTap(
             onTap: () {
               final pl = Playlist(
                 id: 'album-${album.title.hashCode}',

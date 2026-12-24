@@ -111,8 +111,8 @@ export default function ArtistView({
         <div className="w-9" />
       </div>
 
-      {/* Hero Header Banner (matching media_1791353080300.png) */}
-      <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden bg-neutral-900 flex flex-col justify-end p-6 sm:p-10 select-none">
+      {/* Hero Header Banner */}
+      <div className="relative h-64 sm:h-72 md:h-80 lg:h-96 w-full overflow-hidden bg-neutral-900 flex flex-col justify-end p-5 sm:p-8 lg:p-10 select-none">
         {/* Background Banner Image */}
         {(activeArtist?.headerBanner || activeArtist?.avatar || activeArtist?.artwork) ? (
           <img
@@ -137,7 +137,7 @@ export default function ArtistView({
           </div>
 
           {/* Giant Artist Name */}
-          <h1 className="text-4xl sm:text-6xl md:text-8xl font-black text-white tracking-tight drop-shadow-2xl">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-8xl font-black text-white tracking-tight drop-shadow-2xl leading-[1.02]">
             {activeArtist?.name}
           </h1>
 
@@ -280,7 +280,7 @@ export default function ArtistView({
                       className={`p-1.5 rounded-full transition-transform active:scale-90 ${
                         isLiked 
                           ? 'text-[#3B82F6] opacity-100' 
-                          : 'opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white'
+                          : 'touch-visible opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white'
                       }`}
                       title={isLiked ? 'Disukai' : 'Sukai'}
                     >
@@ -296,7 +296,7 @@ export default function ArtistView({
                         e.stopPropagation();
                         onTrackContextMenu?.(e, track);
                       }}
-                      className="p-1 opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white transition-opacity"
+                      className="touch-visible p-1 opacity-0 group-hover:opacity-100 text-[#b3b3b3] hover:text-white transition-opacity"
                       title="Opsi"
                     >
                       <MoreHorizontal className="w-4 h-4" />
@@ -321,7 +321,7 @@ export default function ArtistView({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5">
             {allSongs.slice(topSongs.length, topSongs.length + 12).map((song) => {
               const isCurrent = currentTrack?.id === song.id || currentTrack?.videoId === song.videoId;
 
@@ -339,7 +339,7 @@ export default function ArtistView({
                     e.preventDefault();
                     onTrackContextMenu?.(e, song);
                   }}
-                  className="group p-3 sm:p-4 rounded-md bg-[#181818] hover:bg-[#282828] transition-colors duration-200 cursor-pointer flex flex-col justify-between"
+                  className="ui-card-fluid group p-3 sm:p-4 rounded-xl bg-[#181818] hover:bg-[#282828] cursor-pointer flex flex-col justify-between"
                 >
                   <div className="relative aspect-square rounded-md overflow-hidden mb-3 bg-[#282828] shadow-md">
                     <img

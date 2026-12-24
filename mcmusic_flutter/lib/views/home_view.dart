@@ -9,9 +9,11 @@ import '../services/music_api_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/artwork_palette.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/audio_quality_modal.dart';
 import '../widgets/optimized_image.dart';
 import '../widgets/shimmer_skeleton.dart';
+import '../widgets/tactile_scale_tap.dart';
 import '../widgets/track_action_sheet.dart';
 import 'playlist_detail_view.dart';
 import 'wrapped_view.dart';
@@ -460,7 +462,23 @@ class _HomeViewState extends State<HomeView> {
 
           SafeArea(
             bottom: false,
-            child: RefreshIndicator(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final isTablet = width >= ResponsiveLayout.tabletBreakpoint;
+                final hPad = ResponsiveLayout.horizontalPadding(width);
+                final quickCols = ResponsiveLayout.quickGridColumns(width);
+                final shelfCardW = isTablet ? 166.0 : 146.0;
+                final shelfHeight = isTablet ? 226.0 : 205.0;
+                final compactCardW = isTablet ? 142.0 : 120.0;
+                final compactHeight = isTablet ? 192.0 : 168.0;
+                final useTwoColTrending = width >= 840;
+                final maxW = ResponsiveLayout.maxContentWidth(width);
+                final effectiveHPad = maxW.isFinite && width > maxW
+                    ? ((width - maxW) / 2) + hPad
+                    : hPad;
+
+                return RefreshIndicator(
               color: AppTheme.primaryAzure,
               backgroundColor: const Color(0xFF1E1E24),
               onRefresh: _loadHomeData,
@@ -470,7 +488,7 @@ class _HomeViewState extends State<HomeView> {
                   // Spotify Header Bar: Brand Emblem Avatar + Filter Pills
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                      padding: EdgeInsets.fromLTRB(effectiveHPad, 12, effectiveHPad, 14),
                       child: Row(
                         children: [
                           GestureDetector(
@@ -516,11 +534,11 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
 
-                  // 8-Card 2-Column Spotify Shortcuts Grid (Tile 1 = Lagu yang Disukai)
+                  // 8-Card Responsive Spotify Shortcuts Grid (Tile 1 = Lagu yang Disukai)
                   if (_selectedFilter == 'Semua' || _selectedFilter == 'Musik')
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -639,11 +657,11 @@ class _HomeViewState extends State<HomeView> {
                               padding: EdgeInsets.zero,
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 3.0,
-                                crossAxisSpacing: 8,
-                                mainAxisSpacing: 8,
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: quickCols,
+                                childAspectRatio: isTablet ? 3.3 : 3.0,
+                                crossAxisSpacing: isTablet ? 10 : 8,
+                                mainAxisSpacing: isTablet ? 10 : 8,
                               ),
                               itemCount: (_quickCards.length + 1).clamp(1, 8),
                               itemBuilder: (context, idx) {
@@ -674,9 +692,9 @@ class _HomeViewState extends State<HomeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
+                            child: const Text(
                               'Dibuat Untuk Kamu',
                               style: TextStyle(
                                 color: Colors.white,
@@ -688,13 +706,14 @@ class _HomeViewState extends State<HomeView> {
                           ),
                           const SizedBox(height: 12),
                           SizedBox(
-                            height: 205,
+                            height: shelfHeight,
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                               itemCount: _dailyMixes.length,
-                              itemBuilder: (context, idx) => _buildDailyMixCard(_dailyMixes[idx]),
+                              itemBuilder: (context, idx) =>
+                                  _buildDailyMixCard(_dailyMixes[idx], cardWidth: shelfCardW),
                             ),
                           ),
                         ],
@@ -709,9 +728,9 @@ class _HomeViewState extends State<HomeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
+                            child: const Text(
                               'Lompat Kembali',
                               style: TextStyle(
                                 color: Colors.white,
@@ -723,33 +742,33 @@ class _HomeViewState extends State<HomeView> {
                           ),
                           const SizedBox(height: 12),
                           SizedBox(
-                            height: 168,
+                            height: compactHeight,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                               itemCount: _recentRotation.length,
                               separatorBuilder: (_, _) => const SizedBox(width: 12),
                               itemBuilder: (context, idx) {
                                 final track = _recentRotation[idx];
-                                return GestureDetector(
+                                return TactileScaleTap(
                                   onTap: () {
                                     HapticFeedback.lightImpact();
                                     widget.player.playTrack(track, _recentRotation);
                                   },
                                   child: SizedBox(
-                                    width: 120,
+                                    width: compactCardW,
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         ClipRRect(
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(10),
                                           child: OptimizedImage(
                                             imageUrl: track.artwork,
-                                            width: 120,
-                                            height: 120,
-                                            memCacheWidth: 240,
-                                            memCacheHeight: 240,
+                                            width: compactCardW,
+                                            height: compactCardW,
+                                            memCacheWidth: 280,
+                                            memCacheHeight: 280,
                                           ),
                                         ),
                                         const SizedBox(height: 7),
@@ -788,9 +807,9 @@ class _HomeViewState extends State<HomeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
+                            child: const Text(
                               'Radio Artis Populer',
                               style: TextStyle(
                                 color: Colors.white,
@@ -802,11 +821,11 @@ class _HomeViewState extends State<HomeView> {
                           ),
                           const SizedBox(height: 12),
                           SizedBox(
-                            height: 205,
+                            height: shelfHeight,
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                               itemCount: _popularRadios.length,
                               itemBuilder: (context, idx) => _buildRadioCard(_popularRadios[idx]),
                             ),
@@ -820,7 +839,7 @@ class _HomeViewState extends State<HomeView> {
                   // Section 5: "Pilihan Trending & Rekomendasi"
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -843,10 +862,33 @@ class _HomeViewState extends State<HomeView> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          ...((_selectedFilter == 'Podcast' && _trendingHits.isNotEmpty
-                                  ? _trendingHits.take(8)
-                                  : _startListening)
-                              .map(_buildRecentTrackTile)),
+                          if (useTwoColTrending)
+                            Builder(
+                              builder: (_) {
+                                final items = (_selectedFilter == 'Podcast' && _trendingHits.isNotEmpty
+                                        ? _trendingHits.take(8)
+                                        : _startListening)
+                                    .toList();
+                                return GridView.builder(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 4,
+                                    mainAxisExtent: 64,
+                                  ),
+                                  itemCount: items.length,
+                                  itemBuilder: (_, i) => _buildRecentTrackTile(items[i]),
+                                );
+                              },
+                            )
+                          else
+                            ...((_selectedFilter == 'Podcast' && _trendingHits.isNotEmpty
+                                    ? _trendingHits.take(8)
+                                    : _startListening)
+                                .map(_buildRecentTrackTile)),
                         ],
                       ),
                     ),
@@ -859,9 +901,9 @@ class _HomeViewState extends State<HomeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
+                            child: const Text(
                               'Playlist Kamu',
                               style: TextStyle(
                                 color: Colors.white,
@@ -873,17 +915,17 @@ class _HomeViewState extends State<HomeView> {
                           ),
                           const SizedBox(height: 12),
                           SizedBox(
-                            height: 192,
+                            height: shelfHeight - 10,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
                               itemCount: _playlists.length,
                               separatorBuilder: (_, _) => const SizedBox(width: 12),
                               itemBuilder: (context, idx) {
                                 final pl = _playlists[idx];
                                 return SizedBox(
-                                  width: 136,
+                                  width: isTablet ? 156 : 136,
                                   child: _buildRecentPlaylistCard(pl),
                                 );
                               },
@@ -898,6 +940,8 @@ class _HomeViewState extends State<HomeView> {
                   const SliverToBoxAdapter(child: SizedBox(height: 160)),
                 ],
               ),
+            );
+              },
             ),
           ),
         ],
@@ -907,9 +951,8 @@ class _HomeViewState extends State<HomeView> {
 
   // Slot #1 Signature Spotify Glass Purple-Blue Liked Songs Shortcut
   Widget _buildLikedShortcutTile() {
-    return InkWell(
+    return TactileScaleTap(
       onTap: _openLikedPlaylist,
-      borderRadius: BorderRadius.circular(8),
       child: Container(
         height: 58,
         decoration: BoxDecoration(
@@ -996,7 +1039,7 @@ class _HomeViewState extends State<HomeView> {
     final isCurrent = widget.player.currentTrack?.id == t.id;
     final isPlaying = isCurrent && widget.player.isPlaying;
 
-    return InkWell(
+    return TactileScaleTap(
       onTap: () {
         HapticFeedback.lightImpact();
         if (isCurrent) {
@@ -1009,7 +1052,6 @@ class _HomeViewState extends State<HomeView> {
         HapticFeedback.heavyImpact();
         _showTrackMenu(t);
       },
-      borderRadius: BorderRadius.circular(8),
       child: Container(
         height: 58,
         decoration: BoxDecoration(
@@ -1117,35 +1159,35 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildDailyMixCard(Map<String, dynamic> mix) {
+  Widget _buildDailyMixCard(Map<String, dynamic> mix, {double cardWidth = 146}) {
     final accent = mix['color'] as Color;
     final title = mix['title'] as String;
     final badge = mix['badge'] as String;
     final cover = mix['cover'] as String;
     final subtitle = mix['subtitle'] as String;
 
-    return GestureDetector(
+    return TactileScaleTap(
       onTap: () => _openDailyMix(mix),
       child: Container(
-        width: 146,
+        width: cardWidth,
         margin: const EdgeInsets.only(right: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(10),
               child: SizedBox(
-                width: 146,
-                height: 146,
+                width: cardWidth,
+                height: cardWidth,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     OptimizedImage(
                       imageUrl: cover,
-                      width: 146,
-                      height: 146,
-                      memCacheWidth: 280,
-                      memCacheHeight: 280,
+                      width: cardWidth,
+                      height: cardWidth,
+                      memCacheWidth: 320,
+                      memCacheHeight: 320,
                     ),
                     // Subtle bottom vignette + Spotify Daily Mix corner badge
                     Positioned.fill(

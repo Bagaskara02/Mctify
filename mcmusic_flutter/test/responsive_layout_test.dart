@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mcmusic_flutter/utils/responsive_layout.dart';
+import 'package:mcmusic_flutter/widgets/tactile_scale_tap.dart';
+
+void main() {
+  group('ResponsiveLayout breakpoints', () {
+    test('Phone portrait (390x844)', () {
+      expect(ResponsiveLayout.horizontalPadding(390), 16);
+      expect(ResponsiveLayout.quickGridColumns(390), 2);
+      expect(ResponsiveLayout.cardGridColumns(390), 2);
+      expect(ResponsiveLayout.genreGridColumns(390), 2);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(390, 844)), isFalse);
+    });
+
+    test('iPad Mini portrait (744x1133 & 768x1024)', () {
+      for (final w in [744.0, 768.0]) {
+        expect(ResponsiveLayout.horizontalPadding(w), 24);
+        expect(ResponsiveLayout.quickGridColumns(w), 3);
+        expect(ResponsiveLayout.cardGridColumns(w), 3);
+        expect(ResponsiveLayout.genreGridColumns(w), 3);
+      }
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(744, 1133)), isFalse);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(768, 1024)), isFalse);
+    });
+
+    test('iPad Air portrait & landscape (820x1180 & 1180x820)', () {
+      expect(ResponsiveLayout.horizontalPadding(820), 24);
+      expect(ResponsiveLayout.quickGridColumns(820), 3);
+      expect(ResponsiveLayout.cardGridColumns(820), 3);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(820, 1180)), isFalse);
+
+      expect(ResponsiveLayout.horizontalPadding(1180), 32);
+      expect(ResponsiveLayout.quickGridColumns(1180), 4);
+      expect(ResponsiveLayout.cardGridColumns(1180), 5);
+      expect(ResponsiveLayout.genreGridColumns(1180), 4);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(1180, 820)), isTrue);
+    });
+
+    test('iPad Pro 11" portrait (834x1194) & 12.9" portrait/landscape (1024x1366 & 1366x1024)', () {
+      expect(ResponsiveLayout.quickGridColumns(834), 3);
+      expect(ResponsiveLayout.cardGridColumns(834), 3);
+
+      expect(ResponsiveLayout.horizontalPadding(1024), 32);
+      expect(ResponsiveLayout.quickGridColumns(1024), 4);
+      expect(ResponsiveLayout.cardGridColumns(1024), 4);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(1024, 1366)), isTrue);
+
+      expect(ResponsiveLayout.maxContentWidth(1366), 1240);
+      expect(ResponsiveLayout.cardGridColumns(1366), 5);
+      expect(ResponsiveLayout.useSideBySidePlayer(const Size(1366, 1024)), isTrue);
+    });
+  });
+
+  group('TactileScaleTap widget', () {
+    testWidgets('renders child and triggers onTap callback', (tester) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TactileScaleTap(
+              onTap: () => tapped = true,
+              child: const Text('Tap me'),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Tap me'), findsOneWidget);
+      await tester.tap(find.text('Tap me'));
+      await tester.pumpAndSettle();
+      expect(tapped, isTrue);
+    });
+  });
+}

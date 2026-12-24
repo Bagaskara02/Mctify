@@ -8,6 +8,7 @@ import '../services/playlist_importer_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/artwork_palette.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/optimized_image.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/track_action_sheet.dart';
@@ -575,13 +576,16 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
       filteredTracks.sort((a, b) => a.duration.compareTo(b.duration));
     }
 
+    final isTablet = ResponsiveLayout.isTablet(context);
+    final hPad = ResponsiveLayout.horizontalPadding(MediaQuery.sizeOf(context).width);
+
     return Scaffold(
       backgroundColor: const Color(0xFF080C14),
       body: CustomScrollView(
         slivers: [
-          // Collapsible Header Sliver
+          // Collapsible Header Sliver (horizontal Spotify-iPad layout on tablets)
           SliverAppBar(
-            expandedHeight: 330.0,
+            expandedHeight: isTablet ? 260.0 : 330.0,
             pinned: true,
             backgroundColor: const Color(0xFF0A1220),
             elevation: 0,
@@ -629,7 +633,86 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                   ),
                 ),
                 child: SafeArea(
-                  child: Column(
+                  child: isTablet
+                      ? Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1120),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(hPad, 40, hPad, 16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  GestureDetector(
+                                    onTap: _currentPlaylist.isPublicFeatured ? null : _openEditPlaylistDialog,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppTheme.primaryAzure.withAlpha(55),
+                                            blurRadius: 30,
+                                            offset: const Offset(0, 8),
+                                          ),
+                                        ],
+                                      ),
+                                      child: OptimizedImage(
+                                        imageUrl: _currentPlaylist.cover,
+                                        width: 164,
+                                        height: 164,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 24),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (_currentPlaylist.isPublicFeatured)
+                                          Container(
+                                            margin: const EdgeInsets.only(bottom: 8),
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: AppTheme.primaryAzure.withValues(alpha: 0.18),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: AppTheme.primaryAzure.withValues(alpha: 0.45)),
+                                            ),
+                                            child: const Text(
+                                              '🌐 PLAYLIST PUBLIK • BEST WESTERN 2016 - 2018',
+                                              style: TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+                                            ),
+                                          ),
+                                        Text(
+                                          _currentPlaylist.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: -0.7,
+                                            height: 1.08,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          '${_currentPlaylist.tracks.length} Lagu • $_totalDurationFormatted',
+                                          style: const TextStyle(
+                                            color: AppTheme.textMuted,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )
+                      : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 20),
@@ -756,8 +839,11 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
 
           // Action Toolbar & Search Bar
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 12),
               child: Column(
                 children: [
                   Row(
@@ -932,6 +1018,8 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
                       onChanged: (val) => setState(() => _filterQuery = val.trim()),
                     ),
                 ],
+              ),
+                ),
               ),
             ),
           ),

@@ -99,6 +99,25 @@ export default function App() {
   const [isLyricsOpen, setIsLyricsOpen] = useState(false);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 && window.innerWidth < 1024 : false
+  );
+  const userToggledSidebarRef = useRef(false);
+
+  // Auto-adapt sidebar rail on iPad orientation changes (portrait 768–1023px vs landscape 1024px+)
+  useEffect(() => {
+    let lastCompact = typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
+    const handleResize = () => {
+      const isCompact = window.innerWidth >= 768 && window.innerWidth < 1024;
+      if (isCompact !== lastCompact) {
+        lastCompact = isCompact;
+        userToggledSidebarRef.current = false;
+        setIsSidebarCollapsed(isCompact);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   const [isMobileFullscreenOpen, setIsMobileFullscreenOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isYouTubeModalOpen, setIsYouTubeModalOpen] = useState(false);
@@ -1661,7 +1680,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-black text-white select-none">
+    <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-black text-white select-none">
       {/* Smart Radio Toast Notification */}
       {smartToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#00a3ff] text-black font-bold text-xs flex items-center gap-2 shadow-2xl animate-in slide-in-from-top duration-300">
@@ -1749,8 +1768,8 @@ export default function App() {
       />
 
       {/* Upper Area: 3 Detached Islands (Sidebar + Main Content + Right Sidebar) */}
-      <div className="flex flex-1 min-h-0 px-0 sm:px-2 pb-0 sm:pb-2 gap-2 overflow-hidden bg-black">
-        {/* Sidebar (Desktop & Tablet only) */}
+      <div className="flex flex-1 min-h-0 px-0 sm:px-2 pb-0 sm:pb-2 gap-0 md:gap-2 overflow-hidden bg-black relative">
+        {/* Sidebar (Desktop & Tablet only - Collapsible Compact Rail on iPad Portrait) */}
         <Sidebar
           currentView={currentView}
           setCurrentView={setCurrentView}
@@ -1758,6 +1777,11 @@ export default function App() {
           setSelectedPlaylistId={setSelectedPlaylistId}
           playlists={playlists}
           likedCount={likedTracks.length}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => {
+            userToggledSidebarRef.current = true;
+            setIsSidebarCollapsed((prev) => !prev);
+          }}
           onOpenImportModal={() => setIsImportModalOpen(true)}
           onCreatePlaylist={handleCreatePlaylist}
           onDeletePlaylist={handleDeletePlaylist}
@@ -2005,6 +2029,7 @@ export default function App() {
           onToggleLyrics={() => setIsLyricsOpen(!isLyricsOpen)}
           onToggleQueue={() => setIsQueueOpen(!isQueueOpen)}
           onToggleRightSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
+          onOpenFullscreen={() => setIsMobileFullscreenOpen(true)}
           onToggleEqualizer={() => setIsEqualizerOpen(!isEqualizerOpen)}
           onToggleAudioQuality={() => setIsAudioQualityOpen(!isAudioQualityOpen)}
           onOpenTransitionModal={() => setIsTransitionModalOpen(true)}

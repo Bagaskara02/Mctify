@@ -419,9 +419,17 @@ class _ImportPlaylistViewState extends State<ImportPlaylistView> with SingleTick
                 ),
 
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Column(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 740),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          MediaQuery.sizeOf(context).width >= 600 ? 24 : 16,
+                          4,
+                          MediaQuery.sizeOf(context).width >= 600 ? 24 : 16,
+                          0,
+                        ),
+                        child: Column(
             children: [
               // Error Banner
               if (_errorMessage != null)
@@ -517,9 +525,11 @@ class _ImportPlaylistViewState extends State<ImportPlaylistView> with SingleTick
                         ],
                       ),
               ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                ),
                 ),
               ],
             ),
