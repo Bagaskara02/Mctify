@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mcmusic_flutter/services/audio_player_manager.dart';
 import 'package:mcmusic_flutter/utils/responsive_layout.dart';
+import 'package:mcmusic_flutter/widgets/audio_quality_modal.dart';
+import 'package:mcmusic_flutter/widgets/sleep_timer_modal.dart';
 import 'package:mcmusic_flutter/widgets/tactile_scale_tap.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('ResponsiveLayout breakpoints', () {
     test('Phone portrait (390x844)', () {
       expect(ResponsiveLayout.horizontalPadding(390), 16);
@@ -70,6 +76,56 @@ void main() {
       await tester.tap(find.text('Tap me'));
       await tester.pumpAndSettle();
       expect(tapped, isTrue);
+    });
+  });
+
+  group('Horizontal tablet modal overflow guards', () {
+    testWidgets('AudioQualityModal renders with zero overflow at 1024x600 and 1180x820',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final player = AudioPlayerManager();
+      addTearDown(player.dispose);
+
+      for (final size in [const Size(1024, 600), const Size(1180, 820)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AudioQualityModal(player: player),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Kualitas Audio Streaming'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('SleepTimerModal renders with zero overflow at 1024x600 and 1180x820',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final player = AudioPlayerManager();
+      addTearDown(player.dispose);
+
+      for (final size in [const Size(1024, 600), const Size(1180, 820)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SleepTimerModal(player: player),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Pengatur Waktu Tidur'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }

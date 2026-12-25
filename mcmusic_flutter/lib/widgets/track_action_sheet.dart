@@ -562,26 +562,36 @@ class _TrackActionSheetContentState extends State<_TrackActionSheetContent> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
     return SafeArea(
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
-        },
-        child: _currentStep == 0
-            ? KeyedSubtree(
-                key: const ValueKey('actions_list'),
-                child: _buildActionsList(context),
-              )
-            : KeyedSubtree(
-                key: const ValueKey('add_to_playlist'),
-                child: _buildAddToPlaylistView(context),
-              ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 540,
+          maxHeight: size.height * 0.86,
+        ),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            },
+            child: _currentStep == 0
+                ? KeyedSubtree(
+                    key: const ValueKey('actions_list'),
+                    child: _buildActionsList(context),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('add_to_playlist'),
+                    child: _buildAddToPlaylistView(context),
+                  ),
+          ),
+        ),
       ),
     );
   }

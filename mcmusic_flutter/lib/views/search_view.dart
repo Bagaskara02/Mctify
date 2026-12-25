@@ -385,12 +385,20 @@ class _SearchViewState extends State<SearchView> {
           ),
           SafeArea(
             bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Spotify Authentic Header: Title + Quick YouTube URL Import
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Spotify Authentic Header: Title + Quick YouTube URL Import
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        ResponsiveLayout.horizontalPadding(MediaQuery.sizeOf(context).width),
+                        14,
+                        ResponsiveLayout.horizontalPadding(MediaQuery.sizeOf(context).width),
+                        10,
+                      ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -627,9 +635,11 @@ class _SearchViewState extends State<SearchView> {
                       ? _buildSearchResults()
                       : (_isSearchFocused ? _buildFocusedRecentView() : _buildBrowseCategories()),
             ),
-          ],
-        ),
-      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -24,7 +24,7 @@ export default function AudioQualityModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#141414] border border-white/10 rounded-2xl p-6 sm:p-7 shadow-2xl relative space-y-5 text-white"
+        className="w-full max-w-2xl max-h-[88dvh] overflow-y-auto no-scrollbar bg-[#141414] border border-white/10 rounded-2xl p-5 sm:p-7 shadow-2xl relative space-y-4 sm:space-y-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -52,7 +52,7 @@ export default function AudioQualityModal({ isOpen, onClose }) {
         </div>
 
         {/* Quality Options */}
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {AUDIO_QUALITIES.map((q) => {
             const isSelected = selectedQuality === q.id;
             const isLossless = q.isLossless;

@@ -13,13 +13,17 @@ import 'services/media_audio_handler.dart';
 import 'services/music_api_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
+import 'utils/artwork_palette.dart';
 import 'utils/responsive_layout.dart';
 import 'views/home_view.dart';
 import 'views/library_view.dart';
+import 'views/lyrics_view.dart';
 import 'views/search_view.dart';
 import 'views/import_playlist_view.dart';
+import 'widgets/fullscreen_player.dart';
 import 'widgets/mini_player.dart';
 import 'widgets/floating_bubble_player.dart';
+import 'widgets/optimized_image.dart';
 import 'widgets/tactile_scale_tap.dart';
 
 void main() async {
@@ -185,140 +189,325 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       (Icons.swap_horizontal_circle_outlined, Icons.swap_horizontal_circle_rounded, 'Impor'),
     ];
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
-      width: isExpanded ? 228 : 82,
-      decoration: BoxDecoration(
-        color: const Color(0xFF0E1015),
-        border: Border(
-          right: BorderSide(color: Colors.white.withValues(alpha: 0.07), width: 1),
-        ),
-      ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: isExpanded ? 12 : 10, vertical: 14),
-          child: Column(
-            crossAxisAlignment:
-                isExpanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-            children: [
-              // Brand + Expand/Collapse toggle
-              Row(
-                mainAxisAlignment:
-                    isExpanded ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+    return ListenableBuilder(
+      listenable: _player,
+      builder: (context, _) {
+        final activeTrack = _player.currentTrack;
+        final railPalette = activeTrack != null
+            ? ArtworkPalette.getCachedOrFallback(activeTrack.artwork, seed: activeTrack.title)
+            : null;
+
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          width: isExpanded ? 236 : 82,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                railPalette != null
+                    ? Color.alphaBlend(
+                        railPalette.primary.withValues(alpha: 0.22),
+                        const Color(0xFF0E1015),
+                      )
+                    : const Color(0xFF0E1015),
+                const Color(0xFF0B0D12),
+              ],
+            ),
+            border: Border(
+              right: BorderSide(color: Colors.white.withValues(alpha: 0.08), width: 1),
+            ),
+          ),
+          child: SafeArea(
+            right: false,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: isExpanded ? 12 : 10, vertical: 14),
+              child: Column(
+                crossAxisAlignment:
+                    isExpanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                 children: [
-                  if (isExpanded)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.primaryAzure,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: Text(
-                              'M',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
+                  // Brand + Expand/Collapse toggle
+                  Row(
+                    mainAxisAlignment:
+                        isExpanded ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                    children: [
+                      if (isExpanded)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: const BoxDecoration(
+                                color: AppTheme.primaryAzure,
+                                shape: BoxShape.circle,
                               ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'McTify',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  IconButton(
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      onToggleExpand();
-                    },
-                    tooltip: isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar',
-                    icon: Icon(
-                      isExpanded ? Icons.menu_open_rounded : Icons.menu_rounded,
-                      color: Colors.white70,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // Rail Navigation Items
-              ...List.generate(navItems.length, (idx) {
-                final isSelected = _currentIndex == idx;
-                final (unselectedIcon, selectedIcon, label) = navItems[idx];
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: TactileScaleTap(
-                    onTap: () => _selectTab(idx),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutCubic,
-                      width: double.infinity,
-                      height: 48,
-                      padding: EdgeInsets.symmetric(horizontal: isExpanded ? 14 : 0),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppTheme.primaryAzure.withValues(alpha: 0.16)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppTheme.primaryAzure.withValues(alpha: 0.35)
-                              : Colors.transparent,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment:
-                            isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            isSelected ? selectedIcon : unselectedIcon,
-                            color: isSelected ? AppTheme.primaryAzure : AppTheme.textMuted,
-                            size: 23,
-                          ),
-                          if (isExpanded) ...[
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : AppTheme.textMuted,
-                                  fontSize: 14,
-                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                              child: const Center(
+                                child: Text(
+                                  'M',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 10),
+                            const Text(
+                              'McTify',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
                           ],
-                        ],
+                        ),
+                      IconButton(
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          onToggleExpand();
+                        },
+                        tooltip: isExpanded ? 'Ciutkan Sidebar' : 'Perluas Sidebar',
+                        icon: Icon(
+                          isExpanded ? Icons.menu_open_rounded : Icons.menu_rounded,
+                          color: Colors.white70,
+                          size: 22,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                );
-              }),
-              const Spacer(),
-            ],
+                  const SizedBox(height: 18),
+
+                  // Rail Navigation Items with glowing left active indicator bar
+                  ...List.generate(navItems.length, (idx) {
+                    final isSelected = _currentIndex == idx;
+                    final (unselectedIcon, selectedIcon, label) = navItems[idx];
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: TactileScaleTap(
+                        onTap: () => _selectTab(idx),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          width: double.infinity,
+                          height: 48,
+                          padding: EdgeInsets.only(
+                            left: isExpanded ? 10 : 0,
+                            right: isExpanded ? 14 : 0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppTheme.primaryAzure.withValues(alpha: 0.16)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppTheme.primaryAzure.withValues(alpha: 0.36)
+                                  : Colors.transparent,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment:
+                                isExpanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                            children: [
+                              if (isExpanded)
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  width: 3,
+                                  height: isSelected ? 22 : 0,
+                                  margin: const EdgeInsets.only(right: 10),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryAzure,
+                                    borderRadius: BorderRadius.circular(2),
+                                    boxShadow: isSelected
+                                        ? [
+                                            BoxShadow(
+                                              color: AppTheme.primaryAzure.withValues(alpha: 0.7),
+                                              blurRadius: 8,
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                ),
+                              Icon(
+                                isSelected ? selectedIcon : unselectedIcon,
+                                color: isSelected ? AppTheme.primaryAzure : AppTheme.textMuted,
+                                size: 23,
+                              ),
+                              if (isExpanded) ...[
+                                const SizedBox(width: 13),
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: isSelected ? Colors.white : AppTheme.textMuted,
+                                      fontSize: 14,
+                                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+
+                  const Spacer(),
+
+                  // Pinned Live Now-Playing Card (eliminates dead space at bottom of tablet rail!)
+                  if (activeTrack != null)
+                    isExpanded
+                        ? TactileScaleTap(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (_) => FullscreenPlayer(
+                                  player: _player,
+                                  isLiked: _isLiked,
+                                  onToggleLike: _toggleLike,
+                                ),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                              ),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: OptimizedImage(
+                                      imageUrl: activeTrack.artwork,
+                                      width: 42,
+                                      height: 42,
+                                      memCacheWidth: 96,
+                                      memCacheHeight: 96,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              _player.isPlaying
+                                                  ? Icons.graphic_eq_rounded
+                                                  : Icons.pause_rounded,
+                                              size: 12,
+                                              color: AppTheme.primaryAzure,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Expanded(
+                                              child: Text(
+                                                activeTrack.title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          activeTrack.artist,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: AppTheme.textMuted,
+                                            fontSize: 10.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.lyrics_outlined,
+                                        color: Colors.white70, size: 19),
+                                    tooltip: 'Buka Lirik Sinematik',
+                                    padding: const EdgeInsets.all(4),
+                                    constraints: const BoxConstraints(),
+                                    onPressed: () {
+                                      HapticFeedback.lightImpact();
+                                      LyricsView.open(
+                                        context,
+                                        track: activeTrack,
+                                        player: _player,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : TactileScaleTap(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (_) => FullscreenPlayer(
+                                  player: _player,
+                                  isLiked: _isLiked,
+                                  onToggleLike: _toggleLike,
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppTheme.primaryAzure.withValues(alpha: 0.65),
+                                  width: 1.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (railPalette?.primary ?? AppTheme.primaryAzure)
+                                        .withValues(alpha: 0.45),
+                                    blurRadius: 12,
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: OptimizedImage(
+                                imageUrl: activeTrack.artwork,
+                                width: 46,
+                                height: 46,
+                                memCacheWidth: 96,
+                                memCacheHeight: 96,
+                              ),
+                            ),
+                          ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

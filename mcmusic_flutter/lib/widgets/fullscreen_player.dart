@@ -576,6 +576,12 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                                 borderRadius: BorderRadius.circular(14),
                                 boxShadow: [
                                   BoxShadow(
+                                    color: _palette.primary.withValues(alpha: 0.45),
+                                    blurRadius: 42,
+                                    spreadRadius: 2,
+                                    offset: const Offset(0, 14),
+                                  ),
+                                  BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.55),
                                     blurRadius: 32,
                                     spreadRadius: 2,
@@ -869,6 +875,14 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
+                                icon: const Icon(Icons.lyrics_outlined, size: 21, color: Colors.white70),
+                                tooltip: 'Lirik Sinematik',
+                                onPressed: () {
+                                  HapticFeedback.lightImpact();
+                                  LyricsView.open(context, track: track, player: widget.player);
+                                },
+                              ),
+                              IconButton(
                                 icon: const Icon(Icons.graphic_eq_rounded, size: 21, color: Colors.white70),
                                 tooltip: 'Equalizer',
                                 onPressed: () {
@@ -1109,7 +1123,7 @@ class _FullscreenPlayerState extends State<FullscreenPlayer> with SingleTickerPr
                         ];
 
                         if (useSideBySide) {
-                          final artSize = math.min(390.0, size.height * 0.56);
+                          final artSize = math.min(340.0, size.height * 0.50);
                           return Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 1120),

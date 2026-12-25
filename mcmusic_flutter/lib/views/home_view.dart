@@ -659,7 +659,7 @@ class _HomeViewState extends State<HomeView> {
                               physics: const NeverScrollableScrollPhysics(),
                               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: quickCols,
-                                childAspectRatio: isTablet ? 3.3 : 3.0,
+                                mainAxisExtent: isTablet ? 64.0 : 58.0,
                                 crossAxisSpacing: isTablet ? 10 : 8,
                                 mainAxisSpacing: isTablet ? 10 : 8,
                               ),
@@ -681,7 +681,10 @@ class _HomeViewState extends State<HomeView> {
                   // Section 1.5: Public Featured Playlist Spotlight ("Throwback 2016 - 2018")
                   if (_selectedFilter == 'Semua' || _selectedFilter == 'Musik' || _selectedFilter == 'Mix')
                     SliverToBoxAdapter(
-                      child: _buildThrowbackSpotlightSection(),
+                      child: _buildThrowbackSpotlightSection(
+                        effectiveHPad: effectiveHPad,
+                        isTablet: isTablet,
+                      ),
                     ),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 18)),
@@ -1489,13 +1492,18 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildThrowbackSpotlightSection() {
+  Widget _buildThrowbackSpotlightSection({
+    double effectiveHPad = 16,
+    bool isTablet = false,
+  }) {
     final publicThrowback = _playlists.firstWhere(
       (p) => p.id == CuratedCatalog.throwbackPlaylistId,
       orElse: () => CuratedCatalog.throwback2016To2018Playlist,
     );
     final previewTracks = publicThrowback.tracks.take(12).toList();
     final covers = CuratedCatalog.throwbackCollageCovers;
+    final coverSize = isTablet ? 112.0 : 78.0;
+    final halfCover = coverSize / 2;
 
     void openDetail() {
       HapticFeedback.lightImpact();
@@ -1511,23 +1519,75 @@ class _HomeViewState extends State<HomeView> {
       );
     }
 
+    final actionButtons = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primaryAzure,
+            foregroundColor: Colors.black,
+            shape: const StadiumBorder(),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 18 : 14, vertical: isTablet ? 10 : 8),
+            elevation: 0,
+          ),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            if (publicThrowback.tracks.isNotEmpty) {
+              widget.player.playTrack(publicThrowback.tracks.first, publicThrowback.tracks);
+            }
+          },
+          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+          label: const Text('Putar Sekarang', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900)),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+            shape: const StadiumBorder(),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 18 : 14, vertical: isTablet ? 10 : 8),
+          ),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            if (publicThrowback.tracks.isNotEmpty) {
+              final shuffled = List<Track>.from(publicThrowback.tracks)..shuffle();
+              widget.player.playTrack(shuffled.first, shuffled);
+            }
+          },
+          icon: const Icon(Icons.shuffle_rounded, size: 16, color: Color(0xFF60A5FA)),
+          label: Text(
+            'Putar Acak (${publicThrowback.tracks.length} Lagu)',
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+          ),
+        ),
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: GestureDetector(
+          padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
+          child: TactileScaleTap(
+            pressedScale: 0.985,
             onTap: openDetail,
             child: Container(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(isTablet ? 18 : 14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF1B2845), Color(0xFF171D2C), Color(0xFF141418)],
+                  colors: [Color(0xFF1D3056), Color(0xFF171D2C), Color(0xFF141418)],
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,11 +1597,18 @@ class _HomeViewState extends State<HomeView> {
                     children: [
                       // 2x2 Mosaic Collage Cover
                       Container(
-                        width: 78,
-                        height: 78,
+                        width: coverSize,
+                        height: coverSize,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Column(
@@ -1549,23 +1616,23 @@ class _HomeViewState extends State<HomeView> {
                             Expanded(
                               child: Row(
                                 children: [
-                                  Expanded(child: OptimizedImage(imageUrl: covers[0], width: 39, height: 39)),
-                                  Expanded(child: OptimizedImage(imageUrl: covers[1], width: 39, height: 39)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[0], width: halfCover, height: halfCover)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[1], width: halfCover, height: halfCover)),
                                 ],
                               ),
                             ),
                             Expanded(
                               child: Row(
                                 children: [
-                                  Expanded(child: OptimizedImage(imageUrl: covers[2], width: 39, height: 39)),
-                                  Expanded(child: OptimizedImage(imageUrl: covers[3], width: 39, height: 39)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[2], width: halfCover, height: halfCover)),
+                                  Expanded(child: OptimizedImage(imageUrl: covers[3], width: halfCover, height: halfCover)),
                                 ],
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: isTablet ? 20 : 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1589,63 +1656,37 @@ class _HomeViewState extends State<HomeView> {
                               publicThrowback.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: -0.4),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: isTablet ? 24 : 19,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.5,
+                              ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 3),
                             Text(
                               publicThrowback.description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, height: 1.3),
+                              style: TextStyle(
+                                color: const Color(0xFFCBD5E1),
+                                fontSize: isTablet ? 12.5 : 11,
+                                height: 1.35,
+                              ),
                             ),
+                            if (isTablet) ...[
+                              const SizedBox(height: 12),
+                              actionButtons,
+                            ],
                           ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryAzure,
-                          foregroundColor: Colors.black,
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          elevation: 0,
-                        ),
-                        onPressed: () {
-                          HapticFeedback.mediumImpact();
-                          if (publicThrowback.tracks.isNotEmpty) {
-                            widget.player.playTrack(publicThrowback.tracks.first, publicThrowback.tracks);
-                          }
-                        },
-                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                        label: const Text('Putar Sekarang', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900)),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        ),
-                        onPressed: () {
-                          HapticFeedback.mediumImpact();
-                          if (publicThrowback.tracks.isNotEmpty) {
-                            final shuffled = List<Track>.from(publicThrowback.tracks)..shuffle();
-                            widget.player.playTrack(shuffled.first, shuffled);
-                          }
-                        },
-                        icon: const Icon(Icons.shuffle_rounded, size: 16, color: Color(0xFF60A5FA)),
-                        label: Text(
-                          'Putar Acak (${publicThrowback.tracks.length} Lagu)',
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
+                  if (!isTablet) ...[
+                    const SizedBox(height: 12),
+                    actionButtons,
+                  ],
                 ],
               ),
             ),
@@ -1654,7 +1695,7 @@ class _HomeViewState extends State<HomeView> {
         if (previewTracks.isNotEmpty) ...[
           const SizedBox(height: 16),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1693,7 +1734,7 @@ class _HomeViewState extends State<HomeView> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: effectiveHPad),
               itemCount: previewTracks.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, idx) {

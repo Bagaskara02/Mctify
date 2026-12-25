@@ -1984,6 +1984,9 @@ export default function App() {
           isLoadingLyrics={isLoadingLyrics}
           isPlaying={isPlaying}
           playbackRate={playbackRate}
+          onPlayPause={handlePlayPause}
+          onPrev={handlePrev}
+          onNext={() => handleNext(false)}
           onSeek={handleSeek}
           onClose={() => setIsLyricsOpen(false)}
         />

@@ -52,20 +52,28 @@ class _QueueViewState extends State<QueueView> {
           upcoming.addAll(fullQueue);
         }
 
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.88,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF1D1F27),
-                Color(0xFF14151A),
-                Color(0xFF121212),
-              ],
-            ),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
+        final isTablet = MediaQuery.sizeOf(context).width >= 600;
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: isTablet ? 640 : double.infinity),
+            child: Container(
+              height: MediaQuery.sizeOf(context).height * 0.88,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF1D1F27),
+                    Color(0xFF14151A),
+                    Color(0xFF121212),
+                  ],
+                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: isTablet
+                    ? Border.all(color: Colors.white.withValues(alpha: 0.1))
+                    : null,
+              ),
           child: SafeArea(
             top: false,
             child: Column(
@@ -451,6 +459,8 @@ class _QueueViewState extends State<QueueView> {
                   ),
                 ),
               ],
+            ),
+          ),
             ),
           ),
         );

@@ -5,6 +5,7 @@ import '../services/audio_player_manager.dart';
 import '../theme/app_theme.dart';
 import '../utils/artwork_palette.dart';
 import '../utils/responsive_layout.dart';
+import '../views/lyrics_view.dart';
 import 'audio_quality_modal.dart';
 import 'fullscreen_player.dart';
 import 'optimized_image.dart';
@@ -263,6 +264,21 @@ class _MiniPlayerState extends State<MiniPlayer> {
                       ],
                     ),
                   ),
+
+                  // Tablet 1-tap Cinematic Lyrics shortcut
+                  if (isTablet) ...[
+                    IconButton(
+                      icon: const Icon(Icons.lyrics_outlined, color: Colors.white70, size: 19),
+                      tooltip: 'Lirik Layar Penuh',
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        LyricsView.open(context, track: track, player: widget.player);
+                      },
+                    ),
+                    const SizedBox(width: 2),
+                  ],
 
                   // Devices / Audio Quality pill icon
                   IconButton(

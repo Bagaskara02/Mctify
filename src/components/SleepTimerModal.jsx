@@ -34,7 +34,7 @@ export default function SleepTimerModal({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-sm bg-[#181818] border border-white/10 rounded-2xl p-6 shadow-2xl relative text-white space-y-5"
+        className="w-full max-w-sm max-h-[88dvh] overflow-y-auto no-scrollbar bg-[#181818] border border-white/10 rounded-2xl p-5 sm:p-6 shadow-2xl relative text-white space-y-4 sm:space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

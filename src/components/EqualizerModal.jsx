@@ -230,7 +230,7 @@ export default function EqualizerModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-xl bg-[#141414] border border-white/10 rounded-2xl p-6 sm:p-7 shadow-2xl relative space-y-5 text-white"
+        className="w-full max-w-xl max-h-[88dvh] overflow-y-auto no-scrollbar bg-[#141414] border border-white/10 rounded-2xl p-5 sm:p-7 shadow-2xl relative space-y-4 sm:space-y-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
