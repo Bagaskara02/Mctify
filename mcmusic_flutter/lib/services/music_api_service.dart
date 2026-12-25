@@ -555,7 +555,475 @@ class MusicApiService {
     } catch (_) {}
   }
 
+  /// Parses duration strings using EITHER `:` (e.g. "4:18", "1:02:05")
+  /// OR `.` (e.g. Indonesian locale "4.18", "1.02.05") into total seconds.
+  static int? parseDurationSeconds(String text) {
+    final cleaned = text.trim();
+    if (cleaned.isEmpty) return null;
+    final match = RegExp(r'^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$').firstMatch(cleaned);
+    if (match == null) return null;
+    final a = int.tryParse(match.group(1) ?? '');
+    final b = int.tryParse(match.group(2) ?? '');
+    final c = match.group(3) != null ? int.tryParse(match.group(3)!) : null;
+    if (a == null || b == null) return null;
+    if (c != null) {
+      if (b >= 60 || c >= 60) return null;
+      return a * 3600 + b * 60 + c;
+    }
+    if (b >= 60) return null;
+    return a * 60 + b;
+  }
+
+  /// Upgrades YouTube Music / Google thumbnail URLs to crisp 544x544 square album art.
+  static String upgradeYtThumbUrl(String url, String videoId) {
+    final trimmed = url.trim();
+    if (trimmed.contains('googleusercontent.com') || trimmed.contains('yt3.ggpht.com')) {
+      if (RegExp(r'=w\d+-h\d+').hasMatch(trimmed)) {
+        return trimmed.replaceAll(RegExp(r'=w\d+-h\d+[^?#]*'), '=w544-h544-l90-rj');
+      }
+      if (RegExp(r'=s\d+').hasMatch(trimmed)) {
+        return trimmed.replaceAll(RegExp(r'=s\d+[^?#]*'), '=w544-h544-l90-rj');
+      }
+      if (!trimmed.contains('=')) {
+        return '$trimmed=w544-h544-l90-rj';
+      }
+      return trimmed;
+    }
+    if (trimmed.isNotEmpty) {
+      return Track.toHighResArtwork(trimmed, fallbackVideoId: videoId);
+    }
+    if (Track.isValidVideoId(videoId)) {
+      return 'https://i.ytimg.com/vi/${videoId.trim()}/hqdefault.jpg';
+    }
+    return defaultArtwork;
+  }
+
+  /// Strips soundtrack, edition, and feat noise so exact studio matching succeeds
+  /// (e.g. "It Will Rain (From The Twilight Saga: Breaking Dawn...)" -> "It Will Rain").
+  static String sanitizeSearchTitle(String title) {
+    return title
+        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
+        .replaceAll('◐', '')
+        .replaceAll(RegExp(r'\s*\((?:feat|ft|with)\.?\s+[^)]+\)', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s*\[(?:feat|ft|with)\.?\s+[^\]]+\]', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s*\((?:from|ost)\s+[^)]+\)', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s*\[(?:from|ost)\s+[^\]]+\]', caseSensitive: false), '')
+        .replaceAll(
+          RegExp(
+            r'\s*-\s*(?:single|remaster(?:ed)?.*|radio edit|album version|original (?:motion picture )?soundtrack.*|explicit|clean)$',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static String _extractPrimaryArtist(String artist) {
+    return artist
+        .split(RegExp(r'[,&]|\bfeat\.?|\bft\.?', caseSensitive: false))[0]
+        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
+        .trim();
+  }
+
+  static const Map<String, String> _webRemixHeaders = {
+    'Content-Type': 'application/json',
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Origin': 'https://music.youtube.com',
+    'Referer': 'https://music.youtube.com/',
+  };
+
+  static Map<String, dynamic> _webRemixContext() => {
+        'client': {
+          'clientName': 'WEB_REMIX',
+          'clientVersion': '1.20250303.01.00',
+          'hl': 'en',
+          'gl': 'US',
+        }
+      };
+
+  static bool _isMetadataNoiseToken(String text) {
+    final lower = text.trim().toLowerCase();
+    if (lower.isEmpty) return true;
+    if (lower == '•' || lower == '·' || lower == '-' || lower == '&') return true;
+    if (const {
+      'song',
+      'songs',
+      'video',
+      'single',
+      'album',
+      'ep',
+      'explicit',
+      'lyrics',
+      'podcast',
+      'episode',
+      'artist',
+    }.contains(lower)) {
+      return true;
+    }
+    if (lower.contains('plays') || lower.contains('views') || lower.contains('subscribers')) {
+      return true;
+    }
+    if (parseDurationSeconds(lower) != null) return true;
+    if (RegExp(r'^\d{4}$').hasMatch(lower)) return true;
+    return false;
+  }
+
+  /// Direct on-device YouTube Music InnerTube (WEB_REMIX) search.
+  /// Returns ranked studio-first candidates without depending on Netlify backend.
+  Future<List<({Track track, String? musicVideoType})>> _searchYoutubeMusicRaw(
+    String query, {
+    int limit = 20,
+    bool songsOnly = true,
+  }) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+
+    try {
+      final url = Uri.parse('https://music.youtube.com/youtubei/v1/search?prettyPrint=false');
+      final payload = <String, dynamic>{
+        'context': _webRemixContext(),
+        'query': trimmed,
+        if (songsOnly) 'params': 'EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D',
+      };
+
+      final res = await http
+          .post(url, headers: _webRemixHeaders, body: jsonEncode(payload))
+          .timeout(const Duration(milliseconds: 4500));
+
+      if (res.statusCode != 200) return const [];
+      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+      final qNorm = trimmed.toLowerCase();
+      final isLiveWanted =
+          qNorm.contains('live') || qNorm.contains('concert') || qNorm.contains('konser');
+
+      final rawItems = <({Track track, String? musicVideoType, int rankBoost})>[];
+      final seenVids = <String>{};
+
+      void collectItems(dynamic node) {
+        if (rawItems.length >= limit * 2) return;
+        if (node is Map) {
+          final item = node['musicResponsiveListItemRenderer'];
+          if (item is Map) {
+            final vid = (item['playlistItemData']?['videoId'] ??
+                    item['overlay']?['musicItemThumbnailOverlayRenderer']?['content']
+                        ?['musicPlayButtonRenderer']?['playNavigationEndpoint']?['watchEndpoint']
+                        ?['videoId'] ??
+                    '')
+                .toString()
+                .trim();
+
+            if (Track.isValidVideoId(vid) && seenVids.add(vid)) {
+              final cols = item['flexColumns'] as List? ?? const [];
+              String title = '';
+              if (cols.isNotEmpty) {
+                final runs0 = cols[0]?['musicResponsiveListItemFlexColumnRenderer']?['text']
+                        ?['runs'] as List? ??
+                    const [];
+                title = runs0.map((r) => r['text']?.toString() ?? '').join('').trim();
+              }
+
+              String artist = '';
+              String album = 'Single';
+              int durationSec = 180;
+              final artistParts = <String>[];
+
+              if (cols.length > 1) {
+                final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']
+                        ?['runs'] as List? ??
+                    const [];
+                for (final r in runs1) {
+                  if (r is! Map) continue;
+                  final t = (r['text'] ?? '').toString().trim();
+                  if (t.isEmpty || t == '•' || t == '·') continue;
+
+                  final parsedDur = parseDurationSeconds(t);
+                  if (parsedDur != null && parsedDur > 0) {
+                    durationSec = parsedDur;
+                    continue;
+                  }
+
+                  final pageType = r['navigationEndpoint']?['browseEndpoint']
+                          ?['browseEndpointContextSupportedConfigs']
+                          ?['browseEndpointContextMusicConfig']?['pageType']
+                      ?.toString();
+                  if (pageType == 'MUSIC_PAGE_TYPE_ALBUM') {
+                    album = t;
+                    continue;
+                  }
+                  if (pageType == 'MUSIC_PAGE_TYPE_ARTIST') {
+                    if (!artistParts.contains(t)) artistParts.add(t);
+                    continue;
+                  }
+                  if (!_isMetadataNoiseToken(t)) {
+                    if (artistParts.isEmpty && artist.isEmpty) {
+                      artist = t;
+                    } else if (artistParts.isNotEmpty && album == 'Single' && t != ',') {
+                      album = t;
+                    }
+                  }
+                }
+              }
+
+              if (artistParts.isNotEmpty) {
+                artist = artistParts.join(', ');
+              }
+
+              // Extract duration from fixedColumns if not present in flexColumns
+              if (durationSec == 180) {
+                final fixedCols = item['fixedColumns'] as List? ?? const [];
+                for (final fc in fixedCols) {
+                  final runs = fc?['musicResponsiveListItemFixedColumnRenderer']?['text']?['runs']
+                          as List? ??
+                      const [];
+                  for (final r in runs) {
+                    final parsed = parseDurationSeconds((r['text'] ?? '').toString());
+                    if (parsed != null && parsed > 0) {
+                      durationSec = parsed;
+                      break;
+                    }
+                  }
+                }
+              }
+
+              String thumbUrl = '';
+              final thumbs = item['thumbnail']?['musicThumbnailRenderer']?['thumbnail']
+                      ?['thumbnails'] as List? ??
+                  const [];
+              if (thumbs.isNotEmpty && thumbs.last is Map) {
+                thumbUrl = (thumbs.last['url'] ?? '').toString();
+              }
+
+              final mvt = item['overlay']?['musicItemThumbnailOverlayRenderer']?['content']
+                      ?['musicPlayButtonRenderer']?['playNavigationEndpoint']?['watchEndpoint']
+                      ?['watchEndpointMusicSupportedConfigs']?['watchEndpointMusicConfig']
+                      ?['musicVideoType']
+                  ?.toString();
+
+              if (title.isNotEmpty && artist.isNotEmpty) {
+                final skipJunk = isUnwantedJunkTrack(title, artist, album, trimmed);
+                final isLiveJunk = !isLiveWanted &&
+                    RegExp(
+                      r'\b(live at|live in|live from|\(live\)|\[live\]|- live|concert|konser|fancam|world tour)\b',
+                      caseSensitive: false,
+                    ).hasMatch(title.toLowerCase());
+
+                if (!skipJunk && !isLiveJunk) {
+                  final boost = mvt == 'MUSIC_VIDEO_TYPE_ATV'
+                      ? 2
+                      : (mvt == 'MUSIC_VIDEO_TYPE_OMV' ? 1 : 0);
+                  final idx = rawItems.length;
+                  final pop = (880000 - (idx * 20000) + (boost * 30000)).clamp(200000, 950000);
+                  rawItems.add((
+                    track: Track(
+                      id: 'yt_$vid',
+                      videoId: vid,
+                      title: title,
+                      artist: artist,
+                      album: album,
+                      artwork: upgradeYtThumbUrl(thumbUrl, vid),
+                      audioUrl: '',
+                      duration: durationSec,
+                      streamCount: '${(320 - idx * 8).clamp(50, 950)}.000.000',
+                      isExplicit: false,
+                      popularity: pop,
+                    ),
+                    musicVideoType: mvt,
+                    rankBoost: boost,
+                  ));
+                }
+              }
+            }
+          }
+          for (final v in node.values) {
+            collectItems(v);
+          }
+        } else if (node is List) {
+          for (final el in node) {
+            collectItems(el);
+          }
+        }
+      }
+
+      collectItems(decoded);
+
+      // Rank official studio ATV tracks ahead of OMV/UGC while preserving relevance order
+      final indexed = rawItems.asMap().entries.toList()
+        ..sort((a, b) {
+          final cmp = b.value.rankBoost.compareTo(a.value.rankBoost);
+          return cmp != 0 ? cmp : a.key.compareTo(b.key);
+        });
+
+      return indexed
+          .take(limit)
+          .map((e) => (track: e.value.track, musicVideoType: e.value.musicVideoType))
+          .toList();
+    } catch (e) {
+      debugPrint('_searchYoutubeMusicRaw error for "$query": $e');
+      return const [];
+    }
+  }
+
+  Future<List<Track>> _searchYoutubeMusicDirect(
+    String query, {
+    int limit = 20,
+    bool songsOnly = true,
+  }) async {
+    final rows = await _searchYoutubeMusicRaw(query, limit: limit, songsOnly: songsOnly);
+    return rows.map((r) => r.track).toList();
+  }
+
+  Future<List<String>> _getYoutubeMusicSuggestionsDirect(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+    try {
+      final url = Uri.parse(
+        'https://music.youtube.com/youtubei/v1/music/get_search_suggestions?prettyPrint=false',
+      );
+      final res = await http
+          .post(
+            url,
+            headers: _webRemixHeaders,
+            body: jsonEncode({
+              'context': _webRemixContext(),
+              'input': trimmed,
+            }),
+          )
+          .timeout(const Duration(seconds: 3));
+      if (res.statusCode != 200) return const [];
+
+      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+      final out = <String>[];
+      final seen = <String>{};
+
+      void collect(dynamic node) {
+        if (out.length >= 10) return;
+        if (node is Map) {
+          final renderer = node['searchSuggestionRenderer'] ?? node['historySuggestionRenderer'];
+          if (renderer is Map) {
+            final runs = renderer['suggestion']?['runs'] as List? ?? const [];
+            final text = runs.map((r) => r['text']?.toString() ?? '').join('').trim();
+            if (text.isNotEmpty && seen.add(text.toLowerCase())) {
+              out.add(text);
+            }
+          }
+          for (final v in node.values) {
+            collect(v);
+          }
+        } else if (node is List) {
+          for (final el in node) {
+            collect(el);
+          }
+        }
+      }
+
+      collect(decoded);
+      return out.take(8).toList();
+    } catch (e) {
+      debugPrint('_getYoutubeMusicSuggestionsDirect error: $e');
+      return const [];
+    }
+  }
+
+  Future<List<Artist>> _searchYoutubeMusicArtistsDirect(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+    try {
+      final url = Uri.parse('https://music.youtube.com/youtubei/v1/search?prettyPrint=false');
+      final res = await http
+          .post(
+            url,
+            headers: _webRemixHeaders,
+            body: jsonEncode({
+              'context': _webRemixContext(),
+              'query': trimmed,
+              'params': 'EgWKAQIgAWoKEAkQBRAKEAMQBA%3D%3D',
+            }),
+          )
+          .timeout(const Duration(seconds: 4));
+      if (res.statusCode != 200) return const [];
+
+      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+      final out = <Artist>[];
+      final seen = <String>{};
+
+      void collect(dynamic node) {
+        if (out.length >= 8) return;
+        if (node is Map) {
+          final item = node['musicResponsiveListItemRenderer'];
+          if (item is Map) {
+            final browseId = (item['navigationEndpoint']?['browseEndpoint']?['browseId'] ?? '')
+                .toString()
+                .trim();
+            final pageType = item['navigationEndpoint']?['browseEndpoint']
+                    ?['browseEndpointContextSupportedConfigs']?['browseEndpointContextMusicConfig']
+                    ?['pageType']
+                ?.toString();
+            if (pageType == 'MUSIC_PAGE_TYPE_ARTIST' || browseId.startsWith('UC')) {
+              final cols = item['flexColumns'] as List? ?? const [];
+              String name = '';
+              String subs = 'Artis Populer';
+              if (cols.isNotEmpty) {
+                final runs0 = cols[0]?['musicResponsiveListItemFlexColumnRenderer']?['text']
+                        ?['runs'] as List? ??
+                    const [];
+                name = runs0.map((r) => r['text']?.toString() ?? '').join('').trim();
+              }
+              if (cols.length > 1) {
+                final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']
+                        ?['runs'] as List? ??
+                    const [];
+                final meta = runs1.map((r) => r['text']?.toString() ?? '').join('').trim();
+                if (meta.isNotEmpty) {
+                  final parts = meta.split('•').map((e) => e.trim()).where((e) => e.isNotEmpty);
+                  final subPart = parts.firstWhere(
+                    (p) => p.toLowerCase().contains('subscriber') || p.toLowerCase().contains('listener'),
+                    orElse: () => '',
+                  );
+                  if (subPart.isNotEmpty) subs = subPart;
+                }
+              }
+              String thumbUrl = '';
+              final thumbs = item['thumbnail']?['musicThumbnailRenderer']?['thumbnail']
+                      ?['thumbnails'] as List? ??
+                  const [];
+              if (thumbs.isNotEmpty && thumbs.last is Map) {
+                thumbUrl = (thumbs.last['url'] ?? '').toString();
+              }
+              if (name.isNotEmpty && seen.add(name.toLowerCase())) {
+                final art = upgradeYtThumbUrl(thumbUrl, '');
+                out.add(Artist(
+                  id: browseId.isNotEmpty ? 'yt_art_$browseId' : 'yt_art_$name',
+                  name: name,
+                  headerBanner: art,
+                  avatar: art,
+                  monthlyListeners: subs,
+                  isVerified: true,
+                ));
+              }
+            }
+          }
+          for (final v in node.values) {
+            collect(v);
+          }
+        } else if (node is List) {
+          for (final el in node) {
+            collect(el);
+          }
+        }
+      }
+
+      collect(decoded);
+      return out;
+    } catch (e) {
+      debugPrint('_searchYoutubeMusicArtistsDirect error: $e');
+      return const [];
+    }
+  }
+
   /// Resolves direct audio stream for native ExoPlayer background playback (100% full song only!)
+  /// Self-heals up to 3 studio candidates when a track's videoId fails, is geo-blocked, or returns LOGIN_REQUIRED.
   Future<String?> resolveDirectAudioStream(
     Track track, [
     AudioQuality quality = AudioQuality.high,
@@ -569,52 +1037,72 @@ class MusicApiService {
       if (cached != null) return cached;
     }
 
-    // 1. Strict videoId binding: when track already has a non-excluded videoId,
-    // ONLY resolve that exact videoId so it NEVER silently swaps to a different song!
-    final vid = track.videoId;
-    if (vid != null && vid.isNotEmpty && (excludeVideoIds == null || !excludeVideoIds.contains(vid))) {
-      var url = await resolveStreamUrlFromVideoId(vid, quality, forceFresh);
-      if (url == null || url.isEmpty) {
-        // Transient dead TCP socket after OS sleep: reset client once and retry exact videoId
-        resetHttpClients();
-        url = await resolveStreamUrlFromVideoId(vid, quality, true);
-      }
-      // Return null cleanly on failure so AudioPlayerManager falls back to Step C YouTube Player with THIS exact videoId!
-      return (url != null && url.isNotEmpty) ? url : null;
-    }
+    final triedExcluded = Set<String>.from(excludeVideoIds ?? const {});
+    final titleKey = '${track.title} ${track.artist} ${quality.name}'.toLowerCase().trim();
+    final sanitizedTitle = sanitizeSearchTitle(track.title);
+    final firstArtist = _extractPrimaryArtist(track.artist);
+    final vidCacheKey = 'vid_${sanitizedTitle.toLowerCase()}_${firstArtist.toLowerCase()}';
 
-    // 2. Only when track has NO videoId (or its videoId failed/excluded): resolve by metadata
-    final resolvedVid = await resolveVideoId(track.title, track.artist, track.duration, excludeVideoIds);
-    if (resolvedVid != null && resolvedVid.isNotEmpty && (excludeVideoIds == null || !excludeVideoIds.contains(resolvedVid))) {
-      final url = await resolveStreamUrlFromVideoId(resolvedVid, quality, forceFresh);
+    for (int attempt = 0; attempt < 3; attempt++) {
+      String? candidateId;
+      if (attempt == 0 &&
+          track.videoId != null &&
+          track.videoId!.isNotEmpty &&
+          !triedExcluded.contains(track.videoId)) {
+        candidateId = track.videoId!.trim();
+      } else {
+        candidateId = await resolveVideoId(
+          track.title,
+          track.artist,
+          track.duration,
+          triedExcluded,
+        );
+      }
+
+      if (candidateId == null || candidateId.isEmpty || triedExcluded.contains(candidateId)) {
+        break;
+      }
+
+      var url = await resolveStreamUrlFromVideoId(
+        candidateId,
+        quality,
+        forceFresh || attempt > 0,
+      );
+      if ((url == null || url.isEmpty) && attempt == 0) {
+        // Transient dead TCP socket after OS sleep: reset client once and retry this candidate
+        resetHttpClients();
+        url = await resolveStreamUrlFromVideoId(candidateId, quality, true);
+      }
+
       if (url != null && url.isNotEmpty) {
-        final key = '${track.title} ${track.artist} ${quality.name}'.toLowerCase().trim();
-        _setCacheValue(key, url);
+        _setCacheValue(titleKey, url);
+        _setCacheValue(vidCacheKey, candidateId);
         return url;
       }
+
+      // Self-heal: mark dead/unplayable videoId as excluded and retry next studio candidate
+      debugPrint(
+        'resolveDirectAudioStream candidate $candidateId failed for "${track.title}" (attempt ${attempt + 1}/3); trying next studio candidate',
+      );
+      triedExcluded.add(candidateId);
+      invalidateVideoId(track.title, track.artist, candidateId);
+      _streamCache.remove('stream_${candidateId}_${quality.name}');
     }
 
     // CRITICAL: NEVER fall back to 30-second previews!
     return null;
   }
 
-  /// Resolves YouTube video ID for full-length song streaming (3 - 5+ minutes)
+  /// Resolves YouTube video ID for full-length studio song streaming (3 - 5+ minutes).
+  /// Strictly prioritizes official YouTube Music `WEB_REMIX` (ATV studio master) over raw YouTube search.
   Future<String?> resolveVideoId(
     String title,
     String artist, [
     int? expectedDuration,
     Set<String>? excludeVideoIds,
   ]) async {
-    final sanitizedTitle = title
-        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
-        .replaceAll('◐', '')
-        .replaceAll(RegExp(r'\s*\((?:feat|ft)\.?\s+[^)]+\)', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    final firstArtist = artist
-        .split(RegExp(r'[,&]|\bfeat\.?|\bft\.?', caseSensitive: false))[0]
-        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
-        .trim();
+    final sanitizedTitle = sanitizeSearchTitle(title);
+    final firstArtist = _extractPrimaryArtist(artist);
     final cleanKey = 'vid_${sanitizedTitle.toLowerCase()}_${firstArtist.toLowerCase()}';
     final cachedVid = _getCacheValue(cleanKey);
     if (cachedVid != null && (excludeVideoIds == null || !excludeVideoIds.contains(cachedVid))) {
@@ -629,93 +1117,39 @@ class MusicApiService {
       return null;
     }
 
-    // 1 & 2 RACED IN PARALLEL DIRECTLY FROM PHONE (~200-500ms, never blocked by cold Netlify search!)
-    Future<String?> searchViaWebRemix() async {
+    Future<String?> searchViaWebRemix({required bool songsOnly}) async {
       try {
-        final url = Uri.parse('https://music.youtube.com/youtubei/v1/search');
-        final body = jsonEncode({
-          'context': {
-            'client': {
-              'clientName': 'WEB_REMIX',
-              'clientVersion': '1.20240101.01.00',
-              'hl': 'en',
-              'gl': 'US',
-            }
-          },
-          'query': '$sanitizedTitle $firstArtist',
-          'params': 'EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D',
-        });
+        final rows = await _searchYoutubeMusicRaw(
+          '$sanitizedTitle $firstArtist',
+          limit: 15,
+          songsOnly: songsOnly,
+        );
+        if (rows.isEmpty) return null;
 
-        final res = await http.post(
-          url,
-          headers: const {
-            'Content-Type': 'application/json',
-            'User-Agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-          },
-          body: body,
-        ).timeout(const Duration(milliseconds: 2800));
-
-        if (res.statusCode == 200) {
-          final decoded = jsonDecode(res.body);
-          final candidates = <Map<String, dynamic>>[];
-          void collectItems(dynamic node) {
-            if (node is Map) {
-              final item = node['musicResponsiveListItemRenderer'];
-              if (item is Map) {
-                final vid = item['playlistItemData']?['videoId']?.toString() ?? '';
-                if (Track.isValidVideoId(vid)) {
-                  final cols = item['flexColumns'] as List? ?? [];
-                  String cTitle = '';
-                  String cArtist = '';
-                  if (cols.isNotEmpty) {
-                    final runs0 = cols[0]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
-                    cTitle = runs0.map((r) => r['text']?.toString() ?? '').join('');
-                  }
-                  if (cols.length > 1) {
-                    final runs1 = cols[1]?['musicResponsiveListItemFlexColumnRenderer']?['text']?['runs'] as List? ?? [];
-                    cArtist = runs1.map((r) => r['text']?.toString() ?? '').join('');
-                  }
-                  final mvt = item['overlay']?['musicItemThumbnailOverlayRenderer']
-                      ?['content']?['musicPlayButtonRenderer']
-                      ?['playNavigationEndpoint']?['watchEndpoint']
-                      ?['watchEndpointMusicSupportedConfigs']
-                      ?['watchEndpointMusicConfig']?['musicVideoType']?.toString();
-                  candidates.add({
-                    'videoId': vid,
-                    'title': cTitle,
-                    'artist': cArtist,
-                    'musicVideoType': mvt,
-                  });
-                }
-              }
-              for (final v in node.values) {
-                collectItems(v);
-              }
-            } else if (node is List) {
-              for (final el in node) {
-                collectItems(el);
-              }
-            }
+        final scored = <MapEntry<String, int>>[];
+        for (final row in rows) {
+          final vid = row.track.videoId ?? '';
+          if (!Track.isValidVideoId(vid)) continue;
+          if (excludeVideoIds != null && excludeVideoIds.contains(vid)) continue;
+          var s = _scoreCandidate(
+            row.track.title,
+            row.track.artist,
+            sanitizedTitle,
+            firstArtist,
+            row.track.duration > 0 ? row.track.duration : null,
+            expectedDuration,
+          );
+          final mvt = row.musicVideoType;
+          if (mvt == 'MUSIC_VIDEO_TYPE_ATV') {
+            s += 2000;
+          } else if (mvt != null && mvt.isNotEmpty) {
+            s -= 600;
           }
-          collectItems(decoded);
-          final scored = <MapEntry<String, int>>[];
-          for (final c in candidates) {
-            final vid = c['videoId'] as String;
-            if (excludeVideoIds != null && excludeVideoIds.contains(vid)) continue;
-            var s = _scoreCandidate(c['title'] as String, c['artist'] as String, sanitizedTitle, firstArtist, null, expectedDuration);
-            final mvt = c['musicVideoType'] as String?;
-            if (mvt == 'MUSIC_VIDEO_TYPE_ATV') {
-              s += 2000;
-            } else if (mvt != null && mvt.isNotEmpty) {
-              s -= 1200;
-            }
-            scored.add(MapEntry(vid, s));
-          }
-          return pickBestCandidate(scored);
+          scored.add(MapEntry(vid, s));
         }
+        return pickBestCandidate(scored);
       } catch (e) {
-        debugPrint('resolveVideoId WEB_REMIX error: $e');
+        debugPrint('resolveVideoId WEB_REMIX(songsOnly=$songsOnly) error: $e');
       }
       return null;
     }
@@ -724,20 +1158,29 @@ class MusicApiService {
       try {
         final searchResults = await _sharedYt.search
             .search('$sanitizedTitle $firstArtist audio')
-            .timeout(const Duration(milliseconds: 2800));
-        var pool = searchResults.take(8).toList();
+            .timeout(const Duration(milliseconds: 3500));
+        var pool = searchResults.take(10).toList();
         if (pool.isEmpty) {
           final broadResults = await _sharedYt.search
               .search('$sanitizedTitle $firstArtist')
-              .timeout(const Duration(milliseconds: 2500));
-          pool = broadResults.take(8).toList();
+              .timeout(const Duration(milliseconds: 3000));
+          pool = broadResults.take(10).toList();
         }
         if (pool.isNotEmpty) {
-          final filtered = pool.where((v) => excludeVideoIds == null || !excludeVideoIds.contains(v.id.value)).toList();
+          final filtered = pool
+              .where((v) => excludeVideoIds == null || !excludeVideoIds.contains(v.id.value))
+              .toList();
           if (filtered.isNotEmpty) {
             final scored = filtered.map((v) {
               final dur = v.duration?.inSeconds;
-              final score = _scoreCandidate(v.title, v.author, sanitizedTitle, firstArtist, dur, expectedDuration);
+              final score = _scoreCandidate(
+                v.title,
+                v.author,
+                sanitizedTitle,
+                firstArtist,
+                dur,
+                expectedDuration,
+              );
               return MapEntry(v.id.value, score);
             }).toList();
             return pickBestCandidate(scored);
@@ -749,71 +1192,33 @@ class MusicApiService {
       return null;
     }
 
-    final raceCompleter = Completer<String?>();
-    int remaining = 2;
-    void handleBranch(Future<String?> fut) {
-      fut.then((vid) {
-        if (!raceCompleter.isCompleted && vid != null && vid.isNotEmpty) {
-          raceCompleter.complete(vid);
-        }
-      }).catchError((_) {}).whenComplete(() {
-        remaining--;
-        if (remaining <= 0 && !raceCompleter.isCompleted) {
-          raceCompleter.complete(null);
-        }
-      });
+    // Pass 1: Official YouTube Music Songs catalog (MUSIC_VIDEO_TYPE_ATV studio masters)
+    final atvVid = await searchViaWebRemix(songsOnly: true);
+    if (atvVid != null && atvVid.isNotEmpty) {
+      _setCacheValue(cleanKey, atvVid);
+      return atvVid;
     }
 
-    handleBranch(searchViaWebRemix());
-    handleBranch(searchViaExplode());
-
-    final racedVid = await raceCompleter.future;
-    if (racedVid != null && racedVid.isNotEmpty) {
-      _setCacheValue(cleanKey, racedVid);
-      return racedVid;
+    // Pass 2: Unfiltered direct YouTube Music search (official artist audio / OMV)
+    final generalYtMusicVid = await searchViaWebRemix(songsOnly: false);
+    if (generalYtMusicVid != null && generalYtMusicVid.isNotEmpty) {
+      _setCacheValue(cleanKey, generalYtMusicVid);
+      return generalYtMusicVid;
     }
 
-    // 3. Fallback: YouTube Music Multi-catalog API
-    try {
-      final multiUrl = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent('$sanitizedTitle $firstArtist')}');
-      final multiRes = await http.get(multiUrl).timeout(const Duration(milliseconds: 2800));
-      if (multiRes.statusCode == 200) {
-        final multiData = jsonDecode(multiRes.body);
-        final songs = multiData['songs'] as List? ?? [];
-        final scored = <MapEntry<String, int>>[];
-        for (final s in songs) {
-          final vid = (s['videoId'] ?? s['id'] ?? '').toString();
-          final sTitle = (s['title'] ?? '').toString();
-          final sArtist = (s['artist'] ?? '').toString();
-          final sDur = (s['duration'] as num?)?.toInt();
-          if (vid.isNotEmpty && (excludeVideoIds == null || !excludeVideoIds.contains(vid))) {
-            final score = _scoreCandidate(sTitle, sArtist, sanitizedTitle, firstArtist, sDur, expectedDuration);
-            scored.add(MapEntry(vid, score));
-          }
-        }
-        final bestId = pickBestCandidate(scored);
-        if (bestId != null) {
-          _setCacheValue(cleanKey, bestId);
-          return bestId;
-        }
-      }
-    } catch (e) {
-      debugPrint('resolveVideoId search-multi error: $e');
+    // Pass 3: Raw YouTube Explode fallback (only when WEB_REMIX yields no valid studio match)
+    final explodeVid = await searchViaExplode();
+    if (explodeVid != null && explodeVid.isNotEmpty) {
+      _setCacheValue(cleanKey, explodeVid);
+      return explodeVid;
     }
 
     return null;
   }
 
   void invalidateVideoId(String title, String artist, String failedVideoId) {
-    final sanitizedTitle = title
-        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
-        .replaceAll('◐', '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    final firstArtist = artist
-        .split(',')[0]
-        .replaceAll(RegExp(r'[\u00a0\u2000-\u200b\u202f\u205f\u3000]'), ' ')
-        .trim();
+    final sanitizedTitle = sanitizeSearchTitle(title);
+    final firstArtist = _extractPrimaryArtist(artist);
     final cleanKey = 'vid_${sanitizedTitle.toLowerCase()}_${firstArtist.toLowerCase()}';
     if (_getCacheValue(cleanKey) == failedVideoId) {
       _streamCache.remove(cleanKey);
@@ -1335,54 +1740,11 @@ class MusicApiService {
     return list;
   }
 
-  // Parallelized fast search helper: YouTube Music Multi-Catalog (Popularity-ordered Hits)
+  // Parallelized fast search helper: Direct on-device YouTube Music (Popularity-ordered Studio Hits)
   Future<List<Track>> _searchYoutubeMusic(String query) async {
-    final List<Track> list = [];
-    try {
-      final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(query)}');
-      final res = await http.get(url).timeout(const Duration(milliseconds: 6000));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final songs = (data['songs'] as List? ?? []);
-        final qNorm = query.toLowerCase();
-        final isLiveWanted = qNorm.contains('live') || qNorm.contains('concert') || qNorm.contains('konser');
-
-        for (int i = 0; i < songs.length; i++) {
-          final s = songs[i];
-          final title = (s['title'] ?? '').toString();
-          final artist = (s['artist'] ?? '').toString();
-          final album = (s['album'] ?? 'Single').toString();
-          final vid = (s['videoId'] ?? s['id'] ?? '').toString();
-          if (title.isNotEmpty) {
-            if (isUnwantedJunkTrack(title, artist, album, query)) continue;
-
-            // Whole-word Anti-Live / Anti-Concert Filter (Prevents false positives on Alive, Long Live, Stay Alive, Deliver)
-            if (!isLiveWanted) {
-              final liveRegex = RegExp(r'\b(live at|live in|live from|\(live\)|\[live\]|- live|concert|konser|fancam|world tour)\b', caseSensitive: false);
-              if (liveRegex.hasMatch(title.toLowerCase())) {
-                continue;
-              }
-            }
-
-            final pop = (850000 - (i * 25000)).clamp(200000, 850000);
-            list.add(Track(
-              id: 'yt_$vid',
-              videoId: vid, // CRITICAL: preserve verified YouTube Music studio audio videoId!
-              title: title,
-              artist: artist,
-              album: album,
-              artwork: (s['artwork'] ?? defaultArtwork).toString(),
-              audioUrl: '',
-              duration: (s['duration'] as num?)?.toInt() ?? 180,
-              streamCount: '${(300 - i * 10).clamp(50, 950)}.000.000',
-              isExplicit: false,
-              popularity: pop,
-            ));
-          }
-        }
-      }
-    } catch (_) {}
-    return list;
+    final direct = await _searchYoutubeMusicDirect(query, limit: 20, songsOnly: true);
+    if (direct.isNotEmpty) return direct;
+    return _searchYoutubeMusicDirect(query, limit: 15, songsOnly: false);
   }
 
   static int _levenshtein(String a, String b) {
@@ -2147,27 +2509,17 @@ class MusicApiService {
       yt.close();
     }
 
-    // 3. Netlify backend search fallback
+    // 3. Direct on-device YouTube Music fallback (no Netlify dependency)
     try {
-      final url = Uri.parse('$apiBaseUrl/api/yt/search?q=${Uri.encodeComponent(clean)}');
-      final res = await http.get(url).timeout(const Duration(seconds: 5));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        if (data != null && data['videoId'] != null) {
-          final vid = data['videoId'].toString();
-          return Track(
-            id: 'yt_$vid',
-            title: (data['title'] ?? clean).toString(),
-            artist: (data['artist'] ?? 'YouTube').toString(),
-            album: 'YouTube Search',
-            artwork: (data['thumbnail'] ?? 'https://i.ytimg.com/vi/$vid/hqdefault.jpg').toString(),
-            audioUrl: '',
-            videoId: vid,
-            duration: (data['duration'] as num?)?.toInt() ?? 210,
-            streamCount: 'YouTube',
-            isExplicit: false,
-          );
-        }
+      final ytMatches = await _searchYoutubeMusicDirect(clean, limit: 5, songsOnly: true);
+      if (ytMatches.isNotEmpty) {
+        final top = ytMatches.first;
+        return top.copyWith(album: 'YouTube Search', streamCount: 'YouTube');
+      }
+      final broadMatches = await _searchYoutubeMusicDirect(clean, limit: 5, songsOnly: false);
+      if (broadMatches.isNotEmpty) {
+        final top = broadMatches.first;
+        return top.copyWith(album: 'YouTube Search', streamCount: 'YouTube');
       }
     } catch (_) {}
 
@@ -2181,19 +2533,8 @@ class MusicApiService {
     final List<Track> list = [];
     final Set<String> seen = {};
 
-    // 1. YouTube Music Full Lyric Indexing Search via Netlify Backend
-    final ytMusicFuture = () async {
-      try {
-        final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(clean)}');
-        final res = await http.get(url).timeout(const Duration(milliseconds: 6000));
-        if (res.statusCode == 200) {
-          final data = jsonDecode(res.body);
-          final songs = (data['songs'] as List? ?? []);
-          return songs;
-        }
-      } catch (_) {}
-      return [];
-    }();
+    // 1. Direct on-device YouTube Music Lyric Indexing Search (no Netlify dependency)
+    final ytMusicFuture = _searchYoutubeMusicDirect(clean, limit: 10, songsOnly: true);
 
     // 2. LRCLIB Worldwide Lyric Database Search
     final lrclibFuture = () async {
@@ -2209,18 +2550,13 @@ class MusicApiService {
     }();
 
     final results = await Future.wait([ytMusicFuture, lrclibFuture]);
-    final ytSongs = results[0];
+    final ytSongs = results[0] as List<Track>;
     final lrcList = results[1];
 
     // Priority A: YouTube Music Studio Album Songs (Authentic master track from lyrics)
     for (int i = 0; i < ytSongs.length; i++) {
-      final s = ytSongs[i];
-      final title = (s['title'] ?? '').toString();
-      final artist = (s['artist'] ?? '').toString();
-      final vid = (s['videoId'] ?? s['id'] ?? '').toString();
-
-      final lowerTitle = title.toLowerCase();
-      // Anti-Live / Anti-Concert / Anti-Karaoke filter
+      final t = ytSongs[i];
+      final lowerTitle = t.title.toLowerCase();
       if (lowerTitle.contains('live') ||
           lowerTitle.contains('concert') ||
           lowerTitle.contains('konser') ||
@@ -2230,20 +2566,12 @@ class MusicApiService {
         continue;
       }
 
-      final key = '${title.toLowerCase().trim()}___${artist.toLowerCase().trim()}';
-      if (title.isNotEmpty && !seen.contains(key)) {
+      final key = '${t.title.toLowerCase().trim()}___${t.artist.toLowerCase().trim()}';
+      if (t.title.isNotEmpty && !seen.contains(key)) {
         seen.add(key);
-        list.add(Track(
-          id: 'yt_$vid',
-          videoId: vid,
-          title: title,
-          artist: artist,
-          album: (s['album'] ?? 'Lirik: "$clean"').toString(),
-          artwork: (s['artwork'] ?? defaultArtwork).toString(),
-          audioUrl: '',
-          duration: (s['duration'] as num?)?.toInt() ?? 180,
+        list.add(t.copyWith(
+          album: t.album.isNotEmpty && t.album != 'Single' ? t.album : 'Lirik: "$clean"',
           streamCount: 'Cocok Lirik',
-          isExplicit: false,
           popularity: 900000 - (i * 20000),
         ));
       }
@@ -2329,31 +2657,7 @@ class MusicApiService {
       return [];
     }
 
-    Future<List<Artist>> fetchYtArtists() async {
-      try {
-        final url = Uri.parse('$apiBaseUrl/api/yt/search-multi?q=${Uri.encodeComponent(query.trim())}');
-        final res = await http.get(url).timeout(const Duration(seconds: 4));
-        if (res.statusCode == 200) {
-          final data = jsonDecode(res.body);
-          final list = (data['artists'] as List?) ?? [];
-          return list
-              .where((item) => item['name'] != null)
-              .map<Artist>((item) {
-                final art = Track.toHighResArtwork(item['artwork']?.toString() ?? defaultArtwork);
-                return Artist(
-                  id: (item['id'] ?? 'yt_art_${item['name']}').toString(),
-                  name: item['name'].toString(),
-                  headerBanner: art,
-                  avatar: art,
-                  monthlyListeners: (item['subscribers'] ?? 'Artis Populer').toString(),
-                  isVerified: true,
-                );
-              })
-              .toList();
-        }
-      } catch (_) {}
-      return [];
-    }
+    Future<List<Artist>> fetchYtArtists() => _searchYoutubeMusicArtistsDirect(query.trim());
 
     final parallel = await Future.wait([fetchDeezerArtists(), fetchYtArtists()]);
     for (final artistList in parallel) {
@@ -2417,18 +2721,35 @@ class MusicApiService {
     };
   }
 
-  /// Spotify-style live autocomplete suggestions as user types
+  /// Spotify-style live autocomplete suggestions directly from YouTube Music (no Netlify dependency)
   Future<List<String>> getSearchSuggestions(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return [];
+
+    final direct = await _getYoutubeMusicSuggestionsDirect(trimmed);
+    if (direct.isNotEmpty) return direct;
+
+    // Lightweight fallback via iTunes/Deezer titles if YT Music suggestions fail
     try {
-      final url = Uri.parse(
-          '$apiBaseUrl/api/yt/search-multi?mode=suggest&q=${Uri.encodeComponent(trimmed)}');
-      final res = await http.get(url).timeout(const Duration(seconds: 2));
+      final res = await http
+          .get(Uri.parse(
+            'https://itunes.apple.com/search?term=${Uri.encodeComponent(trimmed)}&entity=song&limit=6',
+          ))
+          .timeout(const Duration(seconds: 2));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        final raw = (data['suggestions'] as List?) ?? [];
-        return raw.map((e) => e.toString()).where((s) => s.isNotEmpty).take(8).toList();
+        final results = (data['results'] as List?) ?? const [];
+        final out = <String>[];
+        final seen = <String>{};
+        for (final item in results) {
+          final name = (item['trackName'] ?? '').toString().trim();
+          final artist = (item['artistName'] ?? '').toString().trim();
+          final label = artist.isNotEmpty ? '$name $artist' : name;
+          if (label.isNotEmpty && seen.add(label.toLowerCase())) {
+            out.add(label);
+          }
+        }
+        return out.take(8).toList();
       }
     } catch (_) {}
     return [];

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mcmusic_flutter/models/track.dart';
 import 'package:mcmusic_flutter/services/audio_player_manager.dart';
 import 'package:mcmusic_flutter/utils/responsive_layout.dart';
 import 'package:mcmusic_flutter/widgets/audio_quality_modal.dart';
+import 'package:mcmusic_flutter/widgets/fullscreen_player.dart';
 import 'package:mcmusic_flutter/widgets/sleep_timer_modal.dart';
 import 'package:mcmusic_flutter/widgets/tactile_scale_tap.dart';
 
@@ -127,5 +129,72 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+
+    testWidgets(
+      'FullscreenPlayer landscape dashboard renders with zero overflow and switches tabs at 1024x600 and 1180x820',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final player = AudioPlayerManager();
+        addTearDown(player.dispose);
+
+        final demoTrack = Track(
+          id: 'test-1',
+          videoId: 'FRtXs73iICo',
+          title: 'It Will Rain',
+          artist: 'Bruno Mars',
+          album: 'It Will Rain - Single',
+          artwork: '',
+          duration: 258,
+        );
+        final nextTrack = Track(
+          id: 'test-2',
+          videoId: 'kPa7bsKwL-c',
+          title: 'Die With A Smile',
+          artist: 'Lady Gaga & Bruno Mars',
+          album: 'Die With A Smile',
+          artwork: '',
+          duration: 251,
+        );
+        player.setQueueStateForTest(
+          currentTrack: demoTrack,
+          queue: [demoTrack, nextTrack],
+          currentQueueIndex: 0,
+          isPlaying: true,
+        );
+
+        for (final size in [const Size(1024, 600), const Size(1180, 820)]) {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.reset);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: FullscreenPlayer(
+                  player: player,
+                  isLiked: true,
+                  onToggleLike: () {},
+                ),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(find.text('Lirik Live'), findsOneWidget);
+          expect(find.textContaining('Antrean'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          // Switch to Antrean tab and verify upcoming track displays cleanly
+          await tester.tap(find.textContaining('Antrean'));
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(find.text('Die With A Smile'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          // Switch back to Lirik Live tab
+          await tester.tap(find.text('Lirik Live'));
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 }

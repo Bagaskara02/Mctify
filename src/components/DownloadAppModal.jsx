@@ -99,11 +99,11 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             {/* Android Download Button */}
             <a
               href="/downloads/McMusic-arm64.apk"
-              download="McTify-v1.4.27-arm64.apk"
+              download="McTify-v1.4.28-arm64.apk"
               className="w-full py-3.5 px-4 rounded-xl bg-[#00a3ff] hover:bg-[#2eb4ff] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#00a3ff]/20 active:scale-95 transition-all cursor-pointer no-underline text-center"
             >
               <Smartphone className="w-4 h-4 stroke-[2.5]" />
-              <span>Download McTify Android APK (v1.4.27)</span>
+              <span>Download McTify Android APK (v1.4.28)</span>
             </a>
 
             {/* Quick Android Steps */}

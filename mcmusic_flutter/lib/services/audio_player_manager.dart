@@ -176,6 +176,23 @@ class AudioPlayerManager extends ChangeNotifier with WidgetsBindingObserver {
   bool get isNetworkOnline => _isNetworkOnline;
   bool get isAppBackgrounded => _isAppBackgrounded;
 
+  @visibleForTesting
+  void setQueueStateForTest({
+    required Track currentTrack,
+    required List<Track> queue,
+    int currentQueueIndex = 0,
+    bool isPlaying = false,
+  }) {
+    _currentTrack = currentTrack;
+    _queue = List<Track>.from(queue);
+    _originalQueue = List<Track>.from(queue);
+    _currentQueueIndex = currentQueueIndex;
+    _isPlaying = isPlaying;
+    _duration = Duration(seconds: currentTrack.duration > 0 ? currentTrack.duration : 180);
+    _position = Duration.zero;
+    notifyListeners();
+  }
+
   // Sleep Timer getters
   int? get sleepTimerRemainingSeconds => _sleepTimerRemainingSeconds;
   bool get isSleepTimerActive => _sleepTimerRemainingSeconds != null || _sleepTimerAtTrackEnd;

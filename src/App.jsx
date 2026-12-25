@@ -1157,7 +1157,8 @@ export default function App() {
         e.preventDefault();
         handlePlayPause();
       } else if (e.key === 'Escape') {
-        // Escape: Close Command Palette, Right Sidebar, Lyrics, Modals, Menus
+        // Escape: Close Command Palette, Fullscreen Player, Right Sidebar, Lyrics, Modals, Menus
+        if (isMobileFullscreenOpen) setIsMobileFullscreenOpen(false);
         if (isCommandPaletteOpen) setIsCommandPaletteOpen(false);
         if (isRightSidebarOpen) setIsRightSidebarOpen(false);
         if (isLyricsOpen) setIsLyricsOpen(false);
@@ -1183,12 +1184,14 @@ export default function App() {
     isPlaying,
     currentTrack,
     queue,
+    isMobileFullscreenOpen,
     isCommandPaletteOpen,
     isRightSidebarOpen,
     isLyricsOpen,
     isQueueOpen,
     isImportModalOpen,
     isDownloadModalOpen,
+    isTransitionModalOpen,
     contextMenuData,
     personalizedFeed,
     trendingTracks,
@@ -2074,6 +2077,8 @@ export default function App() {
         isOpen={isMobileFullscreenOpen}
         onClose={() => setIsMobileFullscreenOpen(false)}
         currentTrack={currentTrack}
+        queue={queue}
+        onPlayTrack={handlePlayTrack}
         isPlaying={isPlaying}
         currentTime={currentTime}
         duration={duration}
@@ -2097,6 +2102,10 @@ export default function App() {
         onOpenQueue={() => setIsQueueOpen(true)}
         onOpenEqualizer={() => setIsEqualizerOpen(true)}
         onOpenAudioQuality={() => setIsAudioQualityOpen(true)}
+        onOpenTransitionModal={() => {
+          setIsMobileFullscreenOpen(false);
+          setIsTransitionModalOpen(true);
+        }}
       />
 
       {/* --- QUEUE DRAWER PANEL (ANTREAN LAGU) --- */}
